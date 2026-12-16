@@ -37,6 +37,7 @@ flowchart TD
         M18["18 High-Performance và Low-Power"]
         M19["19 Bootloader và Update"]
         M20["20 Protocol Design"]
+        M20A["20A Connected và IIoT (Elective)"]
         M21["21 Multi-core"]
     end
     subgraph P6["Phần VI – Product Engineering"]
@@ -76,6 +77,9 @@ flowchart TD
     M15 --> M19
     M13 --> M20
     M15 --> M20
+    M13B --> M20A
+    M17 --> M20A
+    M20 --> M20A
     M17 --> M21
     M18 --> M21
     M17 --> M22

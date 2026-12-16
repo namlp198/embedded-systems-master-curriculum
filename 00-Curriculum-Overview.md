@@ -3,7 +3,7 @@
 
 **Phiên bản:** 1.2 (12/2026)  
 **Định hướng:** Nền tảng cốt lõi → triển khai từ đầu → làm chủ phần cứng → kỹ thuật firmware → sản phẩm công nghiệp.  
-**Phạm vi trọng tâm:** điều khiển công nghiệp, truyền động và robotics, hệ thống nhúng cần độ tin cậy cao. Thiết bị kết nối/IIoT không thuộc trục chính.
+**Phạm vi trọng tâm:** điều khiển công nghiệp, truyền động và robotics, hệ thống nhúng cần độ tin cậy cao. Thiết bị kết nối/IIoT là phần tự chọn (Module 20A).
 
 ### Thay đổi so với v1.0
 
@@ -49,7 +49,7 @@ Sau chương trình, người học có thể:
 | Level 2 – Computer & MCU Architecture | CPU, Memory, Bus, ARM Cortex-M, Registers, Linker, Startup | 05–08 |
 | Level 3 – MCU & Peripheral Engineering | GPIO, Clock, Interrupt, DMA cơ bản, Timer, ADC, DSP & Control, UART, RS-485, SPI, I2C, CAN, USB, Ethernet, Storage | 09–13B (gồm 11A, 12A) |
 | Level 4 – Firmware Architecture | Drivers, Middleware, State Machine, Software Architecture, Real-time Systems, FreeRTOS | 14–17 |
-| Level 5 – Advanced Embedded Systems | DMA hiệu năng cao & cache, Low-power, Bootloader, Protocol Design, Multi-core | 18–21 |
+| Level 5 – Advanced Embedded Systems | DMA hiệu năng cao & cache, Low-power, Bootloader, Protocol Design, Connected/IIoT, Multi-core | 18–21 (gồm 20A) |
 | Level 6 – Embedded Product Engineering | Debugging & Testing nâng cao, CI/CD, Reliability, Safety, Security, PCB, Production | 22–24 |
 
 Đây là thứ tự phụ thuộc kiến thức, không phải sáu khóa học tách biệt.
@@ -136,6 +136,7 @@ flowchart TD
         M18["18 High-Performance và Low-Power"]
         M19["19 Bootloader và Update"]
         M20["20 Protocol Design"]
+        M20A["20A Connected và IIoT (Elective)"]
         M21["21 Multi-core"]
     end
     subgraph P6["Phần VI – Product Engineering"]
@@ -175,6 +176,9 @@ flowchart TD
     M15 --> M19
     M13 --> M20
     M15 --> M20
+    M13B --> M20A
+    M17 --> M20A
+    M20 --> M20A
     M17 --> M21
     M18 --> M21
     M17 --> M22
@@ -1407,7 +1411,7 @@ Phải hiểu Real-Time Systems trước khi học FreeRTOS.
 
 # PHẦN V – ADVANCED EMBEDDED SYSTEMS
 
-**Module 18–21 | Kỹ thuật nâng cao**
+**Module 18–21, gồm 20A | Kỹ thuật nâng cao**
 
 ## Module 18. High-Performance & Low-Power Embedded Systems
 
@@ -1579,6 +1583,20 @@ Thiết kế một giao thức truyền thông riêng:
 ```
 
 Triển khai trên UART, CAN và Ethernet. Trên CAN, frame chỉ có 8 byte (64 byte với CAN FD) nên cần thêm tầng segmentation; tham khảo ISO-TP (ISO 15765-2).
+
+## Module 20A. Connected Embedded & IIoT Communication
+
+> **Track:** Elective · **Thời lượng:** ~35 giờ · **Tiên quyết:** Module 13B, 17, 20
+>
+> **Mục tiêu:**
+> - Tách miền điều khiển thời gian thực khỏi miền mạng.
+> - Kết nối MQTT trên TLS, chịu được mất mạng.
+
+- Kiến trúc: MCU chạy stack, network co-processor, SoC không dây.
+- MQTT: topic, QoS, retain, Last Will, keep-alive.
+- TLS/mTLS: chứng chỉ, entropy, thời gian, RAM.
+- BLE GATT [Awareness].
+- Backoff có jitter, store-and-forward, OTA qua mạng.
 
 ## Module 21. Multi-core & Advanced MCU Architecture
 
@@ -2329,7 +2347,7 @@ Tên tài liệu có thể thay đổi giữa các phiên bản; tra theo mã AN
 
 ## 1. Khối lượng
 
-Tổng khối lượng ước tính: khoảng **1.100 giờ cho module và 600 giờ cho project, tổng cộng khoảng 1.700 giờ**. Ước tính dành cho người đã biết lập trình cơ bản; người chưa có nền điện tử nên cộng thêm 20–30% cho Phần I.
+Tổng khối lượng ước tính: khoảng **1.150 giờ cho module và 600 giờ cho project, tổng cộng khoảng 1.750 giờ**. Ước tính dành cho người đã biết lập trình cơ bản; người chưa có nền điện tử nên cộng thêm 20–30% cho Phần I.
 
 | Nhịp học | Thời gian ước tính |
 |---|---|
@@ -2337,7 +2355,7 @@ Tổng khối lượng ước tính: khoảng **1.100 giờ cho module và 600 g
 | 20 giờ/tuần | ~20 tháng |
 | Toàn thời gian (40 giờ/tuần) | ~10 tháng |
 
-Bỏ phần Elective (Module 21, Project 07, 08) giúp rút ngắn khoảng 2–3 tháng ở nhịp 15 giờ/tuần.
+Bỏ phần Elective (Module 20A, 21, Project 07, 08) giúp rút ngắn khoảng 2–3 tháng ở nhịp 15 giờ/tuần.
 
 ## 2. Ba giai đoạn
 
@@ -2345,7 +2363,7 @@ Bỏ phần Elective (Module 21, Project 07, 08) giúp rút ngắn khoảng 2–
 |---|---|---|---|
 | A – Foundation & Peripheral | 00–13 (gồm 11A, 12A) | P01, P02 | ~640 giờ |
 | B – Firmware Engineering | 13B, 14, 15, 16, 17, 19, 22 | P03, P04, P05, P06 | ~530 giờ |
-| C – Advanced & Product | 18, 20, 23, 24; Elective: 21 | P09, P10; Elective: P07, P08 | ~560 giờ |
+| C – Advanced & Product | 18, 20, 23, 24; Elective: 20A, 21 | P09, P10; Elective: P07, P08 | ~560 giờ |
 
 ## 3. Lịch tham khảo (15 giờ/tuần)
 
@@ -2359,7 +2377,7 @@ Bỏ phần Elective (Module 21, Project 07, 08) giúp rút ngắn khoảng 2–
 | 12–14 | 14, 13B, 15, 16 | P03 | Kiến trúc firmware, real-time |
 | 15–17 | 17, 22 | P04, P05 | FreeRTOS, debug/test nâng cao, CI |
 | 18–19 | 19 | P06; bắt đầu schematic Module 24 | Bootloader |
-| 20–22 | 18, 20, 23 (Elective: 21) | Elective: P07, P08 | Hiệu năng, low-power, protocol, safety, security |
+| 20–22 | 18, 20, 23 (Elective: 20A, 21) | Elective: P07, P08 | Hiệu năng, low-power, protocol, safety, security |
 | 23–28 | 24 | P09, P10 | Board, sản xuất, graduation |
 
 Lịch chỉ là ước lượng. Tiến độ thực tế do tiêu chí đạt L3/L4 quyết định (Phần IX). Các project được thực hiện xen kẽ, không chờ học xong toàn bộ lý thuyết mới bắt đầu thực hành.
@@ -2490,6 +2508,7 @@ Embedded-Systems-Master-Curriculum/
 │   ├── 18-High-Performance-and-Low-Power.md
 │   ├── 19-Bootloader-and-Firmware-Update.md
 │   ├── 20-Communication-Protocol-Design.md
+│   ├── 20A-Connected-Embedded-and-IIoT.md
 │   └── 21-Multi-Core-STM32.md
 │
 ├── 06-Industrial-Product-Engineering/
