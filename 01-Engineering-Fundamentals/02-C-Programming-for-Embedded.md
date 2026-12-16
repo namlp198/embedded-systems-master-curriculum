@@ -80,6 +80,8 @@ while (!flag) { }          // không có volatile → compiler có thể biến 
 
 Giới hạn: `volatile` **không** đảm bảo atomic (đọc 32 bit trên bus 16 bit, `x++` là đọc-sửa-ghi), **không** là memory barrier giữa volatile và không volatile, **không** thay mutex.
 
+Lưu ý: nếu ISR và main chạy trên MỘT lõi, `volatile` kèm thứ tự truy cập đúng thường đủ cho cờ/ring buffer đơn giản. Nhưng theo C11, truy cập `volatile` giữa hai luồng thực thi (hoặc lõi) khác nhau là data race; bản reference của lab 02.2 dùng `_Atomic` với acquire/release.
+
 ### 4.2. `static`, `extern`, linkage
 
 - `static` ở cấp file: biến/hàm chỉ thấy trong translation unit (internal linkage).
@@ -175,6 +177,8 @@ Lưu ý: SPSC an toàn trên Cortex-M vì ghi 32 bit là atomic và chỉ một 
 Chưa áp dụng. Chuẩn bị: đọc `stm32f4xx_hal_uart.c` tìm cách HAL xử lý buffer nhận (`pRxBuffPtr`, `RxXferCount`); đối chiếu với ring buffer tự viết ở lab 02 và ghi lại 3 khác biệt.
 
 ## 8. Laboratory Exercises
+
+> Bộ lab chạy được trên PC (spec, test, lời giải, 10 ví dụ UB): [`labs/module-02`](../labs/module-02/README.md).
 
 | Lab | Nội dung | Tiêu chí đạt |
 |---|---|---|

@@ -153,6 +153,8 @@ for ft in (16e6, 84e6, 180e6):
 
 ## 8. Laboratory Exercises
 
+> Bộ lab chạy được trên PC (spec, test, lời giải): [`labs/module-01`](../labs/module-01/README.md).
+
 | Lab | Nội dung | Tiêu chí đạt |
 |---|---|---|
 | 01.1 | Thư viện bit manipulation (set/clear/toggle/field) | Unit test pass, kể cả `width = 32` và `pos = 31` |

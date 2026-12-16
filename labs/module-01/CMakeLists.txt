@@ -1,0 +1,17 @@
+set(M01_IMPL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/reference/src CACHE PATH "Thu muc chua numconv.c, fixed.c, ticks.c, crc8.c")
+set(INC ${CMAKE_CURRENT_SOURCE_DIR}/spec/include)
+set(T ${CMAKE_CURRENT_SOURCE_DIR}/spec/test)
+
+labs_test(m01_numconv ${M01_IMPL_DIR} ${T}/test_numconv.c SOURCES numconv.c INCLUDES ${INC})
+labs_test(m01_fixed   ${M01_IMPL_DIR} ${T}/test_fixed.c   SOURCES fixed.c   INCLUDES ${INC})
+labs_test(m01_ticks   ${M01_IMPL_DIR} ${T}/test_ticks.c   SOURCES ticks.c   INCLUDES ${INC})
+labs_test(m01_crc8    ${M01_IMPL_DIR} ${T}/test_crc8.c    SOURCES crc8.c    INCLUDES ${INC})
+
+# CLI mau (chi co ban tham khao)
+if(EXISTS ${M01_IMPL_DIR}/numconv_main.c AND EXISTS ${M01_IMPL_DIR}/numconv.c)
+  add_executable(numconv_cli ${M01_IMPL_DIR}/numconv_main.c ${M01_IMPL_DIR}/numconv.c)
+  target_include_directories(numconv_cli PRIVATE ${INC})
+  target_compile_options(numconv_cli PRIVATE ${LABS_WARN})
+  add_test(NAME m01_numconv_cli COMMAND numconv_cli -w 8 -- -5 0x1F)
+  set_tests_properties(m01_numconv_cli PROPERTIES PASS_REGULAR_EXPRESSION "hex=0xFB.*hex=0x1F")
+endif()

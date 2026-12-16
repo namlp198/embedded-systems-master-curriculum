@@ -48,6 +48,18 @@ for cfg in ("Debug", "Release"):
          ["cmake", "--build", out],
          [sys.executable, M00 / "reference" / "tools" / "size_report.py", out / "blink.elf", "--top", "5"])
 
+LABS = ROOT / "labs"
+host_tests("labs-host-tests", LABS)
+step("labs-strict-analyzer", ["cmake", "ninja", "gcc"],
+     ["cmake", "-S", LABS, "-B", BUILD / "labs-strict", "-G", "Ninja", "-DCMAKE_C_COMPILER=gcc", "-DLABS_STRICT=ON"],
+     ["cmake", "--build", BUILD / "labs-strict"],
+     ["ctest", "--test-dir", BUILD / "labs-strict", "--no-tests=error"])
+M01 = LABS / "module-01"
+step("m01-python-specs", [],
+     [sys.executable, M01 / "spec" / "python" / "test_timer_cfg.py"],
+     [sys.executable, M01 / "spec" / "python" / "test_alias_enob.py"],
+     env={"M01_TOOLS_DIR": str(M01 / "reference" / "tools")})
+
 print("\nKet qua:")
 for status, name in results:
     print(f"  {status}  {name}")
