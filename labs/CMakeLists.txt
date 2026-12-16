@@ -37,7 +37,7 @@ function(labs_test name impl_dir test_file)
   add_executable(${name} ${srcs})
   target_include_directories(${name} PRIVATE ${A_INCLUDES})
   target_compile_options(${name} PRIVATE ${LABS_WARN})
-  target_link_libraries(${name} PRIVATE unity Threads::Threads ${A_LIBS})
+  target_link_libraries(${name} PRIVATE unity Threads::Threads m ${A_LIBS})   # m: Linux khong tu link libm
   add_test(NAME ${name} COMMAND ${name})
   set_tests_properties(${name} PROPERTIES TIMEOUT 120)
 endfunction()

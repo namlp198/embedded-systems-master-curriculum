@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "numconv.h"
 
 #include <stdbool.h>

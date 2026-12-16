@@ -8,6 +8,8 @@ Chọn lọc từ một bản đề cương v1.2 bên ngoài (viết từ v1.1; 
 - Lab 09.3 đổi thành `ODR` so với `BSRR` (EXTI chỉ còn ở lab 10.1); lab 04.5 có cách lấy dữ liệu sớm.
 - Overview/README: phạm vi trọng tâm; giới hạn yêu cầu viết từ thanh ghi cho các stack phức tạp.
 - Thêm `.github/workflows/ci.yml` và tùy chọn `check_labs.py --no-skip`.
+- Sửa lỗi lộ ra khi chạy trên Linux: thiếu `#include <stddef.h>` (`numconv.c`, `rb.c`), test cần `libm`.
+- Sửa `labs/module-02/CMakeLists.txt`: test `m02_hdr` trỏ sai tên file nên trước đó bị bỏ qua âm thầm.
 
 ## 1.6 — 2026-12-16
 - Mở rộng phần giải thích cho 25 tài liệu module 00–24 (thư mục 01–06): ví dụ có số liệu, bảng so sánh, gợi ý từng lab, câu hỏi tự kiểm tra có đáp án. Số liệu được tính bằng Python hoặc kiểm bằng biên dịch; phần chưa chạy trên chip được ghi rõ trong tài liệu.

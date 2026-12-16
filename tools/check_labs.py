@@ -74,5 +74,7 @@ step("m04-python-specs", [],
 print("\nKet qua:")
 for status, name in results:
     print(f"  {status}  {name}")
+    if os.environ.get("GITHUB_ACTIONS") and status != "PASS":
+        print(f"::error::{status} {name}")   # hien thanh annotation tren trang run
 bad = {"FAIL", "SKIP"} if "--no-skip" in sys.argv else {"FAIL"}
 sys.exit(any(s in bad for s, _ in results))

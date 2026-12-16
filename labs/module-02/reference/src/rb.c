@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "rb.h"
 
 bool rb_init(rb_t *r, uint8_t *storage, uint32_t size)

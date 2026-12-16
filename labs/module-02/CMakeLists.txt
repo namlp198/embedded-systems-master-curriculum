@@ -11,7 +11,7 @@ labs_test(m02_gpio   ${M02_IMPL_DIR} ${T}/test_gpio.c        SOURCES gpio_drv.c 
 labs_test(m02_parser ${M02_IMPL_DIR} ${T}/test_pkt_parser.c  SOURCES pkt_parser.c INCLUDES ${INC})
 labs_test(m02_dma    ${M02_IMPL_DIR} ${T}/test_dma_consumer.c SOURCES consumer.c INCLUDES ${INC} ${H})
 labs_test(m02_printf ${M02_IMPL_DIR} ${T}/test_mini_printf.c SOURCES mini_printf.c INCLUDES ${INC})
-labs_test(m02_hdr    ${M02_IMPL_DIR} ${T}/test_pkt_hdr.c     SOURCES pkt_hdr_check.c INCLUDES ${INC})
+labs_test(m02_hdr    ${M02_IMPL_DIR} ${T}/test_pkt_hdr.c     SOURCES pkt_hdr.c INCLUDES ${INC})
 if(TARGET m02_dma)
   target_sources(m02_dma PRIVATE ${H}/dma_sim.c)
 endif()
