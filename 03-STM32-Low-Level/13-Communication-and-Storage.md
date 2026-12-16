@@ -31,7 +31,23 @@ Module 09 (GPIO, clock), Module 10 (ngắt), Module 11A (DMA), Module 02 (ring b
 
 **Khung 8N1:** start (0), 8 bit dữ liệu LSB trước, (parity), stop (1). Bit time = 1/baud; lấy mẫu giữa bit (oversampling 16×: mẫu tại 8, 9, 10; dùng 3 mẫu bầu chọn → cờ NF nếu lệch).
 
-**Baud rate:** `BRR = f_PCLK / (8·(2−OVER8)·baud)` (dạng mantissa/fraction). USART2 trên APB1 45 MHz: 115200 → `45e6/115200 = 390.625` → mantissa 390 (0x186), fraction 0.625×16 = 10 (0xA) → `BRR = 0x186A`. USART1 (APB2 90 MHz): `781.25` → 0x30D, frac 4 → `0x30D4`. Sai số baud nên < 2%; hai đầu sai lệch cộng lại phải < ~3–4%.
+**Baud rate:** `BRR = f_PCLK / (8·(2−OVER8)·baud)` (dạng mantissa/fraction). Với `OVER8 = 0`: `USARTDIV = f_PCLK / (16·baud)`; mantissa = phần nguyên (bit 15:4), fraction = phần lẻ × 16 làm tròn (bit 3:0). USART2 trên APB1 45 MHz, 115200: `45e6/(16·115200) = 24.414` → mantissa 24 (0x18), fraction `0.414×16 = 6.6 → 7` → `BRR = 0x187` → baud thực `45e6/(16·24.4375) = 115 089` (sai −0.10%). USART1 trên APB2 90 MHz: `48.828` → mantissa 48 (0x30), fraction 13 (0xD) → `BRR = 0x30D`, baud thực 115 237 (+0.03%). Sai số baud nên < 2%; hai đầu sai lệch cộng lại phải < ~3–4%.
+
+**Bảng BRR đã tính (OVER8 = 0) và sai số thực.** Đây là bài học "đừng tin baud danh nghĩa": ở tần số cao PCLK1 = 45 MHz không chia đều.
+
+| Baud | PCLK1 45 MHz: BRR / sai số | PCLK2 90 MHz: BRR / sai số |
+|---|---|---|
+| 9600 | `0x1250` / −0.01% | `0x249F` / 0.00% |
+| 115200 | `0x187` / −0.10% | `0x30D` / +0.03% |
+| 460800 | `0x62` / −0.35% | `0xC3` / +0.16% |
+| 921600 | `0x31` / −0.35% | `0x62` / −0.35% |
+| 2 000 000 | `0x16` / **+2.27%** | `0x2D` / 0.00% |
+
+Kết luận: USART2 ở 2 Mbaud trên PCLK1 = 45 MHz sai +2.27%: *vượt ngưỡng 2%* nên dễ lỗi; chuyển sang USART1/6 (APB2) hoặc dùng `OVER8 = 1` (khác BRR). Với thạch anh HSE chính xác vẫn dùng được; với HSI (sai số ±1%) phải thận trọng.
+
+**Thời gian một byte** (8N1 = 10 bit): 9600 baud = 1.04 ms; 115200 = 86.8 µs; 921600 = 10.85 µs. Dùng để đặt timeout (ví dụ gói 64 byte ở 115200 = 5.6 ms) và ngưỡng IDLE.
+
+**Chân phần cứng NUCLEO.** USART2 (PA2/PA3) nối tới ST-LINK VCP → cổng COM ảo trên PC: dùng để log và test. Nếu thấy rác, kiểm tra baud ở terminal, và `HCLK/PCLK` thực (cấu hình clock Module 09).
 
 **Cờ:** RXNE, TXE, TC, IDLE, ORE (overrun), FE (framing), NF (noise), PE (parity). ORE xảy ra khi RXNE chưa được đọc mà byte mới đến; xóa bằng đọc SR rồi DR.
 
@@ -53,6 +69,12 @@ uint16_t crc16_modbus(const uint8_t *p, size_t n)
 { uint16_t c = 0xFFFFu; while (n--) { c ^= *p++; for (int i = 0; i < 8; i++) c = (c & 1u) ? (uint16_t)((c >> 1) ^ 0xA001u) : (uint16_t)(c >> 1); } return c; }
 ```
 
+**Ví dụ khung Modbus RTU đã tính CRC.** Master hỏi slave 1, function 03 (đọc holding), địa chỉ bắt đầu 0, số thanh ghi 2: `01 03 00 00 00 02` + CRC. CRC-16 (0xA001, init 0xFFFF) = `0x0BC4`, gửi **byte thấp trước**: `C4 0B` → frame đầy đủ `01 03 00 00 00 02 C4 0B`. Slave trả hai thanh ghi giá trị `0x000A`, `0x0014`: `01 03 04 00 0A 00 14` + CRC (`DA 3E` theo tính toán). Mẹo kiểm: CRC tính trên *cả frame kể cả CRC* phải bằng 0 (đã kiểm: `0x0000`). Slave bắt buộc bỏ qua frame sai CRC hoặc địa chỉ khác, *không trả lời lỗi* (chỉ trả exception cho frame hợp lệ nhưng yêu cầu sai).
+
+**Khoảng nghỉ 3.5 ký tự.** Ở 9600 baud, 8E1 (11 bit/ký tự): `3.5 × 11 / 9600 = 4.0 ms`. Triển khai bằng timer đặt lại mỗi byte nhận; timeout xảy ra thì frame kết thúc. Với ngắt IDLE của USART có thể phát hiện nghỉ ≥ 1 ký tự, còn timer để đạt 3.5 ký tự. Sai khoảng nghỉ là lỗi thường gặp khi slave "thỉnh thoảng không trả lời".
+
+**Điều khiển DE bằng phần mềm (F446).** Đặt DE → ghi byte → khi cờ `TC` (byte cuối xong hoàn toàn) bật thì hạ DE. Nếu hạ DE ở `TXE`, byte cuối bị cắt. Ở 9600 baud, trễ ngắt 100 µs đã bằng ~10% bit; ở tốc độ cao dùng DMA + ngắt `TC`, hoặc chuyển sang chip có DE phần cứng.
+
 ### C. SPI
 
 - Bốn dây: SCK, MOSI, MISO, CS (NSS). Master tạo clock, full-duplex: mỗi bit gửi đồng thời nhận một bit.
@@ -70,6 +92,10 @@ uint16_t crc16_modbus(const uint8_t *p, size_t n)
 - Nhiều slave: mỗi slave một CS, MISO của slave không chọn phải Hi-Z.
 - DMA: cần **hai** channel (TX và RX) cho full-duplex; để đọc phải gửi dummy byte.
 
+**Bốn mode SPI trong thực tế.** Tra datasheet của slave: ghi "CPOL = 0, CPHA = 0" hay "mode 0" hay mô tả dạng sóng; nhiều chip (ví dụ W25Q) hỗ trợ mode 0 và 3. Nếu dữ liệu đọc lệch một bit hoặc toàn `0xFF`/`0x00`: nghi mode sai, CS chưa kéo thấp, hoặc MISO không nối. Dùng logic analyzer xem cạnh nào dữ liệu ổn định. *Tốc độ:* SPI2 ở PCLK1 45 MHz với `BR = 010` (/8) cho 5.625 MHz; với `BR = 000` (/2) là 22.5 MHz: đủ nhanh nhưng yêu cầu dây ngắn và PCB tốt.
+
+**Thời gian ví dụ:** ghi một page 256 byte vào W25Q ở 20 MHz: `(4 + 256) × 8 / 20 MHz = 104 µs` truyền dữ liệu, cộng thời gian page program nội bộ (datasheet, cỡ ms) mà phải đợi `BUSY = 0` (đọc status `0x05`). Quy trình ghi luôn: `0x06` (write enable) → `0x02` + 3 byte địa chỉ + dữ liệu (CS lên cao kết thúc lệnh) → polling `0x05` đến hết `BUSY`. Quên *write enable* hoặc thả CS sớm khiến dữ liệu không ghi.
+
 ### D. I2C
 
 - Hai dây SDA/SCL open-drain + pull-up ngoài (2.2–10 kΩ; càng nhanh càng nhỏ). START = SDA xuống khi SCL cao; STOP = SDA lên khi SCL cao. Byte 8 bit MSB trước + ACK (slave kéo SDA thấp ở bit thứ 9).
@@ -81,6 +107,10 @@ uint16_t crc16_modbus(const uint8_t *p, size_t n)
 
 Cấu hình thời gian (IP cũ, APB1 = 45 MHz): `CR2.FREQ = 45`; Standard 100 kHz: `CCR = 45e6/(2·100e3) = 225`, `TRISE = 45 + 1 = 46`. Fast 400 kHz (DUTY = 0): `CCR = 45e6/(3·400e3) = 37.5 → 38` (sai số ~1%), `TRISE = 14`.
 
+**Giao dịch I2C đọc 2 byte từ thanh ghi, tính thời gian.** Chuỗi: `START` → `[addr<<1|W]` ACK → `[reg]` ACK → `Sr` → `[addr<<1|R]` ACK → `[byte0]` ACK → `[byte1]` NACK → `STOP`. Số bit trên dây ≈ 9 + 9 + 9 + 18 = 45 bit (+ START/STOP): 0.45 ms ở 100 kHz, 112 µs ở 400 kHz. Nghĩa là đọc IMU 1 kHz với 14 byte thanh ghi cần ≳ 0.4 ms ở 400 kHz *cho riêng giao dịch*: nên dùng DMA hoặc đọc burst.
+
+**Chọn điện trở pull-up.** `R_pu` nhỏ → cạnh lên nhanh nhưng dòng kéo xuống lớn (≤ 3 mA cho chuẩn); `R_pu` lớn → cạnh lên chậm do `RC` với điện dung bus (ví dụ 200 pF × 4.7 kΩ ≈ τ = 0.94 µs; thời gian lên 30%→70% ≈ 0.85τ ≈ 0.8 µs, đạt 100 kHz nhưng vượt giới hạn 300 ns của 400 kHz Fast mode). Công thức tính khoảng giá trị ở Module 03 (khoảng 0.97–11.8 kΩ cho ví dụ ở đó). Nhiều bus lỗi chỉ do pull-up sai: đo bằng oscilloscope.
+
 ### E. CAN / FDCAN
 
 - Bus vi sai CANH/CANL, mức dominant (0) thắng recessive (1). Frame: SOF, ID (11 bit standard / 29 bit extended), RTR, DLC (0–8; CAN FD tới 64 byte), dữ liệu, CRC, ACK, EOF.
@@ -90,6 +120,12 @@ Cấu hình thời gian (IP cũ, APB1 = 45 MHz): `CR2.FREQ = 45`; Standard 100 k
 - **Lỗi:** bộ đếm TEC/REC; error active → error passive (≥128) → **bus-off** (TEC > 255); recover bằng chuỗi 128×11 bit recessive (hoặc tự động `ABOM`).
 - **Phần cứng:** NUCLEO-F446RE **không** có CAN transceiver; thêm SN65HVD230 (3.3 V) hoặc TJA1051T/3, 120 Ω termination ở hai đầu.
 - **bxCAN vs FDCAN:** bxCAN (F4): chỉ CAN 2.0, mailbox cố định. FDCAN (G4/H7): CAN FD (data phase nhanh hơn, 64 byte), **Message RAM** cấu hình (filter, RX FIFO0/1, TX FIFO/queue, TX event), kernel clock riêng; bit timing có **nominal** và **data** riêng; cần **transceiver delay compensation** ở tốc độ data cao (≥ 2–5 Mbps).
+
+**Frame CAN, ví dụ thời gian.** Frame standard 8 byte dữ liệu: khoảng 47 bit cố định + 64 bit dữ liệu = 111 bit trước bit-stuffing; ở 500 kbps = **222 µs** (thêm tối đa ~20% do stuffing, khoảng 270 µs xấu nhất). 100 frame/s như vậy chiếm `100 × 222 µs = 2.2%` băng thông. Dùng để tính tải bus (mục tiêu < 50–70% với hệ thời gian thực) và độ trễ xấu nhất của ID ưu tiên thấp.
+
+**Arbitration, ví dụ.** Hai node cùng bắt đầu gửi ID `0x123` (`00100100011`) và `0x124` (`00100100100`), MSB trước. Chín bit đầu giống nhau; ở bit thứ 9 node `0x123` gửi `0` (dominant) còn node `0x124` gửi `1` (recessive) nhưng đọc lại thấy bus = `0` → `0x124` *thua* và chuyển sang chế độ nhận, `0x123` tiếp tục không mất dữ liệu. ID nhỏ thắng, nên đặt ID theo độ khẩn cấp (E-stop nhỏ nhất).
+
+**Bit timing bằng số:** với sample point 80% và 10 tq/bit, mỗi tq = 200 ns; `SJW = 1` cho phép đồng bộ ±1 tq; dung sai oscillator tổng cộng cần < ~1.5% cho cấu hình điển hình (dùng HSE, không dùng HSI khi nhiều node). Kiểm bằng `candump`/analyzer; nếu node ở trạng thái error passive/bus-off, thường do bit timing sai hoặc thiếu terminator 120 Ω (đo bằng ohm kế khi tắt nguồn: giữa CANH và CANL phải ≈ 60 Ω).
 
 ### F. USB
 
@@ -180,7 +216,7 @@ UART2 115200 8N1, ngắt RX vào ring buffer:
 RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
 gpio_init_pin(GPIOA, 2, GPIO_AF, GPIO_PUSH_PULL, GPIO_PULL_UP, GPIO_SPEED_HIGH, 7);
 gpio_init_pin(GPIOA, 3, GPIO_AF, GPIO_PUSH_PULL, GPIO_PULL_UP, GPIO_SPEED_HIGH, 7);
-USART2->BRR = 0x186Au;                                   // PCLK1 45 MHz, 115200
+USART2->BRR = 0x187u;                                    // PCLK1 45 MHz, 115200 (24 + 7/16)
 USART2->CR1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE | USART_CR1_UE;
 NVIC_EnableIRQ(USART2_IRQn);
 
@@ -259,6 +295,16 @@ Với mỗi giao tiếp ghi lại: kích thước code, độ trễ, hành vi kh
 | 13.10 | Lưu cấu hình power-fail safe (Flash nội hoặc LittleFS) | Rút nguồn ngẫu nhiên 100 lần khi ghi, cấu hình không bao giờ hỏng |
 | 13.11 | Multi-protocol sensor gateway | Tích hợp ≥ 3 giao thức, có log lỗi và counter |
 
+**Gợi ý thực hiện từng lab (chọn lọc):**
+
+- *13.1–13.2:* dùng bảng BRR trên; test bằng script Python gửi bộ đếm 0..255 lặp và kiểm trên PC phản hồi (loopback echo). Đo số `ORE/FE/NF` sau 1 giờ ở 921600; nếu có lỗi, kiểm sai số baud (mục BRR) và dây.
+- *13.3:* test với `pymodbus` hoặc `mbpoll` từ PC qua USB-RS485; thử các frame sai CRC, sai địa chỉ, function không hỗ trợ (exception `0x01`), dải địa chỉ sai (`0x02`).
+- *13.4:* đọc JEDEC ID bằng `0x9F` trước (nên là `EF 40 18` với W25Q128); ghi/đọc một page; sau đó toàn chip. Đo throughput = byte/giây; so với giới hạn lý thuyết ở tốc độ SPI.
+- *13.5:* mô phỏng SDA kẹt bằng cách giữ SDA thấp thủ công (dây nối GND qua điện trở) giữa giao dịch, xem recovery chạy 9 xung SCL.
+- *13.6:* cần hai board và hai transceiver + terminator hai đầu 120 Ω. Dùng chế độ loopback của bxCAN (`BTR.LBKM`) để kiểm tra phần mềm trước khi nối thật.
+- *13.10:* dùng khóa nguồn tự động (relay/MOSFET điều khiển bằng board thứ hai) để rút nguồn ngẫu nhiên; kiểm cấu hình hợp lệ sau mỗi lần; ≥ 100 lần.
+- *13.7–13.9:* cần H755/G474 (không có trên NUCLEO-F446RE); nếu không có phần cứng, chỉ thực hiện phần lý thuyết và ghi rõ là chưa kiểm chứng.
+
 ## 9. Engineering Challenges
 
 1. UART mất dữ liệu: lần lượt kiểm tra baud, clock, độ trễ ngắt, DMA, kích thước buffer, tín hiệu điện (đo), và viết báo cáo nguyên nhân gốc (áp dụng nguyên tắc Hardware-first).
@@ -276,3 +322,13 @@ Với mỗi giao tiếp ghi lại: kích thước code, độ trễ, hành vi kh
 | L4 | Driver có API, test (mock), đếm lỗi, tài liệu; tích hợp được vào gateway |
 
 Yêu cầu qua module: L4 (module trọng tâm).
+
+### Câu hỏi tự kiểm tra
+
+1. *USART1 (PCLK2 = 90 MHz), 9600 baud: BRR?* `585.9375` → mantissa 585 (0x249), fraction 15 (0xF) → `0x249F`.
+2. *Vì sao RS-485 hạ DE ở cờ `TC` chứ không phải `TXE`?* `TXE` chỉ báo thanh ghi dữ liệu trống, byte cuối vẫn đang dịch ra dây.
+3. *Frame Modbus `01 03 00 00 00 02`: CRC gửi theo thứ tự nào?* `C4 0B` (byte thấp trước).
+4. *SPI nhận toàn `0xFF`: nghi ngờ gì?* MISO không nối/CS chưa kéo thấp/mode sai/slave chưa sẵn sàng.
+5. *Ba node CAN cùng gửi, ID `0x100`, `0x200`, `0x080`. Node nào thắng?* `0x080` (nhỏ nhất).
+6. *Vì sao I2C cần pull-up ngoài?* Open-drain: thiết bị chỉ kéo xuống; mức cao nhờ điện trở.
+
