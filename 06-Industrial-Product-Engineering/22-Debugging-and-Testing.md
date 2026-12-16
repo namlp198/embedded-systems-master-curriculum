@@ -120,7 +120,7 @@ Coverage dòng/nhánh chỉ cho thấy *code đã chạy*, không chứng minh �
 Lỗi có chủ đích để phân tích (Lab 22.1):
 
 ```c
-void bug_null(void)      { volatile uint32_t *p = 0; *p = 1; }                 // BusFault/HardFault
+void bug_badaddr(void)   { (void)*(volatile uint32_t *)0x30000000u; }          // BusFault PRECISERR (địa chỉ không ánh xạ; NULL là alias Flash nên không chắc gây fault)
 void bug_div0(void)      { volatile int z = 0; volatile int x = 1 / z; (void)x; }   // UsageFault (bật DIV_0_TRP)
 void bug_unaligned(void) { volatile uint8_t b[8]; (void)*(volatile uint64_t *)(b + 1); }
 void bug_stack(void)     { volatile char big[4096]; for (int i = 0; i < 4096; i++) big[i] = (char)i; bug_stack(); }

@@ -2,7 +2,7 @@
 
 Chương trình đào tạo Embedded Systems chuyên sâu theo hướng **Understand the Fundamentals → Build from Scratch → Understand the Hardware → Engineer Real Systems**, dùng STM32 (NUCLEO-F446RE, NUCLEO-H755ZI-Q, tùy chọn NUCLEO-G474RE) làm phương tiện.
 
-Phiên bản **1.1**. Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
+Phiên bản **1.2** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
 
 ## Cách dùng repo
 
@@ -13,7 +13,7 @@ Phiên bản **1.1**. Tổng quan và triết lý: [00-Curriculum-Overview.md](0
 5. Không qua module khi chưa đạt mức yêu cầu (L3 cho nền tảng, L4 cho module trọng tâm: 02, 07, 10, 11A, 13, 14, 17, 19).
 6. Làm project xen kẽ với lý thuyết; mỗi project ghi module tiên quyết.
 
-Thư mục [`starter/`](starter/README.md) có toolchain file CMake cho F446 và project mẫu unit test host (Unity). [`templates/`](templates/) có mẫu module và báo cáo lab. [`08-Reference-Library/`](08-Reference-Library/) có sách, tài liệu ST/ARM, tiêu chuẩn, công cụ, an toàn phòng lab.
+Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời giải tham khảo (hiện có Module 00). [`starter/`](starter/README.md) có toolchain file CMake cho F446 và project mẫu unit test host (Unity). [`templates/`](templates/) có mẫu module và báo cáo lab. [`08-Reference-Library/`](08-Reference-Library/) có sách, tài liệu ST/ARM, tiêu chuẩn, công cụ, an toàn phòng lab.
 
 ## Mục lục
 
@@ -107,3 +107,4 @@ Khoảng 28 tháng ở 15 giờ/tuần. Số giờ là ước tính; tiến đ�
 
 - Mã ví dụ nhắm tới STM32F446 (CMSIS device header để có định nghĩa thanh ghi, không dùng HAL ở mức register). Trước khi dùng cho chip/lô khác, luôn đối chiếu Reference Manual và errata đúng dòng chip.
 - Số hiệu tài liệu ST, tên thanh ghi và giá trị trong ví dụ cần được kiểm tra lại với tài liệu ST bản mới nhất; chúng được viết để hướng dẫn học tập, chưa được chạy kiểm thử trên phần cứng trong repo này.
+- Code trong `labs/` và `starter/` được build và test trên PC bằng `python tools/check_labs.py` (Windows: chạy `. .\tools\env.ps1` trước để nạp toolchain vào PATH).

@@ -89,7 +89,7 @@ flowchart TD
 
 | Project | Module tiên quyết | Giai đoạn | Track |
 |---|---|---|---|
-| P01 – Bare-metal Foundation | 09, 10, 11, 13.A | A | Core |
+| P01 – Bare-metal Foundation | 00, 07, 09, 10, 11, 13.A | A | Core |
 | P02 – Sensor Acquisition | 11A, 12, 12A, 13.C, 13.D | A | Core |
 | P03 – Communication Gateway | 13 (A, B, E, G), 14, 15 | B | Core |
 | P04 – BLDC Motor Control Interface | 11, 12A, 13.E, 14 | B | Core |

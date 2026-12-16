@@ -188,8 +188,12 @@ HAL dùng `HAL_NVIC_SetPriority`, và callback `HAL_GPIO_EXTI_Callback` được
 | 10.2 | Timer interrupt (TIM6 1 kHz) tạo tick | Đo chu kỳ 1000 ± 1 µs bằng logic analyzer |
 | 10.3 | Nested interrupts: 3 ISR với priority khác nhau | Đo bằng 3 GPIO, dự đoán và đo khớp |
 | 10.4 | Event flag ISR → main | Không mất sự kiện trong 10⁶ lần; có test race (bỏ bảo vệ để thấy lỗi) |
-| 10.5 | Gây HardFault có chủ đích (chia 0, truy cập NULL, nhảy tới địa chỉ lẻ) | Từ dump xác định đúng dòng code, loại lỗi |
+| 10.5 | Gây HardFault có chủ đích (chia 0 khi đã bật `DIV_0_TRP`, đọc địa chỉ không ánh xạ như `0x30000000`, gọi hàm qua địa chỉ **chẵn**) | Từ dump xác định đúng dòng code, loại lỗi |
 | 10.6 | Đo ISR latency (tối thiểu, trung bình, tối đa) | Bảng số chu kỳ, giải thích chênh lệch |
+
+Ghi chú cho lab 10.5:
+- Trên Cortex-M, bit 0 của địa chỉ nhảy là bit Thumb và **phải bằng 1**. Địa chỉ lẻ là bình thường; nhảy tới địa chỉ chẵn mới sinh UsageFault `INVSTATE`.
+- Đọc con trỏ NULL trên STM32 thường **không** gây fault, vì 0x00000000 là alias của Flash khi boot từ Flash. Muốn bẫy NULL phải dùng MPU.
 
 ## 9. Engineering Challenges
 

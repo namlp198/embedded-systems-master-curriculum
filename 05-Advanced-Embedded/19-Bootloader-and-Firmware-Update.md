@@ -45,6 +45,8 @@ Chọn ranh giới theo **sector** (chỉ xóa được theo sector). Applicatio
 ### 3.3. Image và header
 
 ```c
+#define FW_HDR_SIZE 512u     // bội của 0x200 để vector table ngay sau header đúng căn VTOR
+
 typedef struct __attribute__((packed)) {
     uint32_t magic;          // 0x464D5757 "FWMW"
     uint16_t hdr_version;    // phiên bản định dạng header
@@ -54,30 +56,46 @@ typedef struct __attribute__((packed)) {
     uint32_t load_addr;      // địa chỉ vector table của application
     uint32_t image_crc32;    // CRC toàn bộ phần thân
     uint8_t  signature[64];  // dành cho chữ ký số (Module 23); 0 nếu chưa dùng
+    uint8_t  reserved[FW_HDR_SIZE - 92u];   // đệm cho đủ 512 byte, ghi 0
     uint32_t hdr_crc32;      // CRC của header (trừ trường này)
 } fw_header_t;
+_Static_assert(sizeof(fw_header_t) == FW_HDR_SIZE, "fw_header_t phai dung 512 byte");
 ```
+
+**Vì sao 512 byte:** các trường chỉ chiếm 92 byte. Nếu vector table nằm ngay sau 92 byte đó (0x0801005C), nó vi phạm yêu cầu căn 0x200 của VTOR (Module 07) và ngắt sẽ nạp sai vector. Đệm header lên 512 byte đưa vector table tới 0x08010200:
+
+```
+0x0801_0000  fw_header_t (512 byte)
+0x0801_0200  vector table   ← load_addr, giá trị VTOR, tham số của boot_jump()
+             .text, .rodata, .data
+```
+
+Linker script của application đặt section `.fw_header` ở đầu `FLASH` và `. = ALIGN(0x200);` trước `.isr_vector`.
 
 Header đặt đầu image (hoặc vùng metadata riêng). Nhúng version vào firmware bằng linker (`.fw_header`) và sinh CRC bằng script post-build (Python hoặc `srec_cat`).
 
 ### 3.4. Nhảy sang application
 
 ```c
-typedef void (*app_entry_t)(void);
-
-void boot_jump(uint32_t app_base)
+/* vectors = địa chỉ vector table của application = slot + FW_HDR_SIZE, KHÔNG phải đầu slot */
+__attribute__((noreturn)) void boot_jump(uint32_t vectors)
 {
-    uint32_t sp = *(volatile uint32_t *)app_base;
-    uint32_t pc = *(volatile uint32_t *)(app_base + 4u);
+    uint32_t sp = *(volatile uint32_t *)vectors;
+    uint32_t pc = *(volatile uint32_t *)(vectors + 4u);
     __disable_irq();
     SysTick->CTRL = 0; SysTick->LOAD = 0; SysTick->VAL = 0;
+    SCB->ICSR = SCB_ICSR_PENDSTCLR_Msk;
     for (int i = 0; i < 8; i++) { NVIC->ICER[i] = 0xFFFFFFFFu; NVIC->ICPR[i] = 0xFFFFFFFFu; }
     /* tắt/deinit mọi peripheral đã bật; RCC về trạng thái reset hoặc để app tự cấu hình */
-    SCB->VTOR = app_base;
-    __set_MSP(sp);
-    ((app_entry_t)pc)();
+    SCB->VTOR = vectors;
+    __DSB(); __ISB();
+    __enable_irq();          /* trả PRIMASK về 0 như sau reset; an toàn vì mọi nguồn ngắt đã tắt và xóa pending */
+    __asm volatile("msr msp, %0\n bx %1" :: "r"(sp), "r"(pc));
+    __builtin_unreachable();
 }
 ```
+
+Hai lỗi hay gặp: (1) quên `__enable_irq()` — `PRIMASK` vẫn bằng 1, application chạy `main` nhưng **không nhận ngắt nào**; startup của ST không tự bật lại. (2) Đổi MSP bằng một lệnh C rồi mới gọi hàm — biến cục bộ có thể nằm trên stack cũ; gộp `msr msp` và `bx` vào một khối asm để không phụ thuộc mức tối ưu.
 
 Kiểm tra trước khi nhảy: `sp` nằm trong RAM, `pc` nằm trong flash của slot, image CRC đúng. Nếu app dùng PSP/FPU/MPU cần trả về trạng thái reset (CONTROL=0).
 
@@ -129,7 +147,7 @@ Tham khảo: MCUboot, X-CUBE-SBSFU [Awareness].
 ## 5. STM32 Implementation
 
 - Bootloader 32 KB, link ở 0x08000000, dùng UART2 115200 (hoặc 921600) + CRC.
-- Application link ở 0x08010000 với `VTOR` đúng, header ở đầu image.
+- Application: header ở 0x08010000, vector table ở 0x08010200, `VTOR = 0x08010200`.
 - Script Python `fwtool.py`: tạo header (version, CRC32), gửi image qua UART theo giao thức trên, hiển thị tiến độ.
 
 ## 6. Register-level Implementation

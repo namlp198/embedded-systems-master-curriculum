@@ -106,26 +106,22 @@ arm-none-eabi-readelf -S firmware.elf                # danh sách section
 
 ## 5. STM32 Implementation
 
-Module 00 chưa yêu cầu tự viết startup/linker (đó là Module 07). Dùng project mẫu (file startup và linker do ST cung cấp trong STM32CubeF4) chỉ để học quy trình build và debug.
-
-Cấu trúc project gợi ý:
+Module 00 chưa yêu cầu tự viết startup/linker (đó là Module 07). Project blink hoàn chỉnh nằm ở [`labs/module-00/blink`](../labs/module-00/README.md), dùng startup và header CMSIS của ST (tải tự động, không có HAL) cùng một linker script viết sẵn, chỉ để học quy trình build và debug.
 
 ```
-blink/
-├── CMakeLists.txt
-├── cmake/arm-none-eabi.cmake      # copy từ starter/cmake
-├── src/main.c
-├── startup/startup_stm32f446xx.s
-└── ld/STM32F446RETx_FLASH.ld
+labs/module-00/blink/
+├── CMakeLists.txt                 # tải CMSIS, build, sinh .bin, target flash
+├── src/main.c                     # LD2 nháy bằng SysTick
+├── src/init_stub.c                # _init() rỗng vì link với -nostartfiles
+├── ld/STM32F446RETx_FLASH.ld
+└── debug.gdb
 ```
 
-`CMakeLists.txt` tối thiểu:
+Phần cốt lõi của `CMakeLists.txt`:
 
 ```cmake
-cmake_minimum_required(VERSION 3.20)
-project(blink C ASM)
-add_executable(blink.elf src/main.c startup/startup_stm32f446xx.s)
-target_link_options(blink.elf PRIVATE -T${CMAKE_SOURCE_DIR}/ld/STM32F446RETx_FLASH.ld)
+add_executable(blink.elf src/main.c src/init_stub.c <system_stm32f4xx.c> <startup_stm32f446xx.s>)
+target_link_options(blink.elf PRIVATE -T${LD_SCRIPT} -nostartfiles)
 add_custom_command(TARGET blink.elf POST_BUILD
     COMMAND ${CMAKE_OBJCOPY} -O binary blink.elf blink.bin
     COMMAND ${CMAKE_SIZE} blink.elf)
@@ -134,8 +130,15 @@ add_custom_command(TARGET blink.elf POST_BUILD
 Build và nạp:
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
+cd labs/module-00/blink
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=../../../starter/cmake/arm-none-eabi.cmake
 cmake --build build
+cmake --build build --target flash
+```
+
+Target `flash` gọi OpenOCD; lệnh tương đương với OpenOCD bản gốc:
+
+```bash
 openocd -f interface/stlink.cfg -f target/stm32f4x.cfg \
         -c "program build/blink.elf verify reset exit"
 ```
@@ -168,12 +171,14 @@ Không áp dụng cho module này. Ghi lại cỡ binary của bản blink dùng
 
 ## 8. Laboratory Exercises
 
+Hướng dẫn từng bước, mã nền và lời giải tham khảo: [`labs/module-00`](../labs/module-00/README.md).
+
 | Lab | Nội dung | Tiêu chí đạt |
 |---|---|---|
 | 00.1 | Build một chương trình C cho PC bằng `gcc -save-temps`, xem `.i`, `.s`, `.o` | Giải thích được 3 khác biệt giữa `.i` và `.c` |
 | 00.2 | Build blink cho F446 bằng CMake + Ninja, nạp bằng OpenOCD | Một lệnh build, một lệnh nạp; LED nháy |
 | 00.3 | GDB: break tại `main`, step, xem `pc/sp/lr`, đọc ODR | Chụp màn hình phiên GDB, giải thích từng giá trị |
-| 00.4 | Viết 5 unit test cho `bits_*` bằng Unity (xem `starter/host-test`) | `ctest` pass, build `-Werror` |
+| 00.4 | Viết thêm 5 unit test cho `bits_*` bằng Unity (bắt đầu từ `starter/host-test`) | `ctest` pass, build `-Werror` |
 | 00.5 | Tạo repo Git cho toàn chương trình, commit lab 00.1–00.4 | ≥ 4 commit có message rõ ràng, có `.gitignore` |
 
 ## 9. Engineering Challenges

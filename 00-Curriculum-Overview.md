@@ -1,7 +1,7 @@
 # Embedded Systems Master Curriculum
 ## Chương trình đào tạo Embedded Systems chuyên sâu – STM32
 
-**Phiên bản:** 1.1 (12/2026)  
+**Phiên bản:** 1.2 (12/2026)  
 **Định hướng:** Nền tảng cốt lõi → triển khai từ đầu → làm chủ phần cứng → kỹ thuật firmware → sản phẩm công nghiệp.
 
 ### Thay đổi so với v1.0
@@ -187,7 +187,7 @@ flowchart TD
 
 | Project | Module tiên quyết | Giai đoạn | Track |
 |---|---|---|---|
-| P01 – Bare-metal Foundation | 09, 10, 11, 13.A | A | Core |
+| P01 – Bare-metal Foundation | 00, 07, 09, 10, 11, 13.A | A | Core |
 | P02 – Sensor Acquisition | 11A, 12, 12A, 13.C, 13.D | A | Core |
 | P03 – Communication Gateway | 13 (A, B, E, G), 14, 15 | B | Core |
 | P04 – BLDC Motor Control Interface | 11, 12A, 13.E, 14 | B | Core |
@@ -1861,7 +1861,7 @@ Học Embedded mà không tự xây dựng sản phẩm thực tế thì rất d
 
 **Điều kiện hoàn thành:** Không sử dụng HAL hoặc CubeMX để cấu hình peripheral.
 
-**Tiên quyết:** Module 09, 10, 11, 13.A · **Giai đoạn:** A · **Track:** Core
+**Tiên quyết:** Module 00, 07, 09, 10, 11, 13.A · **Giai đoạn:** A · **Track:** Core
 
 **Tiêu chí nghiệm thu:**
 
@@ -2486,13 +2486,18 @@ Embedded-Systems-Master-Curriculum/
 │   ├── Project-09-Robot-DCU.md
 │   └── Project-10-Complete-Embedded-Product.md
 │
-└── 08-Reference-Library/
-    ├── Books.md
-    ├── ST-Documentation.md
-    ├── ARM-Documentation.md
-    ├── Standards.md
-    ├── Tools.md
-    └── Lab-Safety.md
+├── 08-Reference-Library/
+│   ├── Books.md
+│   ├── ST-Documentation.md
+│   ├── ARM-Documentation.md
+│   ├── Standards.md
+│   ├── Tools.md
+│   └── Lab-Safety.md
+│
+├── labs/          # hướng dẫn lab, mã nền, lời giải (module-XX/)
+├── starter/       # toolchain file, project unit test mẫu
+├── templates/     # mẫu module và báo cáo lab
+└── tools/         # env.ps1, check_labs.py
 ```
 
 ## 3. Template chuẩn cho mỗi module
