@@ -6,7 +6,8 @@
 | [01 – Số học, biểu diễn dữ liệu, thời gian](module-01/README.md) | Spec + test host + lời giải; không cần board |
 | [02 – C cho nhúng](module-02/README.md) | Spec + test host (có luồng thật) + lời giải + 10 ví dụ UB; không cần board |
 | [03 – Digital Electronics](module-03/README.md) | Tính toán, bộ giải mã UART/SPI, chống dội (PC); phần breadboard/oscilloscope tự làm, chưa kiểm chứng |
-| 04–24 | Chưa có; xem bảng lab ở mục 8 của từng module |
+| [04 – Analog Electronics & Sensors](module-04/README.md) | Tính toán, phân tích nhiễu ADC, bộ giải mã encoder (PC); mạch/đo thật tự làm, chưa kiểm chứng |
+| 05–24 | Chưa có; xem bảng lab ở mục 8 của từng module |
 
 ## Quy ước cho mỗi `module-XX/`
 

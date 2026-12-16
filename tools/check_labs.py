@@ -65,6 +65,11 @@ step("m03-python-specs", [],
      *[[sys.executable, M03 / "spec" / "python" / f"test_{n}.py"] for n in ("calc", "logic_decode", "bounce")],
      env={"M03_TOOLS_DIR": str(M03 / "reference" / "tools")})
 
+M04 = LABS / "module-04"
+step("m04-python-specs", [],
+     *[[sys.executable, M04 / "spec" / "python" / f"test_{n}.py"] for n in ("sensors", "adc_analysis")],
+     env={"M04_TOOLS_DIR": str(M04 / "reference" / "tools")})
+
 print("\nKet qua:")
 for status, name in results:
     print(f"  {status}  {name}")

@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 1.5 — 2026-12-16
+- Thêm `labs/module-04`: NTC/Steinhart–Hart, ADC, op-amp, shunt, bộ lọc RC và Sallen-Key, phân tích nhiễu và ENOB, ngân sách sai số, bộ giải mã encoder `quad.c`.
+- Module 04: ghi chú đoạn mã mục 6 cần numpy; trỏ tới bản chỉ dùng thư viện chuẩn có test.
+
 ## 1.4 — 2026-12-16
 - Thêm `labs/module-03`: công thức thiết kế (LED, transistor, pull-up I2C, RC, chia áp, MTBF), giải mã UART/SPI từ mẫu logic analyzer, phân tích dội phím, `debounce.c` có test.
 - Module 03 mục 6: sửa `debounce_update` (cạnh giả lúc khởi động, cần n+1 mẫu thay vì n); thêm `debounce_init`.

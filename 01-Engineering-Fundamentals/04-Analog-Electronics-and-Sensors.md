@@ -105,6 +105,8 @@ Module này chủ yếu phần điện tử. Chuẩn bị cho Module 12:
 
 Chưa viết driver ADC. Viết script Python phân tích dữ liệu ADC thu bằng UART/CSV:
 
+> Đoạn dưới cần `numpy` (chưa chắc có sẵn); bản chỉ dùng thư viện chuẩn, có test, là `labs/module-04/reference/tools/adc_analysis.py`.
+
 ```python
 import numpy as np
 x = np.loadtxt("adc_raw.csv")              # mã ADC 12 bit
@@ -118,6 +120,8 @@ print("ENOB ≈", 12 - np.log2(sigma * np.sqrt(12)))   # xấp xỉ khi nhiễu 
 Chưa áp dụng. Chuẩn bị: đọc phần "ADC characteristics" trong datasheet F446 và ghi lại R_AIN, C_ADC, thời gian lấy mẫu tối thiểu theo R nguồn.
 
 ## 8. Laboratory Exercises
+
+> Bộ lab chạy được trên PC (tính toán, phân tích nhiễu, giải mã encoder, có test): [`labs/module-04`](../labs/module-04/README.md).
 
 | Lab | Nội dung | Tiêu chí đạt |
 |---|---|---|
