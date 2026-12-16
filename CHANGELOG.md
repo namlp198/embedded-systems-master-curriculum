@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 1.6 — 2026-12-16
+- Mở rộng phần giải thích cho 25 tài liệu module 00–24 (thư mục 01–06): ví dụ có số liệu, bảng so sánh, gợi ý từng lab, câu hỏi tự kiểm tra có đáp án. Số liệu được tính bằng Python hoặc kiểm bằng biên dịch; phần chưa chạy trên chip được ghi rõ trong tài liệu.
+- Sửa lỗi kỹ thuật tìm thấy khi mở rộng: Module 13 (BRR USART sai 16 lần), 14 (FSM bị `-Wmisleading-indentation`), 16 (PendSV làm mất EXC_RETURN), 12A (biquad Q15 sai số lớn, Q29 tràn int64), 22 (4/5 hàm gây lỗi cố ý không tạo lỗi: `1/z` thành phép so sánh, đệ quy đuôi, buffer bị loại bỏ, `uint64_t` không căn hàng tùy mức tối ưu), 23 (thứ tự cờ `RCC->CSR`; dung sai LSI của IWDG).
+- Module 19: sửa chú thích magic `"FMWW"`; thêm `tools/ab_update_sim.py` (mô phỏng mất điện tại mọi thao tác flash: A/B 41/41 điểm cắt còn ảnh hợp lệ; ghi đè slot đang chạy 38/40 điểm bị brick).
+- Module 20: parser có quét lại (resync) nhận 1000/1000 khung thay vì 996/1000, và 500/500 thay vì 9/500 khi khung bị cắt.
+- Thêm `tools/size_check.py` (được CI ở Module 22 tham chiếu).
+- Module 21 cần board NUCLEO-H755ZI-Q và chưa được kiểm chứng trên chip.
+
 ## 1.5 — 2026-12-16
 - Thêm `labs/module-04`: NTC/Steinhart–Hart, ADC, op-amp, shunt, bộ lọc RC và Sallen-Key, phân tích nhiễu và ENOB, ngân sách sai số, bộ giải mã encoder `quad.c`.
 - Module 04: ghi chú đoạn mã mục 6 cần numpy; trỏ tới bản chỉ dùng thư viện chuẩn có test.
