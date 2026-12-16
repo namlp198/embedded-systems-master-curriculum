@@ -234,7 +234,10 @@ Chưa áp dụng. Chuẩn bị: đọc phần "ADC characteristics" trong datash
 | 04.4 | Mạch chuyển đổi tín hiệu cảm biến vào dải 0–3.3 V | Tính offset/gain, kiểm tra tại 3 điểm |
 | 04.5 | Thu thập dữ liệu ADC (sau này bằng Module 12) và phân tích nhiễu | Báo cáo σ, histogram, ENOB |
 
-Lab 04.5 chuyển sang bản có firmware sau Module 12.
+Lab 04.5 bản đầy đủ (driver ADC tự viết) làm sau Module 12. Muốn làm sớm, có hai cách lấy dữ liệu:
+
+- Firmware ADC + UART sinh bằng CubeMX (chỉ để thu mẫu, chưa cần hiểu driver) in CSV ra cổng COM ảo: phân tích được ADC thật của MCU.
+- Xuất CSV từ oscilloscope: dùng để tập phân tích nhiễu của tín hiệu analog. Oscilloscope thường chỉ 8–12 bit và có nhiễu riêng nên kết quả **không** phải ENOB của ADC MCU.
 
 **Gợi ý thực hiện từng lab** (phần tính toán và phân tích có test trong `labs/module-04`):
 

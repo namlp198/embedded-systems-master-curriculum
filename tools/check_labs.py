@@ -1,6 +1,7 @@
 """Build và test mọi code trong repo (trừ phần cần board). Chạy: python tools/check_labs.py
 
 Bước thiếu công cụ được báo SKIP; có bước FAIL thì thoát mã 1.
+--no-skip (dùng trong CI): bước SKIP cũng làm thoát mã 1.
 """
 import os
 import shutil
@@ -73,4 +74,5 @@ step("m04-python-specs", [],
 print("\nKet qua:")
 for status, name in results:
     print(f"  {status}  {name}")
-sys.exit(any(s == "FAIL" for s, _ in results))
+bad = {"FAIL", "SKIP"} if "--no-skip" in sys.argv else {"FAIL"}
+sys.exit(any(s in bad for s, _ in results))

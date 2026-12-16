@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 1.7 — 2026-12-16
+Chọn lọc từ một bản đề cương v1.2 bên ngoài (viết từ v1.1; số phiên bản đó không liên quan mục 1.2 bên dưới).
+- Module 02: mocking/faking và CI cơ bản (mục 4.7, lab 09).
+- Module 22: crash dump post-mortem (mục 4.7, lab 22.9); code đã biên dịch cho Cortex-M4, chưa chạy trên board.
+- Module 14, 17: khối Awareness về DeviceTree/Kconfig, C++ nhúng, hệ sinh thái RTOS. Module 24: checklist hồ sơ xuất xưởng.
+- Lab 09.3 đổi thành `ODR` so với `BSRR` (EXTI chỉ còn ở lab 10.1); lab 04.5 có cách lấy dữ liệu sớm.
+- Overview/README: phạm vi trọng tâm; giới hạn yêu cầu viết từ thanh ghi cho các stack phức tạp.
+- Thêm `.github/workflows/ci.yml` và tùy chọn `check_labs.py --no-skip`.
+
 ## 1.6 — 2026-12-16
 - Mở rộng phần giải thích cho 25 tài liệu module 00–24 (thư mục 01–06): ví dụ có số liệu, bảng so sánh, gợi ý từng lab, câu hỏi tự kiểm tra có đáp án. Số liệu được tính bằng Python hoặc kiểm bằng biên dịch; phần chưa chạy trên chip được ghi rõ trong tài liệu.
 - Sửa lỗi kỹ thuật tìm thấy khi mở rộng: Module 13 (BRR USART sai 16 lần), 14 (FSM bị `-Wmisleading-indentation`), 16 (PendSV làm mất EXC_RETURN), 12A (biquad Q15 sai số lớn, Q29 tràn int64), 22 (4/5 hàm gây lỗi cố ý không tạo lỗi: `1/z` thành phép so sánh, đệ quy đuôi, buffer bị loại bỏ, `uint64_t` không căn hàng tùy mức tối ưu), 23 (thứ tự cờ `RCC->CSR`; dung sai LSI của IWDG).

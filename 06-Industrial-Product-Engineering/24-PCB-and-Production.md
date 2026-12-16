@@ -120,6 +120,19 @@ Module 03–04 (điện tử), Module 23 (EMC, safety), Module 19 (nạp/ update
 
 KiCad (miễn phí, đủ cho dự án này), Altium/EasyEDA; mô phỏng LTspice; thư viện 3D; Gerber/ODB++; BOM/CPL cho SMT; quản lý bằng Git (KiCad file dạng văn bản).
 
+### 4.4. Hồ sơ xuất xưởng (manufacturing package)
+
+Gói gửi nhà máy phải đủ để họ làm mà không cần hỏi lại, và gắn với một revision duy nhất (tag Git trùng chữ in trên board):
+
+- [ ] Gerber X2 hoặc ODB++; file khoan (NC Drill); bản vẽ stack-up, độ dày, lớp đồng, yêu cầu trở kháng.
+- [ ] CPL / Pick-and-Place (tọa độ, góc xoay, mặt); bản vẽ lắp ráp có đánh dấu chân 1 và cực tính.
+- [ ] BOM có **MPN** (mã nhà sản xuất), giá trị, footprint, linh kiện thay thế đã duyệt, linh kiện không lắp (DNP).
+- [ ] iBOM (BOM tương tác dạng HTML, ví dụ plugin InteractiveHtmlBom cho KiCad) để lắp và kiểm mẫu thử.
+- [ ] Đặc tả test sản xuất, firmware và phiên bản, quy trình nạp/serial.
+- [ ] Đã chạy ERC/DRC sạch, và **mở lại Gerber bằng trình xem độc lập** trước khi đặt.
+
+Dùng bản ổn định hiện hành của công cụ EDA và ghi phiên bản đã dùng vào hồ sơ.
+
 ## 5. STM32 Implementation
 
 Cấu hình board mục tiêu: **STM32G474** (FDCAN, ADC mạnh, giá tốt) hoặc **STM32F446** nếu muốn tái dùng firmware; ghi quyết định vào ADR. Ethernet chỉ khi chọn MCU hỗ trợ (H7/F4x7).

@@ -1,8 +1,8 @@
 # Embedded Systems Master Curriculum – STM32
 
-Chương trình đào tạo Embedded Systems chuyên sâu theo hướng **Understand the Fundamentals → Build from Scratch → Understand the Hardware → Engineer Real Systems**, dùng STM32 (NUCLEO-F446RE, NUCLEO-H755ZI-Q, tùy chọn NUCLEO-G474RE) làm phương tiện.
+Chương trình đào tạo Embedded Systems chuyên sâu theo hướng **Understand the Fundamentals → Build from Scratch → Understand the Hardware → Engineer Real Systems**, dùng STM32 (NUCLEO-F446RE, NUCLEO-H755ZI-Q, tùy chọn NUCLEO-G474RE) làm phương tiện. Trọng tâm: điều khiển công nghiệp, truyền động/robotics và hệ thống nhúng cần độ tin cậy cao.
 
-Phiên bản **1.2** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
+Phiên bản **1.7** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
 
 ## Cách dùng repo
 

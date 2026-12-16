@@ -168,6 +168,12 @@ Driver F4 → H7: khác IP (DMA/DMAMUX, I2C, CAN→FDCAN, cache). **Interface gi
 
 Thư viện thuần (parser, FSM, filter, control) build bằng GCC host với mock driver. Mục tiêu coverage logic ≥ 80% (đo bằng gcov, Module 22).
 
+### 4.6. Cấu hình phần cứng và C++ nhúng [Awareness]
+
+**Mô tả phần cứng ở đâu?** (1) Bảng `const` trong BSP: đơn giản, compiler kiểm được kiểu, dùng trong chương trình này. (2) Sinh code (CubeMX): nhanh khi dựng mới, khó review khi file sinh bị sửa tay. (3) **DeviceTree + Kconfig** (Zephyr, Linux): mô tả phần cứng và tùy chọn nằm ngoài code driver; mạnh khi nhiều board, đổi lại phải học thêm một hệ công cụ.
+
+**C++ nhúng.** Chương trình dùng C để thấy rõ bộ nhớ và ABI. Dự án lớn có thể dùng C++17/20 theo tập con kỷ luật: `constexpr`, strong type, `std::span` (C++20), RAII cho khóa/tài nguyên, đa hình lúc biên dịch; thường tắt `-fno-exceptions -fno-rtti` và không cấp phát động sau khởi tạo. Thư viện container cấp phát tĩnh như ETL là một lựa chọn. Luôn đo flash/RAM thay vì giả định "miễn phí".
+
 ## 5. STM32 Implementation
 
 - Board 1: NUCLEO-F446RE → `BSP/f446`, driver dùng register.

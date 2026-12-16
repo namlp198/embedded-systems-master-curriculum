@@ -296,6 +296,73 @@ static const char *const err_str[] = {
 
 **Static analysis là bước build, không phải "việc làm sau".** Chạy `-Wall -Wextra -Wconversion -Werror` và `-fanalyzer` ngay trong CMake (như `labs/CMakeLists.txt` với `LABS_STRICT`). `cppcheck`/`clang-tidy` bổ sung các luật mà compiler không kiểm.
 
+### 4.7. Mocking, faking và CI cơ bản
+
+**Test seam.** Muốn test logic mà không có phần cứng, code dưới test phải có "khe" để thay phần phụ thuộc: (1) truyền con trỏ hàm hoặc bảng `ops` (mục 4.4); (2) thay lúc link (link file fake thay cho driver thật, API giữ nguyên, hợp với code không muốn đổi chữ ký); (3) thay header khi build test. Chọn (1) khi cần nhiều bản cài đặt lúc chạy, (2) khi chỉ cần thay lúc test.
+
+**Stub, fake, mock.** *Stub* chỉ trả giá trị cố định. *Fake* có hành vi đơn giản và ghi lại lời gọi để test kiểm tra sau. *Mock* khai báo trước kỳ vọng (gọi gì, mấy lần, thứ tự) và tự báo lỗi (ví dụ CMock sinh từ header). Fake thường đủ; mock kiểm tra chi tiết lời gọi dễ làm test vỡ khi đổi cách cài đặt mà hành vi vẫn đúng.
+
+**Fake viết tay** (đã biên dịch bằng gcc host với `-Wall -Wextra -Wconversion -Wshadow -Wpedantic -Werror` và chạy đạt):
+
+```c
+typedef int (*i2c_read_fn)(uint8_t addr, uint8_t reg, uint8_t *buf, size_t n);
+
+static int temp_read_centi(i2c_read_fn rd, int32_t *out)
+{
+    uint8_t b[2];
+    if (rd(0x48u, 0x00u, b, sizeof b) != 0) return -1;
+    int16_t raw = (int16_t)(((uint16_t)b[0] << 8) | b[1]);
+    *out = ((int32_t)(raw / 16) * 625) / 100;      /* 12 bit, 0.0625 °C/LSB */
+    return 0;
+}
+
+/* fake: ghi lại lời gọi và trả dữ liệu do test cài đặt */
+static struct { unsigned calls; uint8_t addr, reg; int ret; uint8_t data[2]; } fake;
+static int fake_i2c_read(uint8_t addr, uint8_t reg, uint8_t *buf, size_t n)
+{
+    fake.calls++; fake.addr = addr; fake.reg = reg;
+    for (size_t i = 0; i < n && i < sizeof fake.data; i++) buf[i] = fake.data[i];
+    return fake.ret;
+}
+```
+
+Test cần có: giá trị dương, giá trị âm (`0xE7 0x00` → −25.00 °C) và lỗi bus (hàm trả −1). Lỗi bus khó tạo trên board nhưng tạo bằng fake chỉ cần một dòng.
+
+**FFF (Fake Function Framework)** là một header sinh sẵn các fake kiểu này. Ví dụ dưới đây *chưa biên dịch ở đây* (repo không kèm `fff.h`; tải từ dự án `meekrosoft/fff`):
+
+```c
+#include "fff.h"
+DEFINE_FFF_GLOBALS;
+FAKE_VALUE_FUNC(int, i2c_read, uint8_t, uint8_t, uint8_t *, size_t);
+
+void setUp(void) { RESET_FAKE(i2c_read); FFF_RESET_HISTORY(); }
+
+void test_bus_error(void) {
+    int32_t t = 0;
+    i2c_read_fake.return_val = -5;
+    TEST_ASSERT_EQUAL_INT(-1, temp_read_centi(i2c_read, &t));   // đưa fake vào qua test seam
+    TEST_ASSERT_EQUAL_UINT(1, i2c_read_fake.call_count);
+}
+```
+
+**CI cơ bản (làm ngay từ module này).** Mỗi lần push, máy sạch tự build và test: phát hiện "chỉ chạy được trên máy tôi" từ sớm. Bốn bước, theo thứ tự: build host với `-Werror`; chạy unit test; static analysis (`-fanalyzer`, `cppcheck`); kiểm định dạng (`clang-format --dry-run --Werror` sau khi đã có file `.clang-format`). Ví dụ tối giản cho GitHub Actions (đặt ở `.github/workflows/ci.yml`); repo này có workflow của chính nó ở cùng đường dẫn:
+
+```yaml
+name: ci
+on: [push, pull_request]
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build cppcheck
+      - run: cmake -S . -B build -G Ninja && cmake --build build
+      - run: ctest --test-dir build --output-on-failure --no-tests=error
+      - run: cppcheck --enable=warning,style --error-exitcode=1 src/
+```
+
+Một pipeline chưa từng đỏ thì chưa chứng minh gì: cố ý làm hỏng một test, xác nhận nó đỏ, rồi sửa. Cross-compile, ngưỡng kích thước, coverage và HIL thuộc Module 22.
+
 ## 5. STM32 Implementation
 
 Module này chạy trên host, nhưng dùng tư duy MCU:
@@ -360,6 +427,7 @@ Chưa áp dụng. Chuẩn bị: đọc `stm32f4xx_hal_uart.c` tìm cách HAL x�
 | 06 | UART packet parser (SOF, LEN, PAYLOAD, CRC) | Chịu được byte rác, gói bị cắt, 2 gói liền nhau |
 | 07 | Circular DMA buffer simulation (half/full callback) | Không mất/trùng dữ liệu khi "DMA" chạy luồng riêng |
 | 08 | Chạy `cppcheck` + `clang-tidy` trên lab 01–07 | Không còn cảnh báo, hoặc có ghi deviation |
+| 09 | Fake cho driver ở lab 03 (viết tay hoặc FFF) và bật CI cơ bản cho repo portfolio | Test được ca lỗi bus và short write; CI xanh, và đã thử làm đỏ một lần |
 
 **Gợi ý thực hiện từng lab** (test và lời giải chạy được nằm trong `labs/module-02`):
 
@@ -371,6 +439,8 @@ Chưa áp dụng. Chuẩn bị: đọc `stm32f4xx_hal_uart.c` tìm cách HAL x�
 6. *Parser:* khi ứng viên gói hỏng (CRC sai, LEN > max), bỏ **một** byte đầu rồi quét lại, đừng bỏ cả cụm; nếu không, gói tốt nằm ngay sau gói hỏng sẽ bị nuốt.
 7. *DMA mô phỏng:* callback chỉ đặt cờ (`atomic_fetch_or`); xử lý trong vòng lặp chính. Phát hiện overrun khi cờ cũ chưa được xử lý mà cờ mới về.
 8. *Phân tích tĩnh:* nếu chưa cài cppcheck/clang-tidy, dùng `-DLABS_STRICT=ON` (`-fanalyzer`) và sanitizer qua WSL; ghi rõ công cụ đã dùng.
+
+9. *Mock và CI:* bắt đầu từ pipeline chỉ build + test, thêm từng bước một; ghim phiên bản công cụ (ảnh runner, tag của Unity) để kết quả không đổi theo thời gian.
 
 ## 9. Engineering Challenges
 

@@ -158,6 +158,99 @@ Coverage dòng/nhánh chỉ cho thấy *code đã chạy*, không chứng minh �
 
 **Ví dụ áp dụng quy trình debug (lỗi "ma").** Triệu chứng: biến `g_count` thỉnh thoảng đổi giá trị. (1) Tái hiện: gây tải, ghi tần suất (1 lần/phút). (2) Thu hẹp: tắt từng module → hết lỗi khi tắt UART DMA. (3) Giả thuyết: DMA ghi tràn qua cuối buffer vào `g_count` nằm sau. (4) Chứng minh: watchpoint DWT trên địa chỉ `g_count` → dừng trong ISR DMA; `bt` + so sánh địa chỉ buffer. (5) Sửa: kích thước buffer đúng/`NDTR`; thêm canary quanh buffer và test hồi quy (gửi chuỗi đúng bằng kích thước buffer). Ghi lại nguyên nhân gốc trong tài liệu dự án; đó là tài sản của đội.
 
+### 4.7. Post-mortem: lưu crash dump
+
+Ở hiện trường không có debugger: thiết bị fault, watchdog reset, bằng chứng mất. Cách làm: trong fault handler chép thanh ghi, trạng thái fault, build ID và một phần stack vào RAM **không bị xóa khi reset** (`.noinit`, Module 07), rồi reset; lần khởi động sau đọc ra, ghi log hoặc gửi đi, và giải mã bằng đúng file `.elf` của bản đó.
+
+Code sau đã **biên dịch** bằng `arm-none-eabi-gcc` 13.3 (`-O0`, `-O2`, `-Os`, `-Wall -Wextra -Werror`, header CMSIS F4) nhưng **chưa chạy trên board**:
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "stm32f4xx.h"
+
+#define CRASH_MAGIC       0xC0DEDEADu
+#define CRASH_STACK_WORDS 16u
+
+typedef struct {
+    uint32_t magic, build_id;
+    uint32_t r0, r1, r2, r3, r12, lr, pc, xpsr;
+    uint32_t cfsr, hfsr, mmfar, bfar, exc_return, sp;
+    uint32_t stack[CRASH_STACK_WORDS];
+    uint32_t checksum;                         /* phải là trường cuối */
+} crash_dump_t;
+
+__attribute__((section(".noinit"))) static crash_dump_t g_crash;
+extern uint32_t _estack;                       /* từ linker script */
+extern const uint32_t g_build_id;              /* ví dụ: 8 hex đầu của git commit */
+
+static uint32_t crash_checksum(const crash_dump_t *d)
+{
+    const uint32_t *w = (const uint32_t *)d;
+    uint32_t sum = 0x5A5A5A5Au;
+    for (size_t i = 0; i < offsetof(crash_dump_t, checksum) / 4u; i++)
+        sum = ((sum << 1) | (sum >> 31)) ^ w[i];
+    return sum;
+}
+
+__attribute__((used, noreturn)) static void crash_save(const uint32_t *frame, uint32_t exc_return)
+{
+    uint32_t lo = (uint32_t)frame, top = (uint32_t)&_estack;
+    g_crash = (crash_dump_t){ .magic = CRASH_MAGIC, .build_id = g_build_id,
+        .cfsr = SCB->CFSR, .hfsr = SCB->HFSR, .mmfar = SCB->MMFAR, .bfar = SCB->BFAR,
+        .exc_return = exc_return, .sp = lo };
+    /* SP hỏng thì không đọc frame, tránh fault lần hai (lockup) */
+    if ((lo & 3u) == 0u && lo >= SRAM1_BASE && lo <= top - 32u) {
+        g_crash.r0 = frame[0]; g_crash.r1 = frame[1]; g_crash.r2 = frame[2]; g_crash.r3 = frame[3];
+        g_crash.r12 = frame[4]; g_crash.lr = frame[5]; g_crash.pc = frame[6]; g_crash.xpsr = frame[7];
+        const uint32_t *p = frame + 8;
+        for (size_t i = 0; i < CRASH_STACK_WORDS && (uint32_t)&p[i] < top; i++)
+            g_crash.stack[i] = p[i];
+    }
+    g_crash.checksum = crash_checksum(&g_crash);
+    __DSB();
+    NVIC_SystemReset();
+}
+
+__attribute__((naked)) void HardFault_Handler(void)
+{
+    __asm volatile(
+        "tst   lr, #4            \n"     /* bit 2 của EXC_RETURN: 0 = MSP, 1 = PSP */
+        "ite   eq                \n"
+        "mrseq r0, msp           \n"
+        "mrsne r0, psp           \n"
+        "mov   r1, lr            \n"
+        "ldr   r2, =0x20000400   \n"     /* SP quá thấp/hỏng: dùng lại đỉnh stack */
+        "cmp   r0, r2            \n"
+        "bhs   1f                \n"
+        "ldr   r2, =_estack      \n"
+        "msr   msp, r2           \n"
+        "1: b  crash_save        \n");
+}
+
+/* Gọi sớm trong main: true nếu lần chạy trước để lại dump hợp lệ; dump chỉ được đọc một lần. */
+bool crash_dump_take(crash_dump_t *out)
+{
+    if (g_crash.magic != CRASH_MAGIC || g_crash.checksum != crash_checksum(&g_crash))
+        return false;
+    *out = g_crash;
+    g_crash.magic = 0u;
+    return true;
+}
+```
+
+Linker script cần `.noinit (NOLOAD) : { *(.noinit*) } > RAM` đặt ngoài vùng startup xóa. Ứng dụng định nghĩa `const uint32_t g_build_id`.
+
+**Các quyết định trong code.**
+- Handler là `naked` để đọc đúng `MSP/PSP` và `EXC_RETURN` trước khi compiler đụng vào stack.
+- Kiểm `frame` nằm trong RAM trước khi đọc: nếu SP đã hỏng (tràn stack), đọc bừa sẽ fault lần hai và CPU **lockup**, mất luôn dump. Ngưỡng `0x20000400` là giá trị chọn cho ví dụ; đặt theo bố cục RAM của bạn.
+- `magic` + checksum: sau khi cấp nguồn, `.noinit` chứa rác; không kiểm sẽ báo crash giả.
+- Đọc xong thì xóa `magic` để một lỗi không bị báo hai lần. Mất nguồn là mất dump; muốn giữ qua mất nguồn thì ghi sang Flash **ở lần khởi động sau**, không ghi Flash trong handler.
+- Nếu `EXC_RETURN` bit 4 = 0 (frame có FPU), các word đầu của `stack[]` là thanh ghi FPU, không phải dữ liệu của hàm.
+
+**Giải mã:** `arm-none-eabi-addr2line -f -e firmware.elf <pc> <lr>`. File `.elf` phải đúng build: lưu `.elf` của mọi bản phát hành và so `build_id`. Với BusFault không chính xác (`IMPRECISERR`), `pc` có thể trễ vài lệnh.
+
 ## 5. STM32 Implementation
 
 - ITM/SWO bật trên NUCLEO-F446RE (SB nối SWO của ST-LINK; kiểm tra solder bridge).
@@ -227,6 +320,7 @@ Debug mã HAL: bật `USE_FULL_ASSERT`, đọc `hal_status`, xem handle `ErrorCo
 | 22.6 | CI pipeline đầy đủ | PR lỗi bị chặn; artifact có version |
 | 22.7 | Chạy liên tục 24–72 giờ + log | Không reset ngoài ý muốn; heap/stack không trôi |
 | 22.8 | Fault injection (cắt nguồn, nhiễu bus, hỏng CRC) | Hệ thống phục hồi theo thiết kế |
+| 22.9 | Crash dump post-mortem (mục 4.7) | Gây 3 lỗi (BusFault, chia 0, tràn stack); sau reset đọc được dump và chỉ đúng hàm lỗi; cấp nguồn lại không báo crash giả |
 
 **Gợi ý thực hiện từng lab:**
 
@@ -242,7 +336,7 @@ Debug mã HAL: bật `USE_FULL_ASSERT`, đọc `hal_status`, xem handle `ErrorCo
 
 1. Chạy firmware (hoặc phần lõi) trên **Renode/QEMU** trong CI để làm SIL.
 2. Dựng HIL tối thiểu: Raspberry Pi/PC + relay + DAC + CAN adapter tự động chạy bộ test mỗi đêm.
-3. Viết hậu kiểm tự động: đọc dump fault từ `.noinit` sau reset và gửi báo cáo kèm commit hash.
+3. Tự động hóa tiếp Lab 22.9: thiết bị gửi dump sau reset, script trên PC chọn đúng `.elf` theo `build_id`, chạy `addr2line` và sinh báo cáo.
 
 ## 10. Assessment
 

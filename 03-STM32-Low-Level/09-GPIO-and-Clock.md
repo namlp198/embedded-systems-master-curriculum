@@ -203,7 +203,7 @@ So sánh: kích thước code (`size`), số chu kỳ của `write` (DWT), số 
 |---|---|---|
 | 09.1 | Blink LED bằng register (BSRR) | Tần số blink đúng 1 Hz ±1%; đo toggle tối đa bằng logic analyzer |
 | 09.2 | Đọc nút bằng polling + chống dội (Module 03) | Không đếm sai khi nhấn nhanh 100 lần |
-| 09.3 | EXTI trên PC13 (chuẩn bị cho Module 10) | Ngắt xảy ra đúng một lần mỗi lần nhấn |
+| 09.3 | `ODR` đọc-sửa-ghi so với `BSRR` khi ISR (SysTick) ghi cùng port | Phát hiện được bit bị ghi đè khi main dùng `ODR`; không còn khi dùng `BSRR` |
 | 09.4 | Điều khiển relay qua GPIO + transistor + diode flyback | Relay đóng/ngắt đúng; đo spike với/không diode |
 | 09.5 | Clock 180 MHz bằng register; xuất MCO | Đo tần số khớp tính toán |
 | 09.6 | Thư viện GPIO driver dùng chung | Có API, test host (thanh ghi giả), chạy cho cả LD2 và relay |
@@ -212,7 +212,7 @@ So sánh: kích thước code (`size`), số chu kỳ của `write` (DWT), số 
 
 - *09.1:* LD2 là PA5 (nối LED qua điện trở trên NUCLEO). Bật `RCC->AHB1ENR.GPIOAEN`, đặt `MODER` PA5 output, rồi chu kỳ SysTick (tick 1 ms: `LOAD = 179 999` ở 180 MHz) đảo `BSRR` mỗi 500 ms. Sai số ±1% trên 1 Hz nghĩa là nửa chu kỳ trong 495–505 ms; kiểm bằng logic analyzer chứ không bằng mắt.
 - *09.2:* PC13 là nút B1, **kéo lên và nhấn = mức thấp** (kiểm schematic UM1724). Áp dụng bộ chống dội của Module 03 (`debounce_*`) mỗi 1 ms; kiểm "nhấn nhanh 100 lần" bằng đếm sự kiện trên màn hình/UART và so với số lần bạn nhấn (hoặc dùng tín hiệu giả lập từ chân khác).
-- *09.3:* EXTI cần `RCC->APB2ENR.SYSCFGEN` để chọn port của line (`SYSCFG->EXTICR`); đặt cạnh xuống, bật ngắt, xóa cờ pending trong ISR. Nếu nút bật ngắt nhiều lần mỗi lần nhấn thì là *dội cơ khí* chứ không phải lỗi code.
+- *09.3:* main lặp `GPIOA->ODR ^= ...` trên một chân, ISR SysTick tần số cao đổi một chân khác cùng port bằng `BSRR`, và ở lần vào ISR kế tiếp kiểm xem bit đó có còn như lúc nó để lại không; cửa sổ tranh chấp chỉ vài chu kỳ nên cần chạy lâu và đếm. EXTI cho nút nhấn để ở Lab 10.1, sau khi học NVIC.
 - *09.4:* relay cuộn 5 V cần transistor và diode flyback (Module 03): đo spike bằng oscilloscope, chụp cả hai trường hợp có và không có diode. Không nối thẳng cuộn relay vào GPIO.
 - *09.5:* kiểm chứng thứ tự trong Mục 4.1, xuất MCO (chia 5 an toàn) và so tần số với tính toán; thử *đảo thứ tự* (đặt latency sau) có chủ đích để thấy lỗi.
 - *09.6:* viết hàm thao tác `gpio_*` theo con trỏ `GPIO_TypeDef`, tách mã phụ thuộc phần cứng để test host bằng struct giả (xem `labs/module-00` về mẫu host test).

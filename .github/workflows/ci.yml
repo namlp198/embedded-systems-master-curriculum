@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check-labs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build gcc libc6-dev gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Build và test
+        run: python3 tools/check_labs.py --no-skip

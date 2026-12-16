@@ -151,6 +151,17 @@ Mỗi task quan trọng "báo cáo" bằng cờ trong event group; **supervisor 
 
 `configGENERATE_RUN_TIME_STATS` với timer 10–100× tick → CPU% từng task (`vTaskGetRunTimeStats`). Tracealyzer/SEGGER SystemView hiển thị timeline (tùy chọn).
 
+### 4.6. Hệ sinh thái RTOS [Awareness]
+
+| Lựa chọn | Đặc điểm | Cân nhắc khi |
+|---|---|---|
+| FreeRTOS (API gốc) | Kernel nhỏ, tự ghép BSP/driver | Muốn kiểm soát rõ, dự án MCU thuần |
+| Eclipse ThreadX (trước đây Azure RTOS) | Kernel kèm các middleware riêng | Hệ sinh thái/khách hàng đã dùng; kiểm tra chứng nhận an toàn và giấy phép trên trang dự án |
+| Zephyr | Nền tảng đầy đủ: `west`, DeviceTree, Kconfig, driver model, nhiều stack | Nhiều board, cần BLE/mạng tích hợp, chấp nhận học hệ build |
+| CMSIS-RTOS2 | Lớp API, không phải kernel | Middleware cần chạy trên nhiều kernel; đổi lại khó dùng tính năng riêng như task notification |
+
+Kiến thức scheduler, priority inversion và quy tắc ISR ở module này áp dụng cho tất cả; khác nhau chủ yếu ở API, công cụ build và hệ driver. Chú ý quy ước số ưu tiên khác nhau giữa các RTOS (FreeRTOS: số lớn là ưu tiên cao; Zephyr và ThreadX: số nhỏ là ưu tiên cao).
+
 ## 5. STM32 Implementation
 
 `FreeRTOSConfig.h` (trích, F446 @ 180 MHz):

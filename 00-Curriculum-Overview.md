@@ -2,7 +2,8 @@
 ## Chương trình đào tạo Embedded Systems chuyên sâu – STM32
 
 **Phiên bản:** 1.2 (12/2026)  
-**Định hướng:** Nền tảng cốt lõi → triển khai từ đầu → làm chủ phần cứng → kỹ thuật firmware → sản phẩm công nghiệp.
+**Định hướng:** Nền tảng cốt lõi → triển khai từ đầu → làm chủ phần cứng → kỹ thuật firmware → sản phẩm công nghiệp.  
+**Phạm vi trọng tâm:** điều khiển công nghiệp, truyền động và robotics, hệ thống nhúng cần độ tin cậy cao. Thiết bị kết nối/IIoT không thuộc trục chính.
 
 ### Thay đổi so với v1.0
 
@@ -371,6 +372,8 @@ Không học C theo kiểu lập trình ứng dụng thông thường. Phải h�
 - Compiler warnings: `-Wall -Wextra -Wconversion -Wshadow -Werror`.
 - Static analysis: cppcheck, clang-tidy; GCC `-fanalyzer` [Deep].
 - Coding style và formatter (clang-format).
+- Mocking/faking phần cứng (test seam; fake viết tay, FFF hoặc CMock).
+- CI cơ bản: build host, unit test, static analysis, kiểm định dạng trên mỗi lần push.
 
 ### Bài thực hành
 
@@ -719,11 +722,13 @@ Bắt đầu làm quen với STM32 ở mức kiến trúc.
 
 Đây là phần học STM32 chuyên sâu nhất ở mức phần cứng.
 
-Mỗi peripheral phải được triển khai theo ba cấp độ:
+Các peripheral cốt lõi (GPIO, RCC, EXTI, Timer, DMA, ADC, UART, SPI, I2C, CAN) phải được triển khai theo ba cấp độ:
 
 1. **Register Level:** Tự thao tác thanh ghi.
 2. **LL/HAL:** Sử dụng thư viện ST.
 3. **Driver Architecture:** Tự xây dựng driver có API độc lập.
+
+Với các stack phức tạp (USB, Ethernet + LwIP, SDMMC + file system, QSPI memory-mapped) không yêu cầu tự viết từ thanh ghi: cần hiểu phần cứng bên dưới, tích hợp đúng thư viện/middleware và bọc sau interface sạch.
 
 ## Module 09. GPIO & Clock Configuration
 
@@ -757,7 +762,7 @@ Mỗi peripheral phải được triển khai theo ba cấp độ:
 
 - Blink LED bằng Register Level.
 - Đọc nút nhấn bằng polling.
-- Interrupt GPIO.
+- So sánh ghi chân bằng `BSRR` và đọc-sửa-ghi `ODR` (ngắt GPIO làm ở Module 10).
 - Điều khiển relay.
 - Đo tần số clock thực tế.
 - Tạo GPIO driver dùng chung cho nhiều project.
@@ -1659,6 +1664,7 @@ Triển khai trên UART, CAN và Ethernet. Trên CAN, frame chỉ có 8 byte (64
 - Chạy unit test, static analysis (cppcheck, clang-tidy), kiểm tra kích thước binary trong CI.
 - Tạo artifact có version và changelog.
 - HIL trong CI bằng self-hosted runner nối với board thật [Deep].
+- Post-mortem: lưu crash dump qua reset và giải mã bằng đúng file `.elf`.
 
 ### Tools
 
