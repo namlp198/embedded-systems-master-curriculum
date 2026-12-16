@@ -2497,7 +2497,7 @@ Embedded-Systems-Master-Curriculum/
 ├── labs/          # hướng dẫn lab, mã nền, lời giải (module-XX/)
 ├── starter/       # toolchain file, project unit test mẫu
 ├── templates/     # mẫu module và báo cáo lab
-└── tools/         # env.ps1, check_labs.py
+└── tools/         # env.ps1, check_labs.py, size_check.py (CI), ab_update_sim.py (Module 19)
 ```
 
 ## 3. Template chuẩn cho mỗi module

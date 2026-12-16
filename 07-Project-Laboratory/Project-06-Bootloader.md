@@ -43,6 +43,8 @@ NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự 
 ## 7. Rủi ro và lỗi thường gặp
 
 - Brick do xóa nhầm bootloader, VTOR sai, ngắt còn bật khi nhảy, thời gian xóa sector làm watchdog reset
+- Slot A/B trên F446 không bằng nhau (192 KB và 256 KB; xem Module 19, Mục 3.2): giới hạn kích thước ảnh theo slot nhỏ hơn
+- Cập nhật đè lên slot đang chạy brick ở hầu hết điểm mất điện: chạy `python tools/ab_update_sim.py` (A/B) và `--inplace` để so sánh trước khi làm test mất nguồn thật
 
 ## 8. Sản phẩm bàn giao
 

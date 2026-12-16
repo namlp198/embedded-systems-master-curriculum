@@ -16,3 +16,12 @@ Deliverable & tiêu chí đạt (đo được):
 ## 9. Engineering Challenges
 ## 10. Assessment
 Mức L1–L4 và tiêu chí đạt của từng lab.
+
+### Câu hỏi tự kiểm tra
+5–7 câu hỏi kèm đáp án ngắn (công thức/ví dụ số có kiểm chứng).
+
+## Quy ước chất lượng khi mở rộng nội dung
+- Mỗi tiểu mục phần 3–4 có ví dụ có số liệu; số liệu phải tính bằng công cụ (Python/biên dịch) hoặc ghi rõ "chưa kiểm chứng, đối chiếu datasheet/RM".
+- Trước mục 9 có khối "Gợi ý thực hiện từng lab".
+- Mã nguồn trong tài liệu phải biên dịch được với `-Wall -Wextra -Werror`; mã chưa chạy trên chip phải ghi rõ.
+- Module cần phần cứng khác NUCLEO-F446RE (H755...) ghi rõ ở mục 0.

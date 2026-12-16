@@ -13,7 +13,7 @@ Phiên bản **1.2** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và t
 5. Không qua module khi chưa đạt mức yêu cầu (L3 cho nền tảng, L4 cho module trọng tâm: 02, 07, 10, 11A, 13, 14, 17, 19).
 6. Làm project xen kẽ với lý thuyết; mỗi project ghi module tiên quyết.
 
-Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời giải tham khảo (hiện có Module 00). [`starter/`](starter/README.md) có toolchain file CMake cho F446 và project mẫu unit test host (Unity). [`templates/`](templates/) có mẫu module và báo cáo lab. [`08-Reference-Library/`](08-Reference-Library/) có sách, tài liệu ST/ARM, tiêu chuẩn, công cụ, an toàn phòng lab.
+Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời giải tham khảo (hiện có Module 00–04). [`starter/`](starter/README.md) có toolchain file CMake cho F446 và project mẫu unit test host (Unity). [`templates/`](templates/) có mẫu module và báo cáo lab. [`08-Reference-Library/`](08-Reference-Library/) có sách, tài liệu ST/ARM, tiêu chuẩn, công cụ, an toàn phòng lab.
 
 ## Mục lục
 
