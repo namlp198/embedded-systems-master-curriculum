@@ -21,7 +21,7 @@
 
 ## 2. Prerequisites
 
-Module 13 (UART, CAN, Ethernet), Module 15 (parser, CRC).
+Module 13 (UART, CAN), Module 13B.B (nếu dùng Ethernet), Module 15 (parser, CRC).
 
 ## 3. Core Theory
 

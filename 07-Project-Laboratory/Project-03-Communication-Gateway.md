@@ -1,7 +1,7 @@
 # Project 03 – Embedded Communication Gateway
 
 > **Mức độ:** Intermediate · **Giai đoạn:** B · **Track:** Core
-> **Module tiên quyết:** Module 13 (A, B, E, G), 14, 15
+> **Module tiên quyết:** Module 13 (A, B, E), 13B.B, 14, 15
 
 ## 1. Mục tiêu
 

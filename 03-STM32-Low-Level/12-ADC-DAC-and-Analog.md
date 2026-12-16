@@ -109,7 +109,7 @@ Timer TRGO (update) kích ADC → thời điểm lấy mẫu do phần cứng qu
 
 ### 4.4. Hiệu chỉnh
 
-Đo 2–3 điểm chuẩn (0 V, ~½ Vref, ~Vref bằng nguồn/vạn năng chính xác) → hồi quy tuyến tính `V = a·code + b`; lưu `a, b` vào vùng calibration (Module 13.H).
+Đo 2–3 điểm chuẩn (0 V, ~½ Vref, ~Vref bằng nguồn/vạn năng chính xác) → hồi quy tuyến tính `V = a·code + b`; lưu `a, b` vào vùng calibration (Module 13B.C).
 
 ### 4.5. DAC
 

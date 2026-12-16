@@ -24,7 +24,8 @@ flowchart TD
         M11A["11A DMA Fundamentals"]
         M12["12 ADC, DAC, Analog"]
         M12A["12A DSP và Control"]
-        M13["13 Communication và Storage"]
+        M13["13 Serial và Fieldbus"]
+        M13B["13B USB, Ethernet, Storage"]
     end
     subgraph P4["Phần IV – Firmware Engineering"]
         M14["14 Firmware Architecture"]
@@ -64,13 +65,14 @@ flowchart TD
     M09 --> M13
     M11A --> M13
     M13 --> M14
+    M14 --> M13B
     M14 --> M16
     M10 --> M16
     M16 --> M17
     M11A --> M18
     M17 --> M18
     M07 --> M19
-    M13 --> M19
+    M13B --> M19
     M15 --> M19
     M13 --> M20
     M15 --> M20
@@ -91,7 +93,7 @@ flowchart TD
 |---|---|---|---|
 | P01 – Bare-metal Foundation | 00, 07, 09, 10, 11, 13.A | A | Core |
 | P02 – Sensor Acquisition | 11A, 12, 12A, 13.C, 13.D | A | Core |
-| P03 – Communication Gateway | 13 (A, B, E, G), 14, 15 | B | Core |
+| P03 – Communication Gateway | 13 (A, B, E), 13B.B, 14, 15 | B | Core |
 | P04 – BLDC Motor Control Interface | 11, 12A, 13.E, 14 | B | Core |
 | P05 – FreeRTOS Industrial Controller | 17 | B | Core |
 | P06 – Custom Bootloader | 19 | B | Core |

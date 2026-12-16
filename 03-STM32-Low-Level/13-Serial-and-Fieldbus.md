@@ -1,25 +1,25 @@
-# Module 13. Communication Peripherals & Storage
+# Module 13. Serial & Industrial Fieldbus
 
-> **Track:** Core · **Thời lượng:** ~140 giờ · **Tiên quyết:** Module 09, 10, 11A; học song song Module 15
+> **Track:** Core · **Thời lượng:** ~80 giờ · **Tiên quyết:** Module 09, 10, 11A; học song song Module 15
 
 ## 0. Module Info
 
-**Deliverable:** bộ driver UART, SPI, I2C, CAN ở mức register (có timeout và xử lý lỗi); tích hợp USB CDC, Ethernet/LwIP, file system; lab có tiêu chí đạt riêng ở mục 8.
+**Deliverable:** bộ driver UART, SPI, I2C, CAN ở mức register (có timeout và xử lý lỗi); lab có tiêu chí đạt riêng ở mục 8.
 
 **Tiêu chí đạt tổng:**
 - Giải thích được mọi dạng sóng giao tiếp bắt bằng logic analyzer (bit time, frame, ACK, arbitration).
 - Driver UART DMA nhận liên tục 921600 baud trong 1 giờ không mất byte.
 - Mỗi driver có API độc lập, test host (mock register), đếm lỗi, và README.
 
-Module lớn nhất của chương trình, chia thành 8 phần A–H. Học theo thứ tự A → H. Phần F (USB), G (Ethernet), H (Storage) có thể học sâu sau nếu project chưa cần.
+Chia thành 5 phần A–E, học theo thứ tự. USB, Ethernet/LwIP và lưu trữ nằm ở [Module 13B](13B-Connectivity-and-Storage.md), học ở đầu giai đoạn B.
 
 ## 1. Learning Objectives
 
 1. Triển khai UART/SPI/I2C/CAN ở mức register: cấu hình, truyền/nhận, ngắt, DMA, lỗi.
 2. Thiết kế driver có API không phụ thuộc chip, có timeout, không chặn vô hạn.
 3. Dùng RS-485/Modbus RTU với điều khiển DE/RE đúng thời gian.
-4. Hiểu USB (enumeration, descriptor, CDC), Ethernet/LwIP ở mức tích hợp.
-5. Lưu cấu hình/calibration an toàn khi mất điện.
+4. Cấu hình bit timing, filter CAN và phục hồi sau bus-off.
+5. Phân tích lỗi giao tiếp bằng logic analyzer và oscilloscope.
 
 ## 2. Prerequisites
 
@@ -127,31 +127,6 @@ Cấu hình thời gian (IP cũ, APB1 = 45 MHz): `CR2.FREQ = 45`; Standard 100 k
 
 **Bit timing bằng số:** với sample point 80% và 10 tq/bit, mỗi tq = 200 ns; `SJW = 1` cho phép đồng bộ ±1 tq; dung sai oscillator tổng cộng cần < ~1.5% cho cấu hình điển hình (dùng HSE, không dùng HSI khi nhiều node). Kiểm bằng `candump`/analyzer; nếu node ở trạng thái error passive/bus-off, thường do bit timing sai hoặc thiếu terminator 120 Ω (đo bằng ohm kế khi tắt nguồn: giữa CANH và CANL phải ≈ 60 Ω).
 
-### F. USB
-
-- Host điều khiển; device phản hồi. **Enumeration:** reset → gán địa chỉ → đọc Device/Configuration/String descriptor → chọn configuration.
-- **Endpoint:** EP0 control (bắt buộc), EP bulk (dữ liệu lớn, không đảm bảo băng thông), interrupt (độ trễ giới hạn), isochronous.
-- **Class:** CDC (cổng COM ảo: 2 interface, EP notify + bulk IN/OUT), HID (chuột/bàn phím), MSC (ổ đĩa), composite.
-- F446: USB OTG FS có PHY tích hợp; cần clock 48 MHz chính xác (PLL Q hoặc PLLSAI) và HSE (HSI không đủ chính xác), chân PA11/PA12 (AF10). Dùng USB device stack của ST (Middleware) hoặc TinyUSB; tự viết ở mức register không nằm trong phạm vi bắt buộc.
-
-### G. Ethernet
-
-- MAC (trong MCU) + PHY (ngoài, ví dụ LAN8742) nối qua **RMII** (thường) hoặc MII; **MDIO/MDC** để cấu hình PHY.
-- DMA descriptor (chuỗi hoặc vòng) cho TX/RX; buffer và descriptor phải ở vùng DMA truy cập được, và trên H7 cần cấu hình **MPU** non-cacheable cho vùng này (Module 18).
-- Giao thức: ARP (IP → MAC), IPv4, ICMP, UDP, TCP; DHCP hoặc static IP.
-- **LwIP** là stack TCP/IP nhẹ; chế độ NO_SYS (callback/raw API) hoặc có RTOS (sockets/netconn). Cấu hình `MEM_SIZE`, `PBUF_POOL_SIZE`, `TCP_SND_BUF` cho đúng bộ nhớ; theo dõi heap để phát hiện rò.
-- Board: NUCLEO-H755ZI-Q có sẵn PHY và RJ45 (F446 không có Ethernet).
-
-### H. External Memory & Non-volatile Storage
-
-- **Flash nội làm storage:** xóa theo sector (F446: 16K/64K/128K), ghi theo word sau mở khóa; thời gian xóa dài và **CPU bị treo khi đọc flash cùng bank trong lúc xóa** (trừ khi code chạy trong RAM); dùng sector riêng hoàn toàn tách khỏi code.
-- **EEPROM emulation + wear leveling:** ghi dạng log (append) vào hai trang xoay vòng; đọc = bản ghi hợp lệ mới nhất; xóa trang cũ khi đầy.
-- **Cấu hình/calibration an toàn khi mất điện:** hai bản sao (A/B) + version + CRC; ghi bản mới vào slot không dùng, kiểm tra, rồi mới đánh dấu hợp lệ; khi boot, chọn bản hợp lệ có version cao nhất.
-- **SPI NOR (W25Q):** lệnh 0x9F (JEDEC ID, W25Q128: EF 40 18), 0x06 (write enable), 0x02 (page program 256 B), 0x20 (sector erase 4 KB), 0x03 (read); phải đợi `BUSY` (đọc status 0x05) sau ghi/xóa.
-- **I2C EEPROM (24Cxx):** ghi theo page, chờ ACK polling sau ghi (write cycle ~5 ms).
-- **QSPI/OCTOSPI:** memory-mapped mode cho phép CPU đọc flash ngoài như bộ nhớ (xip).
-- **SD card:** SPI mode hoặc SDIO/SDMMC; file system FatFS (tương thích PC) hoặc LittleFS (chịu mất điện, wear leveling).
-
 ## 4. Deep Dive
 
 ### 4.1. Thiết kế driver
@@ -206,7 +181,6 @@ Chân mặc định trên NUCLEO-F446RE (tránh xung đột):
 | I2C | I2C1 | PB6 SCL, PB7 SDA (AF4) | Pull-up ngoài 4.7 kΩ; tránh PB8/PB9 vì dành cho CAN |
 | CAN | CAN1 | PB8/PB9 (AF9) hoặc PA11/PA12 (AF9) | Chọn một cặp, cần transceiver |
 | RS-485 | USART6 | PC6 TX, PC7 RX (AF8) + DE/RE trên GPIO | Cần transceiver |
-| USB | OTG FS | PA11 DM, PA12 DP (AF10) | Xung đột với CAN PA11/PA12 |
 
 ## 6. Register-level Implementation
 
@@ -274,8 +248,6 @@ Bỏ `CAN_BTR_LBKM` khi nối transceiver.
 | SPI | `HAL_SPI_TransmitReceive_DMA` | Ghép TX/RX DMA, độ trễ khởi động |
 | I2C | `HAL_I2C_Mem_Read` | Độ dài code, thời gian chặn, xử lý lỗi/timeout |
 | CAN | `HAL_CAN_AddTxMessage`, `HAL_CAN_ConfigFilter` | Cách HAL cấu hình filter bank |
-| USB | USB Device Library (CDC) | Đọc `usbd_cdc_if.c` để thấy luồng dữ liệu |
-| Ethernet | HAL ETH + LwIP | Luồng descriptor, MPU/cache (H7) |
 
 Với mỗi giao tiếp ghi lại: kích thước code, độ trễ, hành vi khi lỗi, lỗi/errata đã biết trong HAL.
 
@@ -290,10 +262,6 @@ Với mỗi giao tiếp ghi lại: kích thước code, độ trễ, hành vi kh
 | 13.5 | I2C giao tiếp IMU + bus recovery | Đọc IMU ở tần số cố định; tự phục hồi khi SDA bị kẹt giữa chừng |
 | 13.6 | CAN node-to-node (bxCAN trên F446) | Hai node trao đổi dữ liệu, filter đúng ID, tự phục hồi sau bus-off |
 | 13.7 | CAN FD (FDCAN trên H755 hoặc G474) | Data phase nhanh hơn arbitration phase, xác minh bằng logic analyzer |
-| 13.8 | USB CDC virtual COM | Enumerate trên Windows và Linux; truyền liên tục không lỗi |
-| 13.9 | Ethernet TCP server (LwIP trên H755) | Phục vụ 10 client tuần tự, heap ổn định (không rò) |
-| 13.10 | Lưu cấu hình power-fail safe (Flash nội hoặc LittleFS) | Rút nguồn ngẫu nhiên 100 lần khi ghi, cấu hình không bao giờ hỏng |
-| 13.11 | Multi-protocol sensor gateway | Tích hợp ≥ 3 giao thức, có log lỗi và counter |
 
 **Gợi ý thực hiện từng lab (chọn lọc):**
 
@@ -302,14 +270,13 @@ Với mỗi giao tiếp ghi lại: kích thước code, độ trễ, hành vi kh
 - *13.4:* đọc JEDEC ID bằng `0x9F` trước (nên là `EF 40 18` với W25Q128); ghi/đọc một page; sau đó toàn chip. Đo throughput = byte/giây; so với giới hạn lý thuyết ở tốc độ SPI.
 - *13.5:* mô phỏng SDA kẹt bằng cách giữ SDA thấp thủ công (dây nối GND qua điện trở) giữa giao dịch, xem recovery chạy 9 xung SCL.
 - *13.6:* cần hai board và hai transceiver + terminator hai đầu 120 Ω. Dùng chế độ loopback của bxCAN (`BTR.LBKM`) để kiểm tra phần mềm trước khi nối thật.
-- *13.10:* dùng khóa nguồn tự động (relay/MOSFET điều khiển bằng board thứ hai) để rút nguồn ngẫu nhiên; kiểm cấu hình hợp lệ sau mỗi lần; ≥ 100 lần.
-- *13.7–13.9:* cần H755/G474 (không có trên NUCLEO-F446RE); nếu không có phần cứng, chỉ thực hiện phần lý thuyết và ghi rõ là chưa kiểm chứng.
+- *13.7:* cần H755/G474 (NUCLEO-F446RE không có FDCAN); nếu không có phần cứng, chỉ thực hiện phần lý thuyết và ghi rõ là chưa kiểm chứng.
 
 ## 9. Engineering Challenges
 
 1. UART mất dữ liệu: lần lượt kiểm tra baud, clock, độ trễ ngắt, DMA, kích thước buffer, tín hiệu điện (đo), và viết báo cáo nguyên nhân gốc (áp dụng nguyên tắc Hardware-first).
 2. Viết mock UART/SPI/I2C để test parser và state machine trên host với kịch bản lỗi (byte rác, NACK, timeout, bus-off).
-3. Xây gateway: CAN ↔ Modbus RTU ↔ TCP, chuyển tiếp không mất gói, đo độ trễ từng chặng.
+3. Xây bridge CAN ↔ Modbus RTU, chuyển tiếp không mất gói, đo độ trễ từng chặng (mở rộng sang TCP ở Module 13B).
 4. So sánh I2C IP cũ (F446) và IP mới (G4/H7): số dòng code, độ tin cậy, xử lý lỗi.
 
 ## 10. Assessment

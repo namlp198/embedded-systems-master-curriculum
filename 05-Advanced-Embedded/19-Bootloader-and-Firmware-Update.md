@@ -1,6 +1,6 @@
 # Module 19. Bootloader & Firmware Update
 
-> **Track:** Core · **Thời lượng:** ~45 giờ · **Tiên quyết:** Module 07, 13, 15
+> **Track:** Core · **Thời lượng:** ~45 giờ · **Tiên quyết:** Module 07, 13, 13B.C, 15
 
 ## 0. Module Info
 
@@ -21,7 +21,7 @@
 
 ## 2. Prerequisites
 
-Module 07 (linker, vector, VTOR), Module 13 (UART, flash nội), Module 15 (CRC, protocol).
+Module 07 (linker, vector, VTOR), Module 13 (UART), Module 13B.C (flash nội), Module 15 (CRC, protocol).
 
 ## 3. Core Theory
 

@@ -2,7 +2,7 @@
 
 Chương trình đào tạo Embedded Systems chuyên sâu theo hướng **Understand the Fundamentals → Build from Scratch → Understand the Hardware → Engineer Real Systems**, dùng STM32 (NUCLEO-F446RE, NUCLEO-H755ZI-Q, tùy chọn NUCLEO-G474RE) làm phương tiện. Trọng tâm: điều khiển công nghiệp, truyền động/robotics và hệ thống nhúng cần độ tin cậy cao.
 
-Phiên bản **1.7** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
+Phiên bản **1.8** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
 
 ## Cách dùng repo
 
@@ -46,7 +46,8 @@ Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời
 | [Module 11A. DMA Fundamentals](03-STM32-Low-Level/11A-DMA-Fundamentals.md) | Core | ~25 giờ | Module 10, 11 |
 | [Module 12. ADC, DAC & Analog Peripherals](03-STM32-Low-Level/12-ADC-DAC-and-Analog.md) | Core | ~30 giờ | Module 04, 11, 11A |
 | [Module 12A. Digital Signal Processing & Control for Embedded](03-STM32-Low-Level/12A-DSP-and-Control.md) | Core | ~40 giờ | Module 01, 11, 12 |
-| [Module 13. Communication Peripherals & Storage](03-STM32-Low-Level/13-Communication-and-Storage.md) | Core | ~140 giờ | Module 09, 10, 11A; học song song Module 15 |
+| [Module 13. Serial & Industrial Fieldbus](03-STM32-Low-Level/13-Serial-and-Fieldbus.md) | Core | ~80 giờ | Module 09, 10, 11A; học song song Module 15 |
+| [Module 13B. High-Speed Connectivity & Non-Volatile Storage](03-STM32-Low-Level/13B-Connectivity-and-Storage.md) | Core | ~60 giờ | Module 13, 14; học song song Module 15–16 |
 
 ### Phần IV – Firmware Engineering
 
@@ -97,8 +98,8 @@ Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời
 
 | Giai đoạn | Module | Project | Khối lượng |
 |---|---|---|---|
-| A – Foundation & Peripheral | 00–13 (gồm 11A, 12A) | P01, P02 | ~700 giờ |
-| B – Firmware Engineering | 14, 15, 16, 17, 19, 22 | P03–P06 | ~470 giờ |
+| A – Foundation & Peripheral | 00–13 (gồm 11A, 12A) | P01, P02 | ~640 giờ |
+| B – Firmware Engineering | 13B, 14, 15, 16, 17, 19, 22 | P03–P06 | ~530 giờ |
 | C – Advanced & Product | 18, 20, 23, 24; Elective: 21 | P09, P10; Elective: P07, P08 | ~560 giờ |
 
 Khoảng 28 tháng ở 15 giờ/tuần. Số giờ là ước tính; tiến độ do tiêu chí đạt quyết định.

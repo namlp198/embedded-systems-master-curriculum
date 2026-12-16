@@ -78,7 +78,7 @@ Module 03–04 (điện tử), Module 23 (EMC, safety), Module 19 (nạp/ update
 - **BOM:** mã nhà sản xuất, nguồn cung ≥ 2 nhà (second source), vòng đời, **derating** (điện áp tụ ≤ 50–70% định mức, công suất điện trở ≤ 50%, nhiệt độ).
 - **DFM:** quy tắc nhà máy (độ rộng/khe, via, màn solder, panel), mã hóa phân cực, dấu fiducial.
 - **DFT:** điểm test (test point), pogo-pin fixture, cổng nạp, cầu nối đo.
-- **Nạp firmware:** SWD qua fixture (STM32CubeProgrammer CLI), hoặc bootloader qua UART/CAN; khóa RDP/option bytes ở bước cuối; ghi **serial number** (từ UID hoặc nhà máy cấp), **version**, dữ liệu **hiệu chuẩn** vào vùng cấu hình (Module 13.H).
+- **Nạp firmware:** SWD qua fixture (STM32CubeProgrammer CLI), hoặc bootloader qua UART/CAN; khóa RDP/option bytes ở bước cuối; ghi **serial number** (từ UID hoặc nhà máy cấp), **version**, dữ liệu **hiệu chuẩn** vào vùng cấu hình (Module 13B.C).
 - **Production test:** firmware test riêng (self-test các peripheral), kiểm tra nguồn, giao tiếp, ADC bằng nguồn chuẩn, relay, E-stop; xuất **báo cáo test** theo serial (CSV/DB).
 - **Truy xuất:** serial ↔ version firmware ↔ lô linh kiện ↔ kết quả test; **field diagnostics** (log fault, nguyên nhân reset); **OTA** nếu có (Module 19, 23).
 

@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 1.8 — 2026-12-16
+- Tách Module 13 (~140 giờ) thành Module 13 *Serial & Industrial Fieldbus* (~80 giờ, giai đoạn A) và Module 13B *Connectivity & Storage* (~60 giờ, đầu giai đoạn B). Lab 13.8–13.11 đổi thành 13B.1–13B.4; file Module 13 đổi tên.
+
 ## 1.7 — 2026-12-16
 Chọn lọc từ một bản đề cương v1.2 bên ngoài (viết từ v1.1; số phiên bản đó không liên quan mục 1.2 bên dưới).
 - Module 02: mocking/faking và CI cơ bản (mục 4.7, lab 09).

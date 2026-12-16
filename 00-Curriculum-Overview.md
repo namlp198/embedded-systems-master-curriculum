@@ -47,7 +47,7 @@ Sau chương trình, người học có thể:
 |---|---|---|
 | Level 1 – Engineering Fundamentals | Toolchain & workflow, C, điện tử số, điện tử tương tự, toán học, biểu diễn dữ liệu | 00–04 |
 | Level 2 – Computer & MCU Architecture | CPU, Memory, Bus, ARM Cortex-M, Registers, Linker, Startup | 05–08 |
-| Level 3 – MCU & Peripheral Engineering | GPIO, Clock, Interrupt, DMA cơ bản, Timer, ADC, DSP & Control, UART, RS-485, SPI, I2C, CAN, USB, Ethernet, Storage | 09–13 (gồm 11A, 12A) |
+| Level 3 – MCU & Peripheral Engineering | GPIO, Clock, Interrupt, DMA cơ bản, Timer, ADC, DSP & Control, UART, RS-485, SPI, I2C, CAN, USB, Ethernet, Storage | 09–13B (gồm 11A, 12A) |
 | Level 4 – Firmware Architecture | Drivers, Middleware, State Machine, Software Architecture, Real-time Systems, FreeRTOS | 14–17 |
 | Level 5 – Advanced Embedded Systems | DMA hiệu năng cao & cache, Low-power, Bootloader, Protocol Design, Multi-core | 18–21 |
 | Level 6 – Embedded Product Engineering | Debugging & Testing nâng cao, CI/CD, Reliability, Safety, Security, PCB, Production | 22–24 |
@@ -123,7 +123,8 @@ flowchart TD
         M11A["11A DMA Fundamentals"]
         M12["12 ADC, DAC, Analog"]
         M12A["12A DSP và Control"]
-        M13["13 Communication và Storage"]
+        M13["13 Serial và Fieldbus"]
+        M13B["13B USB, Ethernet, Storage"]
     end
     subgraph P4["Phần IV – Firmware Engineering"]
         M14["14 Firmware Architecture"]
@@ -163,13 +164,14 @@ flowchart TD
     M09 --> M13
     M11A --> M13
     M13 --> M14
+    M14 --> M13B
     M14 --> M16
     M10 --> M16
     M16 --> M17
     M11A --> M18
     M17 --> M18
     M07 --> M19
-    M13 --> M19
+    M13B --> M19
     M15 --> M19
     M13 --> M20
     M15 --> M20
@@ -190,7 +192,7 @@ flowchart TD
 |---|---|---|---|
 | P01 – Bare-metal Foundation | 00, 07, 09, 10, 11, 13.A | A | Core |
 | P02 – Sensor Acquisition | 11A, 12, 12A, 13.C, 13.D | A | Core |
-| P03 – Communication Gateway | 13 (A, B, E, G), 14, 15 | B | Core |
+| P03 – Communication Gateway | 13 (A, B, E), 13B.B, 14, 15 | B | Core |
 | P04 – BLDC Motor Control Interface | 11, 12A, 13.E, 14 | B | Core |
 | P05 – FreeRTOS Industrial Controller | 17 | B | Core |
 | P06 – Custom Bootloader | 19 | B | Core |
@@ -718,7 +720,7 @@ Bắt đầu làm quen với STM32 ở mức kiến trúc.
 
 # PHẦN III – STM32 LOW-LEVEL & PERIPHERAL ENGINEERING
 
-**Module 09–13, gồm 11A và 12A | Giai đoạn thực hành phần cứng trọng tâm**
+**Module 09–13B, gồm 11A và 12A | Giai đoạn thực hành phần cứng trọng tâm**
 
 Đây là phần học STM32 chuyên sâu nhất ở mức phần cứng.
 
@@ -983,18 +985,17 @@ Module này cung cấp nền tảng cho lab lọc nhiễu (Module 12), điều k
 3. PID điều khiển tốc độ DC motor với encoder (Module 11).
 4. Quan sát ảnh hưởng của jitter chu kỳ điều khiển lên đáp ứng.
 
-## Module 13. Communication Peripherals & Storage
+## Module 13. Serial & Industrial Fieldbus
 
-> **Track:** Core · **Thời lượng:** ~140 giờ · **Tiên quyết:** Module 09, 10, 11A; học song song Module 15
+> **Track:** Core · **Thời lượng:** ~80 giờ · **Tiên quyết:** Module 09, 10, 11A; học song song Module 15
 >
 > **Mục tiêu:**
 > - Tự viết driver UART, SPI, I2C và CAN ở mức register, có timeout và xử lý lỗi.
 > - Giải thích được mọi dạng sóng giao tiếp bắt bằng logic analyzer.
-> - Tích hợp middleware (USB device stack, LwIP, file system) và hiểu luồng dữ liệu bên dưới.
 >
 > **Deliverable & tiêu chí đạt:** xem bảng lab ở cuối module; mỗi lab có tiêu chí đạt riêng.
 
-Đây là module lớn, cần chia thành các phần nhỏ. Học theo thứ tự A → H; phần F (USB), G (Ethernet) và H (Storage) có thể học sâu sau nếu project chưa cần.
+Học theo thứ tự A → E. USB, Ethernet và lưu trữ nằm ở Module 13B.
 
 ### A. UART / USART
 
@@ -1067,7 +1068,29 @@ Module này cung cấp nền tảng cho lab lọc nhiễu (Module 12), điều k
 - FDCAN Message RAM.
 - FIFO và TX Queue.
 
-### F. USB
+### Bài thực hành xuyên suốt
+
+| Lab | Nội dung | Tiêu chí đạt |
+|---|---|---|
+| 01 | UART register-level driver | Chạy ở 115200–921600 baud; framing/overrun/noise error được phát hiện và đếm |
+| 02 | UART DMA circular buffer + idle line detection | Nhận liên tục ở 921600 baud trong 1 giờ, không mất byte (kiểm tra bằng script Python) |
+| 03 | RS-485 Modbus RTU slave | Đáp ứng đúng FC 03/06/16 với Modbus master trên PC; xử lý exception và timeout |
+| 04 | SPI giao tiếp NOR Flash | Đọc JEDEC ID; erase/program/verify toàn chip; đo throughput |
+| 05 | I2C giao tiếp IMU + bus recovery | Đọc IMU ở tần số cố định; tự phục hồi khi SDA bị kẹt giữa chừng |
+| 06 | CAN node-to-node (bxCAN trên F446) | Hai node trao đổi dữ liệu, filter đúng ID, tự phục hồi sau bus-off |
+| 07 | CAN FD (FDCAN trên H755 hoặc G474) | Data phase chạy bit rate cao hơn arbitration phase, xác minh bằng logic analyzer |
+
+## Module 13B. High-Speed Connectivity & Non-Volatile Storage
+
+> **Track:** Core · **Thời lượng:** ~60 giờ · **Tiên quyết:** Module 13, 14; học song song Module 15–16
+>
+> **Mục tiêu:**
+> - Tích hợp middleware (USB device stack, LwIP, file system) và hiểu luồng dữ liệu bên dưới.
+> - Lưu cấu hình chịu mất điện.
+
+Đặt cạnh Module 13 vì cùng chủ đề, nhưng học ở đầu giai đoạn B, sau Module 14.
+
+### A. USB
 
 - USB Architecture.
 - Host / Device.
@@ -1081,7 +1104,7 @@ Module này cung cấp nền tảng cho lab lọc nhiễu (Module 12), điều k
 - USB PHY.
 - Descriptor.
 
-### G. Ethernet
+### B. Ethernet
 
 - Ethernet MAC.
 - PHY.
@@ -1097,7 +1120,7 @@ Module này cung cấp nền tảng cho lab lọc nhiễu (Module 12), điều k
 - Static IP.
 - TCP Server / Client.
 
-### H. External Memory & Non-volatile Storage
+### C. External Memory & Non-volatile Storage
 
 - Dùng Flash nội làm storage: sector/page, kích thước erase.
 - EEPROM emulation, wear leveling.
@@ -1107,21 +1130,14 @@ Module này cung cấp nền tảng cho lab lọc nhiễu (Module 12), điều k
 - SD card qua SPI hoặc SDIO/SDMMC.
 - File system: FatFS, LittleFS; khả năng chịu mất điện.
 
-### Bài thực hành xuyên suốt
+### Bài thực hành Module 13B
 
 | Lab | Nội dung | Tiêu chí đạt |
 |---|---|---|
-| 01 | UART register-level driver | Chạy ở 115200–921600 baud; framing/overrun/noise error được phát hiện và đếm |
-| 02 | UART DMA circular buffer + idle line detection | Nhận liên tục ở 921600 baud trong 1 giờ, không mất byte (kiểm tra bằng script Python) |
-| 03 | RS-485 Modbus RTU slave | Đáp ứng đúng FC 03/06/16 với Modbus master trên PC; xử lý exception và timeout |
-| 04 | SPI giao tiếp NOR Flash | Đọc JEDEC ID; erase/program/verify toàn chip; đo throughput |
-| 05 | I2C giao tiếp IMU + bus recovery | Đọc IMU ở tần số cố định; tự phục hồi khi SDA bị kẹt giữa chừng |
-| 06 | CAN node-to-node (bxCAN trên F446) | Hai node trao đổi dữ liệu, filter đúng ID, tự phục hồi sau bus-off |
-| 07 | CAN FD (FDCAN trên H755 hoặc G474) | Data phase chạy bit rate cao hơn arbitration phase, xác minh bằng logic analyzer |
-| 08 | USB CDC virtual COM | Enumerate trên Windows và Linux; truyền liên tục không lỗi |
-| 09 | Ethernet TCP server (LwIP trên H755) | Phục vụ 10 client kết nối tuần tự, heap ổn định (không rò bộ nhớ) |
-| 10 | Lưu cấu hình power-fail safe (Flash nội hoặc LittleFS) | Rút nguồn ngẫu nhiên 100 lần trong lúc ghi, cấu hình không bao giờ hỏng |
-| 11 | Multi-protocol sensor gateway | Tích hợp ít nhất 3 giao thức, có log lỗi và counter |
+| 01 | USB CDC virtual COM | Enumerate trên Windows và Linux; truyền liên tục không lỗi |
+| 02 | Ethernet TCP server (LwIP trên H755) | Phục vụ 10 client kết nối tuần tự, heap ổn định (không rò bộ nhớ) |
+| 03 | Lưu cấu hình power-fail safe (Flash nội hoặc LittleFS) | Rút nguồn ngẫu nhiên 100 lần trong lúc ghi, cấu hình không bao giờ hỏng |
+| 04 | Multi-protocol sensor gateway | Tích hợp ít nhất 3 giao thức, có log lỗi và counter |
 
 **Kết quả giai đoạn 3:** Có thể tự triển khai driver cho các peripheral phổ biến, hiểu rõ đường đi của dữ liệu từ phần cứng đến firmware.
 
@@ -1910,7 +1926,7 @@ Học Embedded mà không tự xây dựng sản phẩm thực tế thì rất d
 - Communication watchdog.
 - Error recovery.
 
-**Tiên quyết:** Module 13 (A, B, E, G), 14, 15 · **Giai đoạn:** B · **Track:** Core
+**Tiên quyết:** Module 13 (A, B, E), 13B.B, 14, 15 · **Giai đoạn:** B · **Track:** Core
 
 **Tiêu chí nghiệm thu:**
 
@@ -2327,8 +2343,8 @@ Bỏ phần Elective (Module 21, Project 07, 08) giúp rút ngắn khoảng 2–
 
 | Giai đoạn | Module | Project | Khối lượng |
 |---|---|---|---|
-| A – Foundation & Peripheral | 00–13 (gồm 11A, 12A) | P01, P02 | ~700 giờ |
-| B – Firmware Engineering | 14, 15, 16, 17, 19, 22 | P03, P04, P05, P06 | ~470 giờ |
+| A – Foundation & Peripheral | 00–13 (gồm 11A, 12A) | P01, P02 | ~640 giờ |
+| B – Firmware Engineering | 13B, 14, 15, 16, 17, 19, 22 | P03, P04, P05, P06 | ~530 giờ |
 | C – Advanced & Product | 18, 20, 23, 24; Elective: 21 | P09, P10; Elective: P07, P08 | ~560 giờ |
 
 ## 3. Lịch tham khảo (15 giờ/tuần)
@@ -2340,7 +2356,7 @@ Bỏ phần Elective (Module 21, Project 07, 08) giúp rút ngắn khoảng 2–
 | 5–6 | 05, 06, 07, 08 | — | Kiến trúc máy tính, ARM, linker, STM32 |
 | 7–8 | 09, 10, 11, 11A | Bắt đầu P01 | GPIO, clock, ngắt, timer, DMA |
 | 9–11 | 12, 12A, 13 (15 song song) | P01, P02 | ADC, DSP & control, giao tiếp |
-| 12–14 | 14, 15, 16 | P03 | Kiến trúc firmware, real-time |
+| 12–14 | 14, 13B, 15, 16 | P03 | Kiến trúc firmware, real-time |
 | 15–17 | 17, 22 | P04, P05 | FreeRTOS, debug/test nâng cao, CI |
 | 18–19 | 19 | P06; bắt đầu schematic Module 24 | Bootloader |
 | 20–22 | 18, 20, 23 (Elective: 21) | Elective: P07, P08 | Hiệu năng, low-power, protocol, safety, security |
@@ -2461,7 +2477,8 @@ Embedded-Systems-Master-Curriculum/
 │   ├── 11A-DMA-Fundamentals.md
 │   ├── 12-ADC-DAC-and-Analog.md
 │   ├── 12A-DSP-and-Control.md
-│   └── 13-Communication-and-Storage.md
+│   ├── 13-Serial-and-Fieldbus.md
+│   └── 13B-Connectivity-and-Storage.md
 │
 ├── 04-Firmware-Engineering/
 │   ├── 14-Firmware-Architecture.md
