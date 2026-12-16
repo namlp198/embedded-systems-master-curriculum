@@ -1,0 +1,71 @@
+# Project 06 – Custom Bootloader
+
+> **Mức độ:** Advanced · **Giai đoạn:** B · **Track:** Core
+> **Module tiên quyết:** Module 19
+
+## 1. Mục tiêu
+
+Tự phát triển hệ thống nạp firmware: bootloader, phân vùng, metadata, truyền UART/CAN, CRC, version, rollback, recovery.
+
+## 2. Phần cứng
+
+NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự động (power-fail test); CAN tùy chọn.
+
+## 3. Phạm vi
+
+- Flash layout + linker cho bootloader và app
+- Header + CRC32 + version; script `fwtool.py` đóng gói/gửi
+- Giao thức update UART (START/DATA/END, ACK/NAK, retry)
+- A/B + cờ NEW/TESTING/CONFIRMED + rollback
+- Recovery mode khi không có image hợp lệ
+- (Tùy chọn) CAN update, chữ ký ECDSA (Module 23)
+
+## 4. Kiến trúc gợi ý
+
+- Bootloader nhỏ, ít phụ thuộc, bật watchdog; app xác nhận boot OK
+- Metadata ghi kiểu chỉ-xóa-bit để chịu mất nguồn
+
+## 5. Cột mốc
+
+1. M1: nhảy sang app đúng cách
+2. M2: update UART
+3. M3: xác thực + từ chối ảnh xấu
+4. M4: A/B + rollback
+5. M5: power-fail test tự động
+
+## 6. Tiêu chí nghiệm thu
+
+- [ ] 50/50 lần rút nguồn ngẫu nhiên khi update đều boot được vào image hợp lệ
+- [ ] Image sai CRC/version thấp bị từ chối
+- [ ] App lỗi khởi động → quay về bản cũ
+- [ ] Chèn lỗi bit khi truyền vẫn update thành công nhờ retry
+
+## 7. Rủi ro và lỗi thường gặp
+
+- Brick do xóa nhầm bootloader, VTOR sai, ngắt còn bật khi nhảy, thời gian xóa sector làm watchdog reset
+
+## 8. Sản phẩm bàn giao
+
+- Bootloader + app mẫu + `fwtool.py`
+- Tài liệu flash layout và giao thức
+- Báo cáo power-fail test
+
+## 9. Quy trình thực hiện (áp dụng cho mọi project)
+
+1. Viết **requirement đo được** (mỗi yêu cầu có ID và cách kiểm chứng).
+2. Vẽ kiến trúc và chốt interface trước khi viết code (Module 14).
+3. Làm theo cột mốc; mỗi cột mốc kết thúc bằng một lần chạy test và một commit/tag.
+4. Đo, không đoán: ghi số liệu vào `results/` (ảnh logic analyzer, bảng, log).
+5. Viết README: cách build, nạp, chạy test, giới hạn đã biết.
+6. Tự review bằng checklist (UB, ISR, tràn, stack, timeout, lỗi phần cứng).
+
+## 10. Đánh giá
+
+| Mức | Yêu cầu |
+|---|---|
+| L1 | Giải thích thiết kế và lý do chọn |
+| L2 | Hệ thống chạy đúng chức năng |
+| L3 | Có đo đạc, fault injection và phân tích nguyên nhân khi lỗi |
+| L4 | Người khác build, test và mở rộng được chỉ từ tài liệu |
+
+Yêu cầu qua project: L3 (L4 cho Project 10).
