@@ -44,3 +44,4 @@ endfunction()
 
 add_subdirectory(module-01)
 add_subdirectory(module-02)
+add_subdirectory(module-03)

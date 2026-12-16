@@ -60,6 +60,11 @@ step("m01-python-specs", [],
      [sys.executable, M01 / "spec" / "python" / "test_alias_enob.py"],
      env={"M01_TOOLS_DIR": str(M01 / "reference" / "tools")})
 
+M03 = LABS / "module-03"
+step("m03-python-specs", [],
+     *[[sys.executable, M03 / "spec" / "python" / f"test_{n}.py"] for n in ("calc", "logic_decode", "bounce")],
+     env={"M03_TOOLS_DIR": str(M03 / "reference" / "tools")})
+
 print("\nKet qua:")
 for status, name in results:
     print(f"  {status}  {name}")

@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 1.4 — 2026-12-16
+- Thêm `labs/module-03`: công thức thiết kế (LED, transistor, pull-up I2C, RC, chia áp, MTBF), giải mã UART/SPI từ mẫu logic analyzer, phân tích dội phím, `debounce.c` có test.
+- Module 03 mục 6: sửa `debounce_update` (cạnh giả lúc khởi động, cần n+1 mẫu thay vì n); thêm `debounce_init`.
+- Ghi nhận: RC 10 kΩ + 100 nF không đủ chắc chắn với dội 5 ms trong mô hình (xem README module 03).
+
 ## 1.3 — 2026-12-16
 - Thêm `labs/module-01` (số học, Q15/Q16, tick tràn, CRC-8, timer PSC/ARR, aliasing/ENOB) và `labs/module-02` (bit, ring buffer C11 atomic, driver + mock, pool, GPIO, parser gói, DMA mô phỏng, mini printf, 10 ví dụ UB).
 - `labs/CMakeLists.txt` chung: Unity, `-Werror` đầy đủ, tùy chọn `LABS_STRICT` (`-fanalyzer`); `tools/check_labs.py` chạy thêm các bước này.

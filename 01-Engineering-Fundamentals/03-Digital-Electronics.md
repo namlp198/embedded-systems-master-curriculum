@@ -96,15 +96,21 @@ Chống dội bằng phần mềm (chạy được trên host, sẽ dùng ở Mo
 ```c
 typedef struct { uint8_t count, stable, last; } debounce_t;
 
-/* Gọi mỗi 1 ms với mức đọc thô; N = số mẫu liên tiếp cần giống nhau */
+void debounce_init(debounce_t *d, uint8_t initial)   /* initial = mức đọc lúc khởi động (nút nhả: 1 nếu kéo lên) */
+{ d->last = d->stable = initial ? 1 : 0; d->count = 0; }
+
+/* Gọi mỗi 1 ms với mức đọc thô; đổi mức sau đúng n mẫu liên tiếp (tính cả mẫu đầu). Trả true khi `stable` vừa đổi. */
 bool debounce_update(debounce_t *d, uint8_t raw, uint8_t n)
 {
-    if (raw == d->last) { if (d->count < n) d->count++; }
-    else { d->last = raw; d->count = 0; }
-    if (d->count >= n && d->stable != raw) { d->stable = raw; return true; } // có cạnh mới
+    uint8_t level = raw ? 1 : 0, need = n ? n : 1;
+    if (level == d->last) { if (d->count < 255) d->count++; }
+    else { d->last = level; d->count = 1; }
+    if (d->count >= need && d->stable != level) { d->stable = level; return true; }
     return false;
 }
 ```
+
+> Bản trước của hàm này khởi tạo bằng 0 (cạnh giả khi nút idle ở mức 1) và cần `n + 1` mẫu. Lab: [`labs/module-03`](../labs/module-03/README.md).
 
 ## 7. HAL/LL Comparison
 
