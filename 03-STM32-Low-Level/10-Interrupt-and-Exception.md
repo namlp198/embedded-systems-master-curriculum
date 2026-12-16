@@ -273,7 +273,7 @@ Ghi chú cho lab 10.5:
 - *10.2:* TIM6 nằm trên APB1, clock timer 90 MHz (Module 08). Muốn 1 kHz: `PSC = 8999` (tick 10 kHz) và `ARR = 9` (10 tick/chu kỳ) → `90e6 / 9000 / 10 = 1 kHz`. Đo bằng cách đảo một chân trong ISR: một chu kỳ sóng vuông trên chân là 2 ms.
 - *10.3:* ba ISR dùng cờ pending bằng phần mềm (`NVIC_SetPendingIRQ`) để kích đồng thời, mỗi ISR đặt/xóa một GPIO (BSRR) và busy-wait ~20 µs. Dự đoán trên giấy thứ tự lên/xuống của ba chân rồi đo bằng logic analyzer.
 - *10.4:* chạy 10⁶ sự kiện từ timer ISR, đếm cả bên gửi và nhận, so sánh; thử bản không bảo vệ (`s_events |= mask` ở main và ISR) để *thấy mất sự kiện*, đo tỉ lệ.
-- *10.5:* mỗi kịch bản một build riêng; ghi `CFSR/HFSR/BFAR/MMFAR` và `PC` rồi tra `addr2line -e firmware.elf 0x...`; điền bảng: kịch bản → bit CFSR → lý do. Nhớ rằng `0x30000000` có thể gây `PRECISERR` trên F446 (vùng không ánh xạ; kiểm tra thực tế).
+- *10.5:* mỗi kịch bản một build riêng; ghi `CFSR/HFSR/BFAR/MMFAR` và `PC` rồi tra `addr2line -e firmware.elf 0x...`; điền bảng: kịch bản → bit CFSR → lý do. Nhớ rằng `0x30000000` có thể gây `PRECISERR` trên F446 (vùng không ánh xạ; kiểm tra thực tế). **Cẩn thận với trình biên dịch:** `x = 1 / z` thường bị GCC đổi thành phép so sánh (không có lệnh `sdiv`), nên không bao giờ fault; hãy để *cả hai toán hạng* là `volatile` và xem assembly. Các bẫy tương tự (đệ quy đuôi, buffer bị loại bỏ, truy cập không căn hàng đổi theo `-O0/-O2`) được kiểm tra ở Module 22, Mục 6.
 - *10.6:* xem mục 6; lưu CSV và vẽ histogram.
 
 ## 9. Engineering Challenges

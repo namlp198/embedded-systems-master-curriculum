@@ -58,7 +58,7 @@ Thanh ghi mỗi port (GPIOx): `MODER` (2 bit/chân: 00 in, 01 out, 10 AF, 11 ana
 
 ### 3.3. Clock source
 
-- **HSI** 16 MHz RC nội (sai số vài %), **HSE** thạch anh/clock ngoài (chính xác), **LSE** 32.768 kHz (RTC), **LSI** ~32 kHz (IWDG).
+- **HSI** 16 MHz RC nội (sai số vài %), **HSE** thạch anh/clock ngoài (chính xác), **LSE** 32.768 kHz (RTC), **LSI** ~32 kHz danh định (IWDG; dung sai rộng, xem Module 23).
 - **PLL:** `f_VCO = f_in / M × N`; `SYSCLK = f_VCO / P`; `USB = f_VCO / Q` (cần 48 MHz).
 
 **Bốn nguồn clock, so sánh.** `HSI` 16 MHz: không cần linh kiện ngoài, sẵn sàng ngay sau reset, nhưng sai số cỡ vài % tùy nhiệt độ và hiệu chuẩn (đủ cho blink/UART với dung sai baud lớn, không đủ cho USB hay giao tiếp tốc độ cao chính xác). `HSE` 4–26 MHz: thạch anh ngoài (hàng chục ppm) hoặc clock ngoài ở chế độ *bypass*. Trên NUCLEO-F446RE, HSE = 8 MHz do ST-LINK cấp qua chân MCO; cần `HSEBYP` đặt (ví dụ `RCC->CR |= RCC_CR_HSEBYP | RCC_CR_HSEON`, đặt `HSEBYP` *trước hoặc cùng lúc* `HSEON`); nên kiểm tra cấu hình cầu hàn trong UM1724 nếu board của bạn bị thay đổi. `LSE` 32.768 kHz cho RTC (chia 2¹⁵ ra đúng 1 Hz). `LSI` ~32 kHz RC nội, chỉ cho IWDG/tự đánh thức, sai số lớn (vài chục %).

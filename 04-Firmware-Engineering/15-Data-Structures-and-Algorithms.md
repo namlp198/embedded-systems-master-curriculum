@@ -75,7 +75,7 @@ STM32 có CRC unit phần cứng (CRC-32 đa thức 0x04C11DB7, không phản ch
 
 **CRC unit phần cứng của F4 và vì sao không khớp zlib.** Đơn vị CRC chạy *CRC-32/MPEG-2*: đa thức `0x04C11DB7`, init `0xFFFFFFFF`, không phản chiếu, không XOR cuối, xử lý **từng từ 32 bit** (nạp qua `CRC->DR`). Với `"123456789"` xử lý từng byte theo MPEG-2 cho `0x0376E6E7` (đã tính), *khác* CRC-32 zlib `0xCBF43926`; và vì phần cứng nhận từ 32 bit nên thứ tự byte trong từ (little-endian của M4) làm kết quả khác nữa. Muốn khớp zlib trên F4 phải phản chiếu bit trong phần mềm; trên G4/H7 cấu hình `REFLECT_IN/OUT`, `INIT`, `POLY`, `XOR` được. Không giả định: tính tay một vector từ 32 bit (ví dụ từ `0x12345678` cho `0xDF8A8A2B` theo mô phỏng của tôi) rồi so với phần cứng thật.
 
-**Chọn CRC theo độ dài và mức bảo vệ.** CRC-16 phát hiện mọi lỗi burst ≤ 16 bit và mọi lỗi 1 bit; mức phát hiện lỗi nhiều bit rải rác phụ thuộc đa thức và độ dài gói (tra tài liệu về Hamming distance của từng đa thức trước khi cam kết); gói dài hoặc cần xác suất bỏ sót rất thấp dùng CRC-32. CRC *không* bảo vệ trước kẻ tấn công cố ý (dùng HMAC/chữ ký, Module 19/20).
+**Chọn CRC theo độ dài và mức bảo vệ.** CRC-16 phát hiện mọi lỗi burst ≤ 16 bit và mọi lỗi 1 bit; mức phát hiện lỗi nhiều bit rải rác phụ thuộc đa thức và độ dài gói (tra tài liệu về Hamming distance của từng đa thức trước khi cam kết); gói dài hoặc cần xác suất bỏ sót rất thấp dùng CRC-32. CRC *không* bảo vệ trước kẻ tấn công cố ý (dùng HMAC/chữ ký, Module 23; Module 19 chỉ chừa chỗ cho chữ ký trong header).
 
 ### 3.4. Parser và serialization
 

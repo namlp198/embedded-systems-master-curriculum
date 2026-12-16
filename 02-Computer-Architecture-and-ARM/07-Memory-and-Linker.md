@@ -273,7 +273,7 @@ So sánh file startup (`startup_stm32f446xx.s`) và `system_stm32f4xx.c` của S
 
 1. Chia RAM thành vùng riêng cho DMA buffer (`.dma_buf`) và bảo đảm căn 32 byte.
 2. Viết script Python đọc `.map` và vẽ biểu đồ sử dụng Flash/RAM theo module.
-3. Chuyển application sang địa chỉ 0x0800_8000 (chừa 32 KB cho bootloader) và boot đúng bằng VTOR.
+3. Chuyển application sang địa chỉ 0x0800_8000 (chừa 32 KB cho bootloader) và boot đúng bằng VTOR. (Đây là bản đơn giản; layout đầy đủ ở Module 19 đặt application ở 0x0801_0000 sau vùng config/metadata và chừa header 512 byte, nên vector table ở 0x0801_0200.)
 4. Thêm `-fstack-usage` và tính đường đi stack sâu nhất của call graph.
 
 ## 10. Assessment
