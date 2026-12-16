@@ -30,6 +30,10 @@ Module 07 (linker, vector, VTOR), Module 13 (UART, flash nội), Module 15 (CRC,
 1. Reset → lấy MSP và Reset vector từ địa chỉ boot (tùy BOOT0/option bytes: Flash chính 0x08000000, System memory — **bootloader của ST** (UART/I2C/SPI/USB DFU/CAN, xem AN2606), hoặc SRAM).
 2. Bootloader của bạn chạy từ Flash chính, quyết định chạy application hay vào chế độ update.
 
+**Ai chạy trước?** Sau reset, ROM của chip đọc chân `BOOT0` (và option bytes) để chọn nơi lấy MSP/PC: flash chính (BOOT0 = 0), *System memory* (bootloader ROM của ST, BOOT0 = 1) hoặc SRAM. Bootloader *của bạn* là chương trình nằm ở flash chính, chạy ngay sau reset và quyết định có nhảy sang application hay không; nó không thay thế bootloader ROM của ST (ROM luôn còn đó như đường cứu hộ qua UART/USB DFU khi flash hỏng, xem AN2606). Chân BOOT0 trên NUCLEO có thể cấu hình bằng cầu nối/jumper; kiểm tra schematic UM1724 cho board của bạn.
+
+**Hai mức "bootloader".** (1) ROM ST: không có rollback, không kiểm version, cần chân BOOT0; (2) bootloader của bạn: kiểm tra, có A/B, có giao thức riêng. Thiết kế tốt coi (1) là *đường cuối cùng* và (2) là đường chính; không được để firmware của bạn khóa được đường (1) (ví dụ đặt RDP Level 2: Module 08/23).
+
 ### 3.2. Flash layout (F446, sector 16K×4, 64K, 128K×3)
 
 ```
@@ -42,13 +46,30 @@ Module 07 (linker, vector, VTOR), Module 13 (UART, flash nội), Module 15 (CRC,
 
 Chọn ranh giới theo **sector** (chỉ xóa được theo sector). Application link ở địa chỉ riêng (`FLASH ORIGIN = 0x08010000`) và đặt `SCB->VTOR` tương ứng (căn 0x200, Module 07). Với A/B tại các địa chỉ khác nhau cần hai bản link hoặc code **position-independent** (khó với bare-metal GCC) — thực tế dùng một bản link cho một slot "chạy" và slot kia là "tải về" rồi bootloader **copy** sang slot chạy sau khi xác thực.
 
+**Bảng sector F446 đã tính (địa chỉ cuối là cận trên).**
+
+| Sector | Địa chỉ | Kích thước | Dùng trong layout mẫu |
+|---|---|---|---|
+| 0–1 | `0x0800_0000`–`0x0800_7FFF` | 16 KB × 2 | Bootloader (32 KB) |
+| 2 | `0x0800_8000`–`0x0800_BFFF` | 16 KB | Config A/B |
+| 3 | `0x0800_C000`–`0x0800_FFFF` | 16 KB | Metadata |
+| 4 | `0x0801_0000`–`0x0801_FFFF` | 64 KB | App slot A (một phần) |
+| 5 | `0x0802_0000`–`0x0803_FFFF` | 128 KB | App slot A |
+| 6–7 | `0x0804_0000`–`0x0807_FFFF` | 128 KB × 2 | App slot B (256 KB) |
+
+Nhận xét: slot A (sector 4–5) = **192 KB**, slot B (sector 6–7) = **256 KB**: *không bằng nhau*. Ảnh phải vừa slot nhỏ hơn (≤ 192 KB trừ header), phần dư 64 KB của B bỏ trống; hoặc dùng sector 4–5 làm A (192 KB) và 6–7 làm B nhưng giới hạn kích thước ảnh theo A. Nếu ảnh có thể lớn hơn 192 KB thì layout này không đủ: khi đó cần chuyển bootloader nhỏ hơn hoặc dùng chip nhiều flash, dual-bank (H7), hoặc flash ngoài. F446 flash 512 KB chỉ đủ cho firmware cỡ nhỏ có A/B.
+
+**Quy tắc ranh giới.** Mỗi vùng bắt đầu ở *đầu sector* vì xóa chỉ theo sector; metadata/config thay đổi thường xuyên nên đặt ở sector nhỏ (16 KB) để xóa nhanh; không để config chung sector với code (xóa config sẽ xóa code).
+
+**Một slot chạy + một slot tải về (cách bootloader copy).** Application link ở một địa chỉ cố định (`0x0801_0000`). Bản mới tải về vùng "staging" (slot B), bootloader xác thực xong rồi *copy* sang slot chạy, nên một slot chạy duy nhất cần xóa+ghi trong lúc copy: có khoảng thời gian dễ tổn thương (mất điện lúc copy → ảnh hỏng). Cách an toàn: lưu cờ "đang copy"; khi boot lại nếu thấy cờ này mà slot chạy không hợp lệ thì *copy lại* từ staging (vì staging còn nguyên), nghĩa là copy phải *lặp lại được* (idempotent). Đây là lý do cần cả hai slot hợp lệ lâu hơn một chút, dù chỉ một slot "chạy".
+
 ### 3.3. Image và header
 
 ```c
 #define FW_HDR_SIZE 512u     // bội của 0x200 để vector table ngay sau header đúng căn VTOR
 
 typedef struct __attribute__((packed)) {
-    uint32_t magic;          // 0x464D5757 "FWMW"
+    uint32_t magic;          // 0x464D5757 = "FMWW" (đọc theo thứ tự byte hex; trong bộ nhớ little-endian là 57 57 4D 46)
     uint16_t hdr_version;    // phiên bản định dạng header
     uint16_t hdr_size;
     uint32_t fw_version;     // major<<24 | minor<<16 | patch
@@ -73,6 +94,23 @@ _Static_assert(sizeof(fw_header_t) == FW_HDR_SIZE, "fw_header_t phai dung 512 by
 Linker script của application đặt section `.fw_header` ở đầu `FLASH` và `. = ALIGN(0x200);` trước `.isr_vector`.
 
 Header đặt đầu image (hoặc vùng metadata riêng). Nhúng version vào firmware bằng linker (`.fw_header`) và sinh CRC bằng script post-build (Python hoặc `srec_cat`).
+
+**Sinh header bằng Python (đã kiểm: 512 byte).**
+
+```python
+import struct, zlib
+HDR = 512
+def make_header(body: bytes, ver=(1, 4, 2), load_addr=0x08010200):
+    fw_version = (ver[0] << 24) | (ver[1] << 16) | ver[2]          # v1.4.2 → 0x01040002
+    h = struct.pack("<IHHIIII64s", 0x464D5757, 1, HDR, fw_version,
+                    len(body), load_addr, zlib.crc32(body), bytes(64))   # 88 byte
+    h += bytes(HDR - len(h) - 4)                                    # reserved (0)
+    return h + struct.pack("<I", zlib.crc32(h))                     # hdr_crc32 (trừ chính nó)
+```
+
+Kiểm tra với dữ liệu giả 1 KiB `bytes(range(256))*4`: `len(header) == 512`, `crc32(body) = 0xB70B4C26`, `hdr_crc32 = 0xFFC0B86C`; dùng giá trị này làm *test vector* chung cho Python và C (`image_valid`). Phía MCU dùng CRC32 phần mềm (zlib-compatible, Module 15), *không* dùng CRC unit phần cứng của F4 nếu không cấu hình lại phản chiếu/XOR.
+
+**Phiên bản.** `major<<24 | minor<<16 | patch` so sánh được bằng so số nguyên không dấu; anti-rollback đơn giản: từ chối nếu `new_version < current_version`. Lưu ý cho phép *cùng version* chỉ khi đó là ảnh khôi phục có chủ đích.
 
 ### 3.4. Nhảy sang application
 
@@ -99,6 +137,20 @@ Hai lỗi hay gặp: (1) quên `__enable_irq()` — `PRIMASK` vẫn bằng 1, ap
 
 Kiểm tra trước khi nhảy: `sp` nằm trong RAM, `pc` nằm trong flash của slot, image CRC đúng. Nếu app dùng PSP/FPU/MPU cần trả về trạng thái reset (CONTROL=0).
 
+**Danh sách "dọn dẹp trước khi nhảy" và tác hại nếu quên.**
+
+| Việc | Nếu quên |
+|---|---|
+| Tắt SysTick và xóa pending | App bị ngắt ngay lập tức bằng `SysTick_Handler` mà bootloader đã đặt (có thể không tồn tại ở app mới) |
+| Tắt/clear pending mọi NVIC | ISR của bootloader (không còn trong vector table app) hoặc ISR app chạy khi app chưa sẵn sàng |
+| `SCB->VTOR` = vector table app | Ngắt vào vector của bootloader → hành vi lạ |
+| Trả `PRIMASK = 0` | App chạy nhưng không nhận ngắt (xem lỗi (1) ở trên) |
+| Deinit peripheral/DMA/clock đặc biệt | DMA còn chạy ghi vào RAM của app; clock sai làm UART app lệch baud |
+| `CONTROL = 0`, `MSP` mới | App chạy bằng PSP/unprivileged hoặc stack cũ |
+| Kiểm `sp` trong RAM và `pc` trong slot | Nhảy tới địa chỉ rác → HardFault, trông như "brick" |
+
+**Chẩn đoán "app không chạy sau nhảy".** Đặt breakpoint ở `Reset_Handler` của app; nếu không tới được, kiểm `sp/pc` đọc từ vector table (`x/2wx 0x08010200`): `pc` phải có bit 0 = 1 và nằm trong slot; nếu tới được nhưng treo trước `main`, nghi ngờ startup (clock/`SystemInit` giả định trạng thái reset: nên cho bootloader trả RCC về trạng thái reset hoặc cho app tự cấu hình từ HSI).
+
 ### 3.5. Giao thức update qua UART (ví dụ)
 
 ```
@@ -111,6 +163,8 @@ Host                            Bootloader
 
 Có sequence number, timeout, retry, kích thước khối cố định (ví dụ 256 B), xác nhận từng khối. Ghi flash phải căn word và đợi `BSY=0`; không ngắt khi đang ghi nếu code chạy cùng bank.
 
+**Thời gian và độ tin cậy giao thức update.** Truyền 64 KB ở 115200 baud (10 bit/byte): `65 536 × 10 / 115 200 = 5.7 s` chỉ riêng truyền (chưa tính ACK, ghi flash, erase); ở 921 600 baud còn `0.71 s`. Với khối 256 byte có 256 khối; ACK từng khối thêm độ trễ vòng nên thực tế thường chậm hơn 20–50%. Chọn khối theo RAM của bootloader (đệm khối) và khối ghi flash (word/halfword). Quy tắc: *ghi khối n chỉ sau khi nhận đủ và CRC16 đúng*; ACK sau khi ghi và kiểm lại; nếu host gửi lại cùng `seq` (vì mất ACK), bootloader phải xử lý *idempotent* (ghi lại cùng dữ liệu vào cùng địa chỉ hoặc nhận biết đã ghi). Timeout đặt theo thời gian xóa sector (lên tới vài giây) cho khối đầu tiên, ngắn hơn cho các khối sau.
+
 ### 3.6. Fail-safe, rollback, recovery
 
 - **Không bao giờ** xóa/ghi đè image đang chạy khi chưa có image mới hợp lệ (A/B).
@@ -119,11 +173,17 @@ Có sequence number, timeout, retry, kích thước khối cố định (ví d�
 - **Watchdog** bật trong bootloader để không treo vĩnh viễn.
 - **Anti-brick:** bootloader không tự update (hoặc update bằng quy trình riêng cực cẩn thận, có bản dự phòng).
 
+**Mô phỏng chứng minh bằng thực nghiệm (Python, mô hình flash chỉ cho phép 1→0 và xóa cả slot; chạy lại bằng `python tools/ab_update_sim.py` và `--inplace`).** Quy trình A/B: (1) xóa slot B; (2) ghi từng byte ảnh mới vào B; (3) ghi cờ "commit" (một bit, chỉ xóa-bit) *sau cùng*. Bootloader chọn B nếu cờ commit đặt, CRC ảnh B đúng và version ≥ A; ngược lại chạy A. Thử cắt điện tại *từng* thao tác flash (40 thao tác → 41 điểm cắt): **41/41 lần** bootloader chọn được ảnh hợp lệ (40 lần ở bản cũ v1, 1 lần ở bản mới v2), *0 lần brick*. Đối chứng: cập nhật *đè lên slot đang chạy* (xóa A rồi ghi): **38/40 điểm cắt** để lại thiết bị không có ảnh hợp lệ (brick), chỉ 2 điểm còn sống. Đây là số liệu hỗ trợ trực tiếp cho nguyên tắc "không bao giờ xóa ảnh đang chạy trước khi có ảnh mới hợp lệ". Giới hạn của mô phỏng: mô hình đơn giản (không mô phỏng ghi dở một byte/bit, nhiễu nguồn, dữ liệu nửa chừng trong thanh ghi flash); Lab 19.7 phải xác nhận trên phần cứng với cắt nguồn thật.
+
+**Hai điểm làm bootloader "đúng" trong thực tế.** (1) *Chỉ tin CRC của ảnh*, không tin cờ: nếu cờ commit đã đặt nhưng ảnh B hỏng (hiếm), vẫn rơi về A (như mô phỏng). (2) *Chọn theo version, không theo vị trí*: tránh lặp vô hạn giữa hai slot khi cả hai đều hợp lệ và có version bằng nhau (quy ước: ưu tiên slot đã commit).
+
 ## 4. Deep Dive
 
 ### 4.1. Ghi flash an toàn
 
 Mở khóa `FLASH->KEYR` (0x45670123, 0xCDEF89AB), đặt `PSIZE` theo VDD, `PG`, ghi, đợi `BSY`. Kiểm tra lỗi `PGAERR/PGPERR/PGSERR/WRPERR`. Xác minh bằng đọc lại (compare). Xóa theo sector bằng `SER` + `SNB`. Thời gian xóa sector 128 KB có thể ~1–2 s: giữ watchdog nạp.
+
+**Chi tiết lập trình flash F4.** `PSIZE` chọn độ rộng ghi theo VDD: ×8 (1.8–2.1 V), ×16 (2.1–2.7 V), ×32 (2.7–3.6 V, nhanh nhất), ×64 (cần VPP). Ghi sai độ rộng cho `PGPERR`. Địa chỉ ghi phải căn theo độ rộng đó. `FLASH->SR`: nhớ *xóa các cờ lỗi cũ* (ghi 1 để xóa) trước thao tác mới; kiểm `BSY` trước và sau; sau khi xóa/ghi nên xóa/invalidate ART (`ICRST/DCRST`) để không đọc lệnh/dữ liệu cũ. **Khi flash đang xóa/ghi, CPU lấy lệnh từ flash sẽ bị treo** (trừ khi dùng RAM): ngắt không phục vụ được; một cách giảm là đặt hàm ghi flash vào RAM (`.ramfunc`, Module 07) và giữ watchdog nạp trước khi vào xóa sector lớn (vài giây). Xóa chiếm phần lớn thời gian: thiết kế UX/giao thức cho phép dài.
 
 ### 4.2. Update qua các kênh khác
 
@@ -184,6 +244,17 @@ So sánh với bootloader hệ thống của ST (AN2606: UART/USB DFU/CAN) — d
 | 19.7 | Power-fail test tự động (rơ-le cắt nguồn ngẫu nhiên) | 50/50 lần boot vào image hợp lệ |
 | 19.8 | CAN bootloader (nếu có phần cứng) | Update một node qua CAN |
 
+**Gợi ý thực hiện từng lab:**
+
+- *19.1:* ghi *bản đồ flash* (bảng sector ở trên) vào tài liệu và vào linker script (`FLASH ORIGIN`/`LENGTH` cho từng ảnh); kiểm bằng `size` và `readelf -l` rằng địa chỉ ảnh app khớp.
+- *19.2:* thử nghiệm *cố ý quên* từng mục trong bảng dọn dẹp để quan sát hậu quả (ví dụ quên `__enable_irq` → LED nháy bằng ngắt không chạy).
+- *19.3:* dùng `make_header` ở trên; viết cùng test vector bằng C `image_valid` (host test với CRC32 zlib) rồi trên MCU.
+- *19.4:* script host cố ý làm hỏng 1 bit mỗi N khối (CRC16 phải phát hiện) và bỏ ACK ngẫu nhiên (phải gửi lại); cập nhật 64 KB vẫn đúng CRC32.
+- *19.5:* bảng ca xấu: magic sai, header CRC sai, kích thước 0, kích thước quá lớn, version thấp hơn, SP ngoài RAM, ảnh bị cắt. Mỗi ca phải bị từ chối.
+- *19.6:* viết state machine NEW/TESTING/CONFIRMED/INVALID và test mọi chuyển trạng thái trên host; trên MCU chứng minh rollback bằng app cố ý treo trước `confirm()`.
+- *19.7:* dùng relay/MOSFET điều khiển bằng board thứ hai tạo cắt nguồn ngẫu nhiên trong thời gian cập nhật (≥ 50 lần); *đối chứng* với bản "đè lên slot đang chạy" để thấy brick.
+- *19.8/Thử thách 4:* cần H755/CAN thật; không kiểm chứng được trên NUCLEO-F446RE một mình.
+
 ## 9. Engineering Challenges
 
 1. Cho phép update bootloader an toàn (copy-to-RAM + double copy).
@@ -201,3 +272,13 @@ So sánh với bootloader hệ thống của ST (AN2606: UART/USB DFU/CAN) — d
 | L4 | Bootloader fail-safe có test mất nguồn tự động và tài liệu |
 
 Yêu cầu qua module: L4 (module trọng tâm).
+
+### Câu hỏi tự kiểm tra
+
+1. *Application ở `0x08010000` với header 512 byte; giá trị `VTOR` và `load_addr`?* `0x08010200`.
+2. *Vì sao bootloader mới nhảy sang app nhưng app không nhận ngắt?* `PRIMASK = 1` chưa được xóa (hoặc VTOR/NVIC sai).
+3. *Ảnh 256 KB có vừa layout A/B ở Mục 3.2 không?* Không: slot A chỉ 192 KB.
+4. *Nêu điều kiện để cập nhật qua UART an toàn khi mất điện.* Ghi vào slot không chạy, xác thực CRC (và version), commit bằng cờ cuối cùng, bootloader có thể rơi về ảnh cũ.
+5. *Vì sao không dùng CRC unit phần cứng của F4 cho CRC32 zlib?* Khác phản chiếu/XOR/xử lý từ 32 bit (Module 15).
+6. *Truyền 128 KB ở 921600 baud mất tối thiểu bao lâu?* `128·1024·10/921600 ≈ 1.42 s` (chưa tính ACK/xóa/ghi).
+

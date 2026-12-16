@@ -41,6 +41,12 @@ Module 07 (memory/linker), Module 11A (DMA), Module 17 (RTOS, tickless).
 
 Địa chỉ và độ dài phải **căn 32 byte** (dòng cache), nếu không invalidate có thể xóa dữ liệu lân cận (hỏng biến kề buffer). Dùng `__attribute__((aligned(32)))` và kích thước bội 32.
 
+**Ví dụ cỡ buffer và thời hạn xử lý.** ADC 200 kSPS, 16 bit, buffer ping-pong mỗi nửa 2048 mẫu → mỗi nửa mất `2048/200k = 10.24 ms` để DMA lấp đầy. CPU phải xử lý xong nửa kia (FIR, FFT...) trong < 10.24 ms *kể cả khi* có ngắt và DMA khác tranh bus; giữ biên 2×, tức mục tiêu < 5 ms. Nếu nửa buffer lớn hơn thì độ trễ đầu ra lớn hơn: chọn kích thước dựa trên *độ trễ chấp nhận được*, không chỉ hiệu suất.
+
+**Vì sao cache gây lỗi "ma".** D-cache giữ bản sao dòng 32 byte của RAM. Hai hướng sai: (1) *DMA ghi, CPU đọc:* CPU đọc từ cache dòng cũ → thấy dữ liệu cũ. Sửa: `SCB_InvalidateDCache_by_Addr` *sau* khi DMA báo xong, *trước* khi CPU đọc. (2) *CPU ghi, DMA đọc:* dữ liệu mới còn nằm trong cache chưa ghi ra RAM → DMA gửi dữ liệu cũ. Sửa: `SCB_CleanDCache_by_Addr` *trước* khi kích DMA. Bẫy thứ ba, tinh vi: nếu CPU *đã ghi* vào vùng buffer nhận (dòng bị "dirty"), rồi DMA ghi dữ liệu mới, sau đó dòng dirty bị đẩy ra RAM do thay thế cache sẽ *ghi đè dữ liệu DMA bằng dữ liệu cũ*. Do đó trước khi bật DMA nhận, dùng *clean + invalidate* (hoặc chỉ invalidate nếu chắc chắn CPU chưa ghi), và căn buffer theo 32 byte để dòng không chứa biến khác. Đã tính: buffer 2 KiB = 64 dòng; cost invalidate tỷ lệ số dòng (vài chục chu kỳ mỗi dòng, đo bằng DWT).
+
+**Chọn: invalidate hay non-cacheable?** Invalidate/clean: giữ lợi ích cache khi CPU xử lý dữ liệu nhiều lần, nhưng dễ quên và cần căn lề. Vùng non-cacheable: đơn giản hơn nhưng *mọi* truy cập CPU đều chậm (đi thẳng RAM); phù hợp cho descriptor Ethernet và buffer nhỏ. Quy tắc: buffer lớn CPU đọc nhiều lần → cache + invalidate; descriptor/biến điều khiển nhỏ chia sẻ → non-cacheable. Luôn kiểm chứng bằng Lab 18.3 (bỏ invalidate và xem lỗi).
+
 **MPU:** cấu hình vùng (địa chỉ, kích thước lũy thừa 2, quyền, thuộc tính cacheable/bufferable/shareable, XN). Vùng buffer DMA/descriptor Ethernet thường đặt non-cacheable (`TEX=1, C=0, B=0`, hoặc Device/Strongly-ordered).
 
 **Memory barrier:** `__DSB()` đảm bảo ghi đã hoàn tất trước lệnh tiếp; `__ISB()` xả pipeline; `__DMB()` thứ tự truy cập. Cần khi cấu hình MPU/VTOR, hoặc ghi thanh ghi rồi kích DMA.
@@ -60,6 +66,10 @@ DMAMUX trên H7 ghép request cho DMA1/2/BDMA; MDMA có chế độ linked-list.
 
 **Bandwidth analysis:** `băng thông yêu cầu = fs · số kênh · byte/mẫu`; so với băng thông bus/DMA (ví dụ SPI 50 Mbit/s ≈ 6 MB/s). Tính margin 30–50%.
 
+**Đọc bảng domain như bản đồ đường đi dữ liệu.** Một đường dữ liệu đi qua nhiều domain sẽ qua nhiều cầu, mỗi cầu thêm độ trễ và có thể là nút cổ chai. Ví dụ: ADC1 (D2, AHB) → DMA1 (D2) → SRAM1 (D2): *toàn bộ trong D2*, không đi qua D1, nên không tranh chấp với CPU ở AXI SRAM. Ngược lại, nếu buffer đặt ở AXI SRAM (D1) thì DMA D2 phải qua cầu AHB→AXI. Chọn vùng nhớ theo *ngoại vi nguồn và DMA*, không chỉ theo dung lượng. Ví dụ ADC3/SPI6/I2C4 ở D3 dùng BDMA và SRAM4. `DTCM` nhanh nhất cho CPU (vòng điều khiển, stack ngắt) nhưng DMA1/2 không thấy; muốn DMA vào DTCM phải dùng MDMA hoặc chép từ SRAM.
+
+**Phân tích băng thông, ví dụ.** SPI 50 Mbit/s = 6.25 MB/s (lý thuyết, chưa tính overhead CS và khoảng nghỉ). Thu 4 kênh × 100 kSPS × 2 byte = 800 kB/s = **12.8%** băng thông SPI: dư biên. Thu 4 kênh × 1 MSPS × 2 byte = 8 MB/s > 6.25 MB/s: *không đủ* dù code hoàn hảo; phải tăng tốc SPI hoặc giảm tốc độ lấy mẫu hoặc dùng bus rộng hơn (QSPI/FMC). Làm phép tính này *trước* khi chọn linh kiện; lab 18.5 yêu cầu throughput ≥ 80% lý thuyết nên cần đo overhead thật.
+
 ### C. Low-power
 
 - **Công suất:** `P = V·I`; CMOS: động (∝ C·V²·f) + tĩnh (rò, tăng theo nhiệt độ). Giảm: hạ tần số/điện áp khi nhàn rỗi, tắt clock peripheral, ngủ nhiều nhất có thể.
@@ -78,6 +88,10 @@ DMAMUX trên H7 ghép request cho DMA1/2/BDMA; MDMA có chế độ linked-list.
 - **Đo dòng:** ampe kế (µA), shunt + oscilloscope (dòng xung), hoặc Power Profiler (Nordic PPK2, ST X-NUCLEO-LPM01A); dùng jumper IDD trên Nucleo. Dòng trung bình = `Σ(I_i·t_i)/T`.
 - **Ước lượng pin:** `thời_gian = dung_lượng / dòng_TB` (trừ tự xả và hiệu suất).
 
+**Số liệu minh họa về công suất động.** `P_dyn ∝ C·V²·f`. Giảm điện áp lõi từ 1.2 V xuống 1.0 V (nếu chip hỗ trợ ở tần số thấp hơn) giảm công suất động còn `(1.0/1.2)² = 69%`; 0.9 V còn 56%. Hạ *chỉ* tần số thì công suất giảm tuyến tính nhưng thời gian làm xong cũng tăng tuyến tính nên năng lượng cho một tác vụ gần như không đổi (phần động); lợi thực sự đến từ hạ *điện áp* hoặc từ việc *ngủ sớm hơn* (race-to-sleep) khi dòng tĩnh/ngủ nhỏ. Vì vậy chiến lược thông thường: chạy nhanh, xong rồi ngủ ngay, chứ không chạy chậm kéo dài.
+
+**Chọn mode ngủ, bảng đánh đổi.** *Sleep:* thức dậy ngay (vài chu kỳ), ngoại vi còn chạy, tiết kiệm vừa. *Stop:* dòng cỡ µA đến vài trăm µA (tùy dòng chip/regulator; kiểm datasheet), thức dậy mất thời gian khởi động clock (HSI vài µs; PLL phải bật lại); RAM/thanh ghi giữ nguyên nên *tiếp tục* chương trình. *Standby:* dòng thấp nhất, mất RAM, thức dậy như reset (khởi động lại từ đầu, chỉ còn backup SRAM/RTC). Quy tắc chọn: thời gian ngủ ngắn (< vài ms) → Sleep; dài hơn nhưng phải giữ trạng thái → Stop; rất dài và có thể khởi động lại → Standby. Phải cộng *năng lượng thức dậy* (bật clock, ổn định cảm biến) vào ngân sách.
+
 ## 4. Deep Dive
 
 ### 4.1. Chu trình chuẩn của thiết bị đo chạy pin
@@ -88,9 +102,15 @@ Ngủ Stop (RTC báo) → thức (clock HSI nhanh) → bật cảm biến → đ
 
 Dòng trung bình bị chi phối bởi **thời gian thức × dòng thức** nhiều hơn dòng ngủ; tối ưu thời gian thức (đo bằng GPIO/logic analyzer, giữ ngắn nhất).
 
+**Ngân sách năng lượng, ví dụ đã tính.** Chu kỳ 10 s; ngủ Stop ở 2 µA (giả sử); thức `t_w` ở 20 mA. Dòng trung bình `I_avg = (I_w·t_w + I_s·(T − t_w))/T`: `t_w = 5 ms` → **12 µA**; `20 ms` → 42 µA; `50 ms` → 102 µA. Pin CR2032 220 mAh (chỉ minh họa, thực tế dung lượng giảm khi dòng xung lớn và nội trở cao) cho `220 mAh/12 µA ≈ 764 ngày` ở 5 ms nhưng chỉ ≈ 90 ngày ở 50 ms: *thời gian thức quyết định*. Mục tiêu "TB ≤ 20 µA ở chu kỳ 10 s" với 15 mA khi thức, 2 µA khi ngủ cho `t_w ≤ 12 ms` (đã tính). Mỗi mili-giây tiết kiệm lúc thức đáng giá hơn nhiều so với giảm vài µA dòng ngủ. Cách làm: dùng GPIO đánh dấu từng pha (cảm biến ổn định, ADC, xử lý, TX) và đo bằng PPK2/oscilloscope để thấy pha nào chiếm năng lượng.
+
+**Cách đo dòng đúng.** Đặt ampe kế/PPK2 nối tiếp *tại jumper IDD* (bỏ jumper); tắt ST-LINK nguồn cấp phần MCU nếu có thể (nối nguồn ngoài); đặt `DBGMCU->CR = 0` hoặc rút debugger; thay LED/phụ kiện có dòng nền. Sai lầm hay gặp: để chân GPIO nổi hoặc nối pull-up ở mức thấp gây dòng rò, để LED bật, hoặc để cảm biến tiếp tục chạy. Kiểm tra bằng cách *tắt từng thành phần một* và quan sát dòng.
+
 ### 4.2. Debug và low-power
 
 Debugger giữ clock debug → đo dòng sai. Tắt debug khi đo (`DBGMCU->CR` = 0) hoặc rút ST-LINK ra khỏi nguồn.
+
+**Đảm bảo thức dậy xong mới hoạt động.** Sau Stop, F4 quay về HSI 16 MHz: phải cấu hình lại PLL (như `clock_180mhz()` ở Mục 6), mất vài trăm µs. Nếu không cần 180 MHz thì chạy tiếp bằng HSI để tiết kiệm thời gian/năng lượng. Peripheral có thể cần khởi tạo lại; thanh ghi SysTick giữ nguyên nhưng tick bị dừng. Với FreeRTOS tickless idle, kernel tính thời gian ngủ (`expected idle time`) và đặt lại tick khi thức; cẩn thận ngắt phải đánh thức đúng (EXTI/RTC) và `configPRE_SLEEP_PROCESSING`/`configPOST_SLEEP_PROCESSING` để tắt/bật clock.
 
 ### 4.3. Profiling hiệu năng
 
@@ -156,6 +176,15 @@ clock_180mhz();
 | 18.7 | Thiết bị đọc cảm biến 10 s, ngủ Stop | Dòng TB, tuổi thọ pin ước tính |
 | 18.8 | FreeRTOS tickless idle | So sánh dòng trước/sau |
 
+**Gợi ý thực hiện từng lab:**
+
+- *18.1–18.2:* H755 chạy core M7 chính; bật clock D2 SRAM (`RCC->AHB2ENR`) trước khi dùng SRAM1/2; ghi nhật ký `NDTR` để thấy vị trí DMA. CPU load = `thời gian xử lý / thời gian một nửa buffer`.
+- *18.3:* thử trước khi bật cache để biết hành vi đúng; bật D-cache rồi bỏ `Invalidate`; dùng một mẫu xác định (đếm tăng) để thấy giá trị cũ/lỗi.
+- *18.4:* so sánh cùng khối xử lý với (a) cache + invalidate và (b) non-cacheable; đo chu kỳ bằng DWT; ghi kích thước buffer.
+- *18.6:* đo ít nhất 30 giây mỗi mode; ghi điều kiện (nhiệt độ, VDD, tần số, ngoại vi bật); đối chiếu với bảng datasheet (ở điều kiện tương đương) và giải thích chênh lệch.
+- *18.7–18.8:* ghi lại đồ thị dòng (PPK2/oscilloscope + shunt); tính `I_avg` bằng công thức ở Mục 4.1 và so với đo.
+- *Lưu ý:* các lab 18.1–18.5 trên H755 cần phần cứng mà NUCLEO-F446RE không có; có thể chuyển phần Low-power (18.6–18.8) sang F446.
+
 ## 9. Engineering Challenges
 
 1. Xây pipeline zero-copy ADC → xử lý (FIR) → UART/Ethernet mà không sao chép dữ liệu; chứng minh bằng đếm `memcpy`.
@@ -172,3 +201,13 @@ clock_180mhz();
 | L4 | Pipeline và firmware low-power có số liệu, tài liệu, test |
 
 Yêu cầu qua module: L3.
+
+### Câu hỏi tự kiểm tra
+
+1. *DMA ghi vào buffer, CPU đọc thấy dữ liệu cũ. Nguyên nhân và cách sửa?* D-cache giữ bản cũ; invalidate vùng đó (căn 32 byte) trước khi đọc, hoặc đặt buffer non-cacheable.
+2. *Buffer DMA 1000 byte không căn 32 byte, invalidate gây hỏng biến kề. Vì sao?* Invalidate xóa cả dòng 32 byte chứa các byte ngoài buffer (có thể là dữ liệu CPU chưa ghi ra RAM).
+3. *`T = 10 s`, ngủ 2 µA, thức 15 mA trong 8 ms: `I_avg`?* `(15e-3·8e-3 + 2e-6·9.992)/10 ≈ 12 µA + 2 µA ≈ 14 µA`.
+4. *Buffer SPI4 cần đặt ở đâu trên H7 để DMA1 truy cập?* SRAM1–3 (D2) hoặc AXI SRAM, không phải DTCM.
+5. *Vì sao đo dòng khi đang debug sai?* Debugger giữ clock debug, nên MCU không thật sự ngủ.
+6. *Race-to-sleep nghĩa là gì?* Chạy nhanh để xong sớm rồi ngủ sâu, vì năng lượng động cho tác vụ gần như không đổi theo tần số, còn ngủ tiết kiệm phần tĩnh.
+
