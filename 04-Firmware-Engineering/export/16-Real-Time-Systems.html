@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 16. Real-Time Systems Fundamentals</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-16-real-time-systems-fundamentals">Module 16. Real-Time Systems Fundamentals</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~35 giờ · <strong>Tiên quyết:</strong> Module 10, 14</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> cooperative scheduler và fixed-priority scheduler tự viết; báo cáo jitter đo bằng oscilloscope so sánh với phân tích lý thuyết.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Với tập 3 task chu kỳ cho trước, tính trước <strong>response time</strong> (RTA) và <strong>utilization</strong>; đo thực tế khớp trong ± 10% hoặc giải thích lệch.</li>
+<li>Scheduler cooperative chạy 3 task chu kỳ 1, 5, 20 ms; jitter đo được và ghi lại.</li>
+<li>Chứng minh được một deadline miss bằng đo và chỉ ra nguyên nhân (priority/blocking/WCET).</li>
+</ul>
+<p>Phải hiểu Real-Time Systems trước khi học FreeRTOS (Module 17).</p>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Định nghĩa hard/firm/soft real-time, determinism, deadline, latency, jitter.</li>
+<li>Mô hình hóa task: chu kỳ T, WCET C, deadline D, độ ưu tiên.</li>
+<li>Phân tích khả năng lập lịch: utilization bound, response-time analysis.</li>
+<li>Hiểu priority inversion, priority inheritance, deadlock, livelock.</li>
+<li>Tự viết scheduler đơn giản; đo latency, jitter.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 10 (ngắt, latency), Module 14 (kiến trúc, FSM), Module 15 (WCET).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-định-nghĩa">3.1. Định nghĩa</h3>
+<ul>
+<li><strong>Real-time ≠ nhanh.</strong> Đúng đắn phụ thuộc cả giá trị lẫn <strong>thời điểm</strong> có kết quả.</li>
+<li><strong>Hard:</strong> lỡ deadline = hỏng hệ thống (phanh, điều khiển động cơ, airbag). <strong>Firm:</strong> lỡ deadline = kết quả vô dụng nhưng không nguy hiểm. <strong>Soft:</strong> lỡ deadline làm giảm chất lượng (audio, UI).</li>
+<li><strong>Latency:</strong> từ sự kiện đến bắt đầu xử lý. <strong>Response time:</strong> từ sự kiện đến xử lý xong. <strong>Jitter:</strong> biến thiên của latency/chu kỳ.</li>
+</ul>
+<p><strong>Ví dụ phân biệt hard/firm/soft.</strong> Vòng điều khiển dòng động cơ 20 kHz: lỡ một chu kỳ có thể làm quá dòng, hỏng MOSFET → <em>hard</em>. Một frame video bị trễ: bỏ frame → <em>firm</em>. Cập nhật màn hình trễ 100 ms: giảm trải nghiệm → <em>soft</em>. Một hệ thống thường <em>trộn</em> cả ba: tách phần hard (ISR/phần cứng) khỏi phần soft và đảm bảo phần soft không thể làm trễ phần hard (ưu tiên, che ngắt tối thiểu).</p>
+<p><strong>Ba đại lượng đo được.</strong> <em>Latency</em> (sự kiện → bắt đầu xử lý), <em>response time</em> (sự kiện → xử lý xong), <em>jitter</em> (độ thay đổi). Với chu kỳ điều khiển 1 ms, jitter ±10 µs là 1%: thường ổn; jitter ±300 µs là 30%: PID gain sai (Module 12A). Luôn báo cáo <em>min/avg/max</em> và phân phối, không chỉ trung bình; &quot;đuôi dài&quot; mới là chỗ deadline miss.</p>
+<h3 id="32-mô-hình-task">3.2. Mô hình task</h3>
+<table>
+<thead>
+<tr>
+<th>Ký hiệu</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T</td>
+<td>Chu kỳ (hoặc khoảng cách tối thiểu giữa hai lần kích với sporadic)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>WCET</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Deadline tương đối (thường D = T)</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Độ ưu tiên</td>
+</tr>
+<tr>
+<td>U = C/T</td>
+<td>Utilization của task; tổng U = ΣCi/Ti</td>
+</tr>
+</tbody>
+</table>
+<p>Loại: <strong>periodic</strong> (chu kỳ cố định), <strong>sporadic</strong> (khoảng cách tối thiểu), <strong>aperiodic</strong> (ngẫu nhiên).</p>
+<p><strong>Ví dụ tập task cho lab 16.6 (số minh họa; đo WCET thật trên chip của bạn).</strong> <code>adc</code>: T = 1 ms, C = 0.2 ms; <code>ctrl</code>: T = 2 ms, C = 0.6 ms; <code>log</code>: T = 100 ms, C = 15 ms. Tổng <code>U = 0.2/1 + 0.6/2 + 15/100 = 0.65</code>. Hạn chế của mô hình: giả định WCET <em>đã biết</em>; WCET thật chỉ là ước lượng (Module 15), kèm biên; giả định <code>D = T</code>; giả định không có tranh chấp bus.</p>
+<h3 id="33-scheduling">3.3. Scheduling</h3>
+<table>
+<thead>
+<tr>
+<th>Thuật toán</th>
+<th>Mô tả</th>
+<th>Điều kiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cooperative</td>
+<td>Task tự nhường CPU; không preempt</td>
+<td>Đơn giản, không race giữa task, nhưng một task chậm làm hỏng tất cả</td>
+</tr>
+<tr>
+<td>Round-robin</td>
+<td>Quay vòng theo lát thời gian</td>
+<td>Công bằng, không đảm bảo deadline</td>
+</tr>
+<tr>
+<td>Fixed-priority preemptive</td>
+<td>Task ưu tiên cao nhất chạy</td>
+<td>Chuẩn của RTOS</td>
+</tr>
+<tr>
+<td><strong>Rate Monotonic (RMS)</strong></td>
+<td>Chu kỳ càng ngắn → ưu tiên càng cao</td>
+<td>Tối ưu trong nhóm fixed-priority với D = T</td>
+</tr>
+<tr>
+<td><strong>EDF</strong></td>
+<td>Deadline gần nhất chạy trước</td>
+<td>Khả thi nếu U ≤ 1 (preemptive)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RMS utilization bound (Liu–Layland):</strong> <code>U ≤ n·(2^(1/n) − 1)</code> (n = 3: 0.780; n → ∞: ln 2 ≈ 0.693). Điều kiện đủ, không cần; vượt bound chưa chắc không lập lịch được → dùng RTA.</p>
+<p><strong>Response-time analysis (fixed priority):</strong></p>
+<pre><code>R_i = C_i + B_i + Σ_{j ∈ hp(i)} ceil(R_i / T_j) · C_j       (lặp đến hội tụ; kiểm tra R_i ≤ D_i)
+</code></pre>
+<p><code>B_i</code> là thời gian bị chặn (blocking) bởi task ưu tiên thấp giữ tài nguyên.</p>
+<p><strong>Số liệu đã tính cho RMS.</strong> Cận Liu–Layland <code>n(2^(1/n) − 1)</code>: n=1 → 1.000; n=2 → 0.828; n=3 → 0.780; n=4 → 0.757; n=5 → 0.744; n=10 → 0.718; n→∞ → 0.693. Tập ví dụ ở trên có <code>U = 0.65 &lt; 0.780</code> → <em>chắc chắn</em> lập lịch được theo RMS (điều kiện đủ).</p>
+<p><strong>RTA cho ví dụ ở trên</strong> (ưu tiên theo chu kỳ ngắn hơn cao hơn): <code>adc</code>: <code>R = 0.2 ms ≤ 1</code> ✓; <code>ctrl</code>: <code>R = 0.6 + ceil(R/1)·0.2</code> → hội tụ <code>R = 0.8 ms ≤ 2</code> ✓; <code>log</code>: <code>R = 15 + ceil(R/1)·0.2 + ceil(R/2)·0.6</code> → hội tụ ở <code>R = 30 ms ≤ 100</code> ✓ (cùng giá trị kiểm bằng lặp: <code>30 = 15 + 30·0.2 + 15·0.6</code>). Nếu <code>ctrl</code> có thể bị chặn 0.3 ms bởi <code>log</code> giữ mutex (B = 0.3), <code>R_ctrl = 1.3 ms</code> vẫn ≤ 2. Ngược lại, <strong>cooperative scheduler</strong>: <code>adc</code> có thể phải chờ <code>log</code> chạy xong 15 ms → <code>R_adc = 0.2 + 15 = 15.2 ms ≫ 1 ms</code>: lỡ deadline dù <code>U</code> chỉ 0.65. Đây là bằng chứng định lượng cho nhận xét &quot;task dài chặn task ngắn&quot; (Lab 16.5).</p>
+<p><strong>Cận chỉ là điều kiện đủ, ví dụ phản chứng.</strong> Tập <code>(C,T)</code> = (1,4), (2,6), (3,12): <code>U = 0.833 &gt; 0.780</code> nhưng RTA cho <code>R = 1, 3, 10 ≤ 4, 6, 12</code> → <em>vẫn lập lịch được</em>. Ngược lại tập (2,5), (4,7): <code>U = 0.971 &gt; 0.828</code>; RMS cho <code>R_b = 8 &gt; 7</code> <em>lỡ deadline</em>, nhưng EDF lập lịch được vì <code>U ≤ 1</code>. Kết luận: dùng bound để loại nhanh, dùng RTA để kết luận; EDF khai thác CPU tốt hơn nhưng phức tạp hơn và quá tải thì lỡ deadline <em>không đoán trước</em> (hiệu ứng domino), nên RTOS công nghiệp ưa fixed-priority.</p>
+<h3 id="34-chia-sẻ-tài-nguyên">3.4. Chia sẻ tài nguyên</h3>
+<ul>
+<li><strong>Priority inversion:</strong> task L giữ mutex, H cần mutex bị chặn, M (ưu tiên giữa) chiếm CPU → H bị trễ vô hạn định bởi M (sự cố Mars Pathfinder 1997).</li>
+<li><strong>Priority inheritance:</strong> L tạm thời thừa hưởng ưu tiên của H khi giữ mutex mà H đang chờ → chặn bị giới hạn.</li>
+<li><strong>Priority ceiling:</strong> mutex có ceiling = ưu tiên cao nhất của task dùng nó.</li>
+<li><strong>Deadlock:</strong> hai task giữ khóa A và B và chờ khóa còn lại; tránh bằng thứ tự khóa cố định, timeout, giữ ít khóa.</li>
+<li><strong>Livelock:</strong> liên tục phản ứng với nhau mà không tiến triển.</li>
+</ul>
+<p><strong>Priority inversion bằng ví dụ có dòng thời gian.</strong> t0: L (thấp) lấy mutex. t1: H (cao) sẵn sàng, preempt L, cần mutex → bị chặn, L chạy tiếp. t2: M (giữa) sẵn sàng, preempt L (vì M &gt; L), chạy dài. H phải chờ L; L không chạy được vì M chiếm CPU → H bị trễ <em>không có cận</em> theo thời gian của M. Mars Pathfinder (1997) gặp đúng vấn đề: reset lặp lại do watchdog; sửa bằng bật priority inheritance trên mutex. Với <em>priority inheritance</em>: khi H chờ, L tạm có ưu tiên của H → L chạy trước M, nhả mutex nhanh, H tiếp tục; thời gian chặn của H bị giới hạn bởi một critical section của L (trường hợp đơn giản).</p>
+<p><strong>Quy tắc thực tế.</strong> Giữ critical section <em>ngắn nhất có thể</em>; không gọi hàm chặn khi giữ mutex; dùng mutex (có inheritance) cho tài nguyên chung, <em>không dùng semaphore nhị phân</em> thay mutex (không có inheritance); thứ tự khóa cố định để tránh deadlock; tránh khóa lồng. Trong ISR không dùng mutex (chỉ API <code>FromISR</code>). Với chương trình rất đơn giản, tắt ngắt ngắn hoặc dùng queue thay vì chia sẻ biến.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-nguồn-jitter-trong-mcu">4.1. Nguồn jitter trong MCU</h3>
+<p>Ngắt bị che (critical section dài), ISR ưu tiên cao, wait state flash/cache miss, bus contention với DMA, tick RTOS, thời gian chuyển ngữ cảnh. Đo bằng GPIO + logic analyzer: đặt chân lên khi bắt đầu, xuống khi kết thúc task; thống kê min/max chu kỳ bắt đầu.</p>
+<p><strong>Phương pháp đo nguồn jitter có hệ thống.</strong> (1) Thiết lập một tín hiệu chu kỳ chuẩn (timer 1 kHz phát ra chân A và kích task). (2) Task đặt chân B ở đầu/cuối. (3) Logic analyzer đo <code>A→B rising</code> (latency) 10⁴ lần, xuất histogram. (4) Thay đổi <em>từng nguồn</em> một: bật/tắt ART, DMA nền, ISR nền, critical section dài; xem đuôi thay đổi thế nào. Cách này chỉ ra nguồn nào gây đuôi dài thay vì đoán.</p>
+<h3 id="42-cooperative-scheduler-tối-giản">4.2. Cooperative scheduler tối giản</h3>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">fn</span><span class="p">)(</span><span class="kt">void</span><span class="p">);</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">period_ms</span><span class="p">,</span><span class="w"> </span><span class="n">next_ms</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">task_t</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="n">task_t</span><span class="w"> </span><span class="n">tasks</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">{</span><span class="n">task_1ms</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="n">task_5ms</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="n">task_20ms</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+<span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">g_ms</span><span class="p">;</span><span class="w">                               </span><span class="c1">// tăng bởi SysTick</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">sched_run</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g_ms</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">ARRAY_LEN</span><span class="p">(</span><span class="n">tasks</span><span class="p">);</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="kt">int32_t</span><span class="p">)(</span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tasks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">next_ms</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">tasks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">next_ms</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">tasks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">period_ms</span><span class="p">;</span><span class="w"> </span><span class="n">tasks</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">fn</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="n">__WFI</span><span class="p">();</span><span class="w">                                       </span><span class="c1">// ngủ đến ngắt kế (SysTick 1 ms)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>Hạn chế: task dài chặn task ngắn; deadline phụ thuộc WCET của <strong>mọi</strong> task (blocking = thời gian task dài nhất).</p>
+<p><strong>Giải thích cooperative scheduler.</strong> <code>next_ms</code> tăng bằng <code>period_ms</code> (không đặt lại bằng <code>now</code>) để tránh trôi tích lũy: nếu task chạy trễ 3 ms, lần sau vẫn đúng lưới 5 ms (nhưng nếu trễ nhiều chu kỳ sẽ chạy bù liên tiếp, nên cần quyết định có bỏ qua chu kỳ lỡ hay không). <code>(int32_t)(now − next_ms) &gt;= 0</code> chịu tràn bộ đếm (Module 15). <code>__WFI()</code> ngủ đến ngắt kế: SysTick 1 ms đánh thức vòng lặp; nhưng task chạy lâu hơn 1 ms thì <code>g_ms</code> đã tăng nhiều lần, nên lần lặp sau thấy nhiều task &quot;đến hạn&quot; cùng lúc: đó là cách deadline miss lộ ra. Đo bằng GPIO: nếu độ rộng xung task <code>task_1ms</code> thay đổi theo task khác chạy trước nó, nghĩa là có blocking.</p>
+<p><strong><code>g_ms</code> là biến chia sẻ.</strong> 32 bit căn hàng, một bên ghi (SysTick), một bên đọc (main): atomic trên M4, <code>volatile</code> là đủ (Module 10). Đọc một lần vào biến cục bộ <code>now</code> rồi dùng suốt vòng (đoạn mã đã làm).</p>
+<h3 id="43-fixed-priority-preemptive-scheduler-đơn-giản">4.3. Fixed-priority preemptive scheduler đơn giản</h3>
+<p>Mỗi task có stack riêng; chuyển ngữ cảnh trong <code>PendSV</code> (lưu R4–R11 và PSP, chọn task tiếp, nạp lại). Đây là phần cốt lõi của mọi RTOS (Module 17). Tự viết bản nhỏ cho 2–3 task để hiểu cơ chế.</p>
+<p><strong>Các bước trong chuyển ngữ cảnh.</strong> (1) Ngắt/SysTick đặt <code>PendSV</code> pending (priority thấp nhất, nên chạy sau mọi ISR). (2) Vào PendSV: phần cứng đã lưu 8 từ (R0–R3, R12, LR, PC, xPSR) vào PSP của task cũ. (3) Phần mềm lưu <code>R4–R11</code> + <code>LR</code> vào stack đó và ghi <code>SP</code> vào TCB (<code>tcb-&gt;sp</code>). (4) <code>pick_next</code> chọn task theo ưu tiên. (5) Nạp <code>SP</code> của task mới, <code>ldmia</code> <code>R4–R11, LR</code>, <code>msr psp</code>. (6) <code>bx lr</code> với <code>EXC_RETURN</code> quay về: phần cứng pop 8 từ và tiếp tục task mới. Tổng chi phí khoảng vài chục đến một trăm chu kỳ; với FPU thêm 16–32 từ nếu task dùng float (Module 06).</p>
+<p><strong>Kiểm tra bằng debug.</strong> Đặt breakpoint trong <code>PendSV_Handler</code>, xem <code>cur_task</code>, <code>psp</code> trước/sau, và dùng <code>x/17wx $psp</code> để kiểm cấu trúc frame của task mới (9 từ phần mềm + 8 từ phần cứng). Sai chỗ nào thì thường là HardFault <code>INVPC</code>/<code>INVSTATE</code> (Module 10): thiếu bit T trong xPSR (phải <code>0x01000000</code>) hoặc <code>EXC_RETURN</code> sai.</p>
+<h3 id="44-đo-isr-latency-và-response-time">4.4. Đo ISR latency và response time</h3>
+<ul>
+<li>Dùng <code>NVIC_SetPendingIRQ</code> + DWT để đo từ lúc đặt pending đến vào ISR.</li>
+<li>Response time end-to-end: tín hiệu ngoài (cạnh) → ISR → task → ngõ ra GPIO; đo hai cạnh bằng logic analyzer.</li>
+</ul>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>SysTick 1 kHz (<code>SysTick_Config(SystemCoreClock/1000)</code>), đếm <code>g_ms</code>.</li>
+<li>Mỗi task bật/tắt một GPIO riêng để quan sát bằng logic analyzer.</li>
+<li>DWT CYCCNT đo WCET từng task, ghi min/avg/max qua UART.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Context switch tối giản (ý tưởng; chi tiết có trong RM và ARM application notes):</p>
+<pre><code><span class="n">__attribute__</span><span class="p">((</span><span class="kr">naked</span><span class="p">))</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">PendSV_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kr">__asm</span><span class="w"> </span><span class="k">volatile</span><span class="p">(</span>
+<span class="w">        </span><span class="s">"mrs   r0, psp            </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"stmdb r0!, {r4-r11, lr}  </span><span class="se">\n</span><span class="s">"</span><span class="w">   </span><span class="cm">/* lưu callee-saved + EXC_RETURN (LR) */</span>
+<span class="w">        </span><span class="s">"ldr   r1, =cur_task      </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"ldr   r2, [r1]           </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"str   r0, [r2]           </span><span class="se">\n</span><span class="s">"</span><span class="w">   </span><span class="cm">/* lưu SP vào TCB hiện tại */</span>
+<span class="w">        </span><span class="s">"bl    pick_next          </span><span class="se">\n</span><span class="s">"</span><span class="w">   </span><span class="cm">/* chọn task tiếp theo; BL ghi đè LR nên LR đã được lưu ở trên */</span>
+<span class="w">        </span><span class="s">"ldr   r1, =cur_task      </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"ldr   r2, [r1]           </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"ldr   r0, [r2]           </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"ldmia r0!, {r4-r11, lr}  </span><span class="se">\n</span><span class="s">"</span><span class="w">   </span><span class="cm">/* nạp lại callee-saved + EXC_RETURN của task mới */</span>
+<span class="w">        </span><span class="s">"msr   psp, r0            </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"bx    lr                 </span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p>Khung phải khởi tạo stack ban đầu của mỗi task bằng frame giả: 8 từ phần cứng (xPSR=0x01000000 bit T, PC=entry, LR=hàm thoát, R12, R3–R0 với R0=tham số) <em>và</em> 9 từ phần mềm bên dưới (R4–R11 và <code>EXC_RETURN = 0xFFFFFFFD</code> để quay về thread dùng PSP). Bản mẫu trước đây không lưu <code>LR</code>: sau <code>bl pick_next</code>, <code>LR</code> bị ghi đè bằng địa chỉ trả về của chính <code>PendSV_Handler</code>, nên <code>bx lr</code> sẽ nhảy vào giữa handler thay vì thoát exception: đã sửa ở trên (đã kiểm chỉ ở mức biên dịch bằng <code>arm-none-eabi-gcc</code>; chưa chạy trên chip trong tài liệu này). Đặt PendSV ở <strong>priority thấp nhất</strong> (0xF0 khi 4 bit).</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>HAL cung cấp <code>HAL_GetTick()</code> (SysTick 1 ms) và <code>HAL_Delay</code> (chặn). So sánh với scheduler tự viết về độ chính xác thời gian và blocking.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16.1</td>
+<td>Cooperative scheduler với 3 task chu kỳ</td>
+<td>Jitter đo được; không task nào lỡ deadline khi WCET &lt; đề</td>
+</tr>
+<tr>
+<td>16.2</td>
+<td>Fixed-priority preemptive scheduler cho 3 task (PendSV)</td>
+<td>Task ưu tiên cao preempt đúng, chuyển ngữ cảnh ổn định 1 giờ</td>
+</tr>
+<tr>
+<td>16.3</td>
+<td>Đo WCET từng task và ISR</td>
+<td>Bảng min/avg/max chu kỳ</td>
+</tr>
+<tr>
+<td>16.4</td>
+<td>Đo interrupt latency</td>
+<td>Phân phối latency, giải thích đuôi dài</td>
+</tr>
+<tr>
+<td>16.5</td>
+<td>Cố tình gây deadline miss (task dài chặn) và phân tích</td>
+<td>Chỉ ra nguyên nhân bằng số liệu</td>
+</tr>
+<tr>
+<td>16.6</td>
+<td>Ứng dụng periodic: đọc ADC 1 kHz, điều khiển 500 Hz, log 10 Hz</td>
+<td>RTA dự đoán trùng đo thực ± 10%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>16.1:</em> dùng GPIO riêng cho mỗi task; đo độ rộng xung và khoảng giữa hai lần kích; thử chèn trễ 3 ms trong <code>task_20ms</code> để thấy <code>task_1ms</code> bị chặn.</li>
+<li><em>16.2:</em> bắt đầu với hai task (đảo LED với chu kỳ khác nhau), sau đó thêm task thứ ba; kiểm <code>PendSV</code> priority thấp nhất; chạy 1 giờ không HardFault.</li>
+<li><em>16.3:</em> ghi min/avg/max qua UART sau mỗi 10 s; đo cả &quot;lần đầu&quot; và &quot;lần lặp&quot; (cache lạnh/nóng).</li>
+<li><em>16.4:</em> 10⁴ mẫu latency; vẽ histogram, đánh dấu p99 và max; thử thêm DMA nền hoặc critical section 20 µs để thấy đuôi.</li>
+<li><em>16.5:</em> chèn một task 15 ms vào cooperative scheduler như ví dụ ở Mục 3.3 và xác nhận <code>R_adc ≈ 15.2 ms</code>.</li>
+<li><em>16.6:</em> tính RTA bằng script (Thử thách 2) <em>trước khi</em> chạy; so với đo thực (±10%).</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Cài mutex có priority inheritance cho scheduler của bạn và tái hiện priority inversion (có/không inheritance).</li>
+<li>Viết công cụ Python tính RTA/RMS từ bảng task (C, T, D, B) và so với đo.</li>
+<li>Thêm task sporadic phản ứng sự kiện (EXTI) và xét ảnh hưởng đến response time của task chu kỳ.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích hard/soft, RMS/EDF, priority inversion</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự viết scheduler chạy được</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Dùng đo đạc và RTA tìm nguyên nhân deadline miss</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Báo cáo phân tích lập lịch hoàn chỉnh cho một hệ thống thật</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Ba task <code>(C,T)</code>: (1,5), (1,10), (2,20): <code>U</code> và bound RMS?</em> <code>U = 0.2 + 0.1 + 0.1 = 0.4 &lt; 0.780</code> → lập lịch được.</li>
+<li><em>Vì sao semaphore nhị phân không thay được mutex trong ví dụ priority inversion?</em> Không có priority inheritance.</li>
+<li><em>Cooperative scheduler, task dài nhất 12 ms: task 1 ms có thể bị trễ tối đa bao nhiêu?</em> Khoảng 12 ms (thời gian của task dài nhất).</li>
+<li><em>Vì sao PendSV phải có priority thấp nhất?</em> Để chuyển ngữ cảnh chỉ xảy ra khi không còn ISR nào đang chạy.</li>
+<li><em><code>LR</code> sau <code>bl</code> trong PendSV bị mất. Hậu quả và cách sửa?</em> <code>bx lr</code> nhảy sai; lưu <code>LR</code> (EXC_RETURN) cùng <code>R4–R11</code> trước khi gọi <code>bl</code>.</li>
+<li><em>Hai task (2,5), (4,7) có <code>U ≈ 0.97</code>: RMS lập lịch được không?</em> Không (<code>R_b = 8 &gt; 7</code>), EDF thì có (U ≤ 1).</li>
+</ol>
+
+</body>
+</html>

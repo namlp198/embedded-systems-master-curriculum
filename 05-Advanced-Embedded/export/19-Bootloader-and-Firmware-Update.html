@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 19. Bootloader &amp; Firmware Update</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-19-bootloader--firmware-update">Module 19. Bootloader &amp; Firmware Update</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~45 giờ · <strong>Tiên quyết:</strong> Module 07, 13, 13B.C, 15</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> bootloader riêng cho STM32 update qua UART, có kiểm tra CRC, version, rollback.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Rút nguồn ngẫu nhiên <strong>50 lần</strong> trong lúc update: thiết bị luôn boot được vào một image hợp lệ (bootloader không bao giờ bị hỏng).</li>
+<li>Image sai CRC hoặc version cũ hơn bị từ chối, giữ nguyên image đang chạy.</li>
+<li>Application tự xác nhận &quot;boot OK&quot; sau khi chạy ổn; nếu không, bootloader rollback về image trước.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Thiết kế flash layout cho bootloader + application (+ slot dự phòng) + metadata + cấu hình.</li>
+<li>Nhảy từ bootloader sang application đúng cách (VTOR, MSP, tắt ngắt/peripheral).</li>
+<li>Thiết kế firmware header, CRC, versioning.</li>
+<li>Thiết kế quy trình update fail-safe, rollback, recovery.</li>
+<li>Chuẩn bị chỗ cho secure boot (Module 23).</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 07 (linker, vector, VTOR), Module 13 (UART), Module 13B.C (flash nội), Module 15 (CRC, protocol).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-quá-trình-boot-stm32">3.1. Quá trình boot STM32</h3>
+<ol>
+<li>Reset → lấy MSP và Reset vector từ địa chỉ boot (tùy BOOT0/option bytes: Flash chính 0x08000000, System memory — <strong>bootloader của ST</strong> (UART/I2C/SPI/USB DFU/CAN, xem AN2606), hoặc SRAM).</li>
+<li>Bootloader của bạn chạy từ Flash chính, quyết định chạy application hay vào chế độ update.</li>
+</ol>
+<p><strong>Ai chạy trước?</strong> Sau reset, ROM của chip đọc chân <code>BOOT0</code> (và option bytes) để chọn nơi lấy MSP/PC: flash chính (BOOT0 = 0), <em>System memory</em> (bootloader ROM của ST, BOOT0 = 1) hoặc SRAM. Bootloader <em>của bạn</em> là chương trình nằm ở flash chính, chạy ngay sau reset và quyết định có nhảy sang application hay không; nó không thay thế bootloader ROM của ST (ROM luôn còn đó như đường cứu hộ qua UART/USB DFU khi flash hỏng, xem AN2606). Chân BOOT0 trên NUCLEO có thể cấu hình bằng cầu nối/jumper; kiểm tra schematic UM1724 cho board của bạn.</p>
+<p><strong>Hai mức &quot;bootloader&quot;.</strong> (1) ROM ST: không có rollback, không kiểm version, cần chân BOOT0; (2) bootloader của bạn: kiểm tra, có A/B, có giao thức riêng. Thiết kế tốt coi (1) là <em>đường cuối cùng</em> và (2) là đường chính; không được để firmware của bạn khóa được đường (1) (ví dụ đặt RDP Level 2: Module 08/23).</p>
+<h3 id="32-flash-layout-f446-sector-16k4-64k-128k3">3.2. Flash layout (F446, sector 16K×4, 64K, 128K×3)</h3>
+<pre><code>0x0800_0000  Bootloader            sector 0–1   (32 KB)
+0x0800_8000  Config / Calibration  sector 2     (16 KB, ghi A/B)
+0x0800_C000  Firmware metadata     sector 3     (16 KB)
+0x0801_0000  Application A         sector 4–5 ...
+0x0804_0000  Application B (slot dự phòng) ...
+</code></pre>
+<p>Chọn ranh giới theo <strong>sector</strong> (chỉ xóa được theo sector). Application link ở địa chỉ riêng (<code>FLASH ORIGIN = 0x08010000</code>) và đặt <code>SCB-&gt;VTOR</code> tương ứng (căn 0x200, Module 07). Với A/B tại các địa chỉ khác nhau cần hai bản link hoặc code <strong>position-independent</strong> (khó với bare-metal GCC) — thực tế dùng một bản link cho một slot &quot;chạy&quot; và slot kia là &quot;tải về&quot; rồi bootloader <strong>copy</strong> sang slot chạy sau khi xác thực.</p>
+<p><strong>Bảng sector F446 đã tính (địa chỉ cuối là cận trên).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Sector</th>
+<th>Địa chỉ</th>
+<th>Kích thước</th>
+<th>Dùng trong layout mẫu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–1</td>
+<td><code>0x0800_0000</code>–<code>0x0800_7FFF</code></td>
+<td>16 KB × 2</td>
+<td>Bootloader (32 KB)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>0x0800_8000</code>–<code>0x0800_BFFF</code></td>
+<td>16 KB</td>
+<td>Config A/B</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>0x0800_C000</code>–<code>0x0800_FFFF</code></td>
+<td>16 KB</td>
+<td>Metadata</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>0x0801_0000</code>–<code>0x0801_FFFF</code></td>
+<td>64 KB</td>
+<td>App slot A (một phần)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>0x0802_0000</code>–<code>0x0803_FFFF</code></td>
+<td>128 KB</td>
+<td>App slot A</td>
+</tr>
+<tr>
+<td>6–7</td>
+<td><code>0x0804_0000</code>–<code>0x0807_FFFF</code></td>
+<td>128 KB × 2</td>
+<td>App slot B (256 KB)</td>
+</tr>
+</tbody>
+</table>
+<p>Nhận xét: slot A (sector 4–5) = <strong>192 KB</strong>, slot B (sector 6–7) = <strong>256 KB</strong>: <em>không bằng nhau</em>. Ảnh phải vừa slot nhỏ hơn (≤ 192 KB trừ header), phần dư 64 KB của B bỏ trống; hoặc dùng sector 4–5 làm A (192 KB) và 6–7 làm B nhưng giới hạn kích thước ảnh theo A. Nếu ảnh có thể lớn hơn 192 KB thì layout này không đủ: khi đó cần chuyển bootloader nhỏ hơn hoặc dùng chip nhiều flash, dual-bank (H7), hoặc flash ngoài. F446 flash 512 KB chỉ đủ cho firmware cỡ nhỏ có A/B.</p>
+<p><strong>Quy tắc ranh giới.</strong> Mỗi vùng bắt đầu ở <em>đầu sector</em> vì xóa chỉ theo sector; metadata/config thay đổi thường xuyên nên đặt ở sector nhỏ (16 KB) để xóa nhanh; không để config chung sector với code (xóa config sẽ xóa code).</p>
+<p><strong>Một slot chạy + một slot tải về (cách bootloader copy).</strong> Application link ở một địa chỉ cố định (<code>0x0801_0000</code>). Bản mới tải về vùng &quot;staging&quot; (slot B), bootloader xác thực xong rồi <em>copy</em> sang slot chạy, nên một slot chạy duy nhất cần xóa+ghi trong lúc copy: có khoảng thời gian dễ tổn thương (mất điện lúc copy → ảnh hỏng). Cách an toàn: lưu cờ &quot;đang copy&quot;; khi boot lại nếu thấy cờ này mà slot chạy không hợp lệ thì <em>copy lại</em> từ staging (vì staging còn nguyên), nghĩa là copy phải <em>lặp lại được</em> (idempotent). Đây là lý do cần cả hai slot hợp lệ lâu hơn một chút, dù chỉ một slot &quot;chạy&quot;.</p>
+<h3 id="33-image-và-header">3.3. Image và header</h3>
+<pre><code><span class="cp">#define FW_HDR_SIZE 512u     </span><span class="c1">// bội của 0x200 để vector table ngay sau header đúng căn VTOR</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">__attribute__</span><span class="p">((</span><span class="n">packed</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">magic</span><span class="p">;</span><span class="w">          </span><span class="c1">// 0x464D5757 = "FMWW" (đọc theo thứ tự byte hex; trong bộ nhớ little-endian là 57 57 4D 46)</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">hdr_version</span><span class="p">;</span><span class="w">    </span><span class="c1">// phiên bản định dạng header</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">hdr_size</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">fw_version</span><span class="p">;</span><span class="w">     </span><span class="c1">// major&lt;&lt;24 | minor&lt;&lt;16 | patch</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">image_size</span><span class="p">;</span><span class="w">     </span><span class="c1">// byte</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">load_addr</span><span class="p">;</span><span class="w">      </span><span class="c1">// địa chỉ vector table của application</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">image_crc32</span><span class="p">;</span><span class="w">    </span><span class="c1">// CRC toàn bộ phần thân</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w">  </span><span class="n">signature</span><span class="p">[</span><span class="mi">64</span><span class="p">];</span><span class="w">  </span><span class="c1">// dành cho chữ ký số (Module 23); 0 nếu chưa dùng</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w">  </span><span class="n">reserved</span><span class="p">[</span><span class="n">FW_HDR_SIZE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">92u</span><span class="p">];</span><span class="w">   </span><span class="c1">// đệm cho đủ 512 byte, ghi 0</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">hdr_crc32</span><span class="p">;</span><span class="w">      </span><span class="c1">// CRC của header (trừ trường này)</span>
+<span class="p">}</span><span class="w"> </span><span class="n">fw_header_t</span><span class="p">;</span>
+<span class="k">_Static_assert</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="n">fw_header_t</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">FW_HDR_SIZE</span><span class="p">,</span><span class="w"> </span><span class="s">"fw_header_t phai dung 512 byte"</span><span class="p">);</span>
+</code></pre>
+<p><strong>Vì sao 512 byte:</strong> các trường chỉ chiếm 92 byte. Nếu vector table nằm ngay sau 92 byte đó (0x0801005C), nó vi phạm yêu cầu căn 0x200 của VTOR (Module 07) và ngắt sẽ nạp sai vector. Đệm header lên 512 byte đưa vector table tới 0x08010200:</p>
+<pre><code>0x0801_0000  fw_header_t (512 byte)
+0x0801_0200  vector table   ← load_addr, giá trị VTOR, tham số của boot_jump()
+             .text, .rodata, .data
+</code></pre>
+<p>Linker script của application đặt section <code>.fw_header</code> ở đầu <code>FLASH</code> và <code>. = ALIGN(0x200);</code> trước <code>.isr_vector</code>.</p>
+<p>Header đặt đầu image (hoặc vùng metadata riêng). Nhúng version vào firmware bằng linker (<code>.fw_header</code>) và sinh CRC bằng script post-build (Python hoặc <code>srec_cat</code>).</p>
+<p><strong>Sinh header bằng Python (đã kiểm: 512 byte).</strong></p>
+<pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="n">HDR</span> <span class="o">=</span> <span class="mi">512</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_header</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">ver</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">load_addr</span><span class="o">=</span><span class="mh">0x08010200</span><span class="p">):</span>
+    <span class="n">fw_version</span> <span class="o">=</span> <span class="p">(</span><span class="n">ver</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">24</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">ver</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span> <span class="o">|</span> <span class="n">ver</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>          <span class="c1"># v1.4.2 → 0x01040002</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&lt;IHHIIII64s"</span><span class="p">,</span> <span class="mh">0x464D5757</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">HDR</span><span class="p">,</span> <span class="n">fw_version</span><span class="p">,</span>
+                    <span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">),</span> <span class="n">load_addr</span><span class="p">,</span> <span class="n">zlib</span><span class="o">.</span><span class="n">crc32</span><span class="p">(</span><span class="n">body</span><span class="p">),</span> <span class="nb">bytes</span><span class="p">(</span><span class="mi">64</span><span class="p">))</span>   <span class="c1"># 88 byte</span>
+    <span class="n">h</span> <span class="o">+=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">HDR</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">-</span> <span class="mi">4</span><span class="p">)</span>                                    <span class="c1"># reserved (0)</span>
+    <span class="k">return</span> <span class="n">h</span> <span class="o">+</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="n">zlib</span><span class="o">.</span><span class="n">crc32</span><span class="p">(</span><span class="n">h</span><span class="p">))</span>                     <span class="c1"># hdr_crc32 (trừ chính nó)</span>
+</code></pre>
+<p>Kiểm tra với dữ liệu giả 1 KiB <code>bytes(range(256))*4</code>: <code>len(header) == 512</code>, <code>crc32(body) = 0xB70B4C26</code>, <code>hdr_crc32 = 0xFFC0B86C</code>; dùng giá trị này làm <em>test vector</em> chung cho Python và C (<code>image_valid</code>). Phía MCU dùng CRC32 phần mềm (zlib-compatible, Module 15), <em>không</em> dùng CRC unit phần cứng của F4 nếu không cấu hình lại phản chiếu/XOR.</p>
+<p><strong>Phiên bản.</strong> <code>major&lt;&lt;24 | minor&lt;&lt;16 | patch</code> so sánh được bằng so số nguyên không dấu; anti-rollback đơn giản: từ chối nếu <code>new_version &lt; current_version</code>. Lưu ý cho phép <em>cùng version</em> chỉ khi đó là ảnh khôi phục có chủ đích.</p>
+<h3 id="34-nhảy-sang-application">3.4. Nhảy sang application</h3>
+<pre><code><span class="cm">/* vectors = địa chỉ vector table của application = slot + FW_HDR_SIZE, KHÔNG phải đầu slot */</span>
+<span class="n">__attribute__</span><span class="p">((</span><span class="k">noreturn</span><span class="p">))</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">boot_jump</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">vectors</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">sp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">vectors</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">pc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)(</span><span class="n">vectors</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4u</span><span class="p">);</span>
+<span class="w">    </span><span class="n">__disable_irq</span><span class="p">();</span>
+<span class="w">    </span><span class="n">SysTick</span><span class="o">-&gt;</span><span class="n">CTRL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">SysTick</span><span class="o">-&gt;</span><span class="n">LOAD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">SysTick</span><span class="o">-&gt;</span><span class="n">VAL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">ICSR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB_ICSR_PENDSTCLR_Msk</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">NVIC</span><span class="o">-&gt;</span><span class="n">ICER</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xFFFFFFFFu</span><span class="p">;</span><span class="w"> </span><span class="n">NVIC</span><span class="o">-&gt;</span><span class="n">ICPR</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xFFFFFFFFu</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="cm">/* tắt/deinit mọi peripheral đã bật; RCC về trạng thái reset hoặc để app tự cấu hình */</span>
+<span class="w">    </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">VTOR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vectors</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__DSB</span><span class="p">();</span><span class="w"> </span><span class="n">__ISB</span><span class="p">();</span>
+<span class="w">    </span><span class="n">__enable_irq</span><span class="p">();</span><span class="w">          </span><span class="cm">/* trả PRIMASK về 0 như sau reset; an toàn vì mọi nguồn ngắt đã tắt và xóa pending */</span>
+<span class="w">    </span><span class="kr">__asm</span><span class="w"> </span><span class="k">volatile</span><span class="p">(</span><span class="s">"msr msp, %0</span><span class="se">\n</span><span class="s"> bx %1"</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"r"</span><span class="p">(</span><span class="n">sp</span><span class="p">),</span><span class="w"> </span><span class="s">"r"</span><span class="p">(</span><span class="n">pc</span><span class="p">));</span>
+<span class="w">    </span><span class="n">__builtin_unreachable</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre>
+<p>Hai lỗi hay gặp: (1) quên <code>__enable_irq()</code> — <code>PRIMASK</code> vẫn bằng 1, application chạy <code>main</code> nhưng <strong>không nhận ngắt nào</strong>; startup của ST không tự bật lại. (2) Đổi MSP bằng một lệnh C rồi mới gọi hàm — biến cục bộ có thể nằm trên stack cũ; gộp <code>msr msp</code> và <code>bx</code> vào một khối asm để không phụ thuộc mức tối ưu.</p>
+<p>Kiểm tra trước khi nhảy: <code>sp</code> nằm trong RAM, <code>pc</code> nằm trong flash của slot, image CRC đúng. Nếu app dùng PSP/FPU/MPU cần trả về trạng thái reset (CONTROL=0).</p>
+<p><strong>Danh sách &quot;dọn dẹp trước khi nhảy&quot; và tác hại nếu quên.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Việc</th>
+<th>Nếu quên</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tắt SysTick và xóa pending</td>
+<td>App bị ngắt ngay lập tức bằng <code>SysTick_Handler</code> mà bootloader đã đặt (có thể không tồn tại ở app mới)</td>
+</tr>
+<tr>
+<td>Tắt/clear pending mọi NVIC</td>
+<td>ISR của bootloader (không còn trong vector table app) hoặc ISR app chạy khi app chưa sẵn sàng</td>
+</tr>
+<tr>
+<td><code>SCB-&gt;VTOR</code> = vector table app</td>
+<td>Ngắt vào vector của bootloader → hành vi lạ</td>
+</tr>
+<tr>
+<td>Trả <code>PRIMASK = 0</code></td>
+<td>App chạy nhưng không nhận ngắt (xem lỗi (1) ở trên)</td>
+</tr>
+<tr>
+<td>Deinit peripheral/DMA/clock đặc biệt</td>
+<td>DMA còn chạy ghi vào RAM của app; clock sai làm UART app lệch baud</td>
+</tr>
+<tr>
+<td><code>CONTROL = 0</code>, <code>MSP</code> mới</td>
+<td>App chạy bằng PSP/unprivileged hoặc stack cũ</td>
+</tr>
+<tr>
+<td>Kiểm <code>sp</code> trong RAM và <code>pc</code> trong slot</td>
+<td>Nhảy tới địa chỉ rác → HardFault, trông như &quot;brick&quot;</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Chẩn đoán &quot;app không chạy sau nhảy&quot;.</strong> Đặt breakpoint ở <code>Reset_Handler</code> của app; nếu không tới được, kiểm <code>sp/pc</code> đọc từ vector table (<code>x/2wx 0x08010200</code>): <code>pc</code> phải có bit 0 = 1 và nằm trong slot; nếu tới được nhưng treo trước <code>main</code>, nghi ngờ startup (clock/<code>SystemInit</code> giả định trạng thái reset: nên cho bootloader trả RCC về trạng thái reset hoặc cho app tự cấu hình từ HSI).</p>
+<h3 id="35-giao-thức-update-qua-uart-ví-dụ">3.5. Giao thức update qua UART (ví dụ)</h3>
+<pre><code>Host                            Bootloader
+  ── START(version, size, crc) ──►  kiểm tra version, kích thước, xóa slot đích
+  ◄── ACK ─────────────────────
+  ── DATA(seq, n bytes, crc16) ─►  ghi flash; ACK(seq) / NAK(seq) → gửi lại
+  ── END ───────────────────────►  kiểm tra CRC32 toàn ảnh, ghi metadata, reset
+</code></pre>
+<p>Có sequence number, timeout, retry, kích thước khối cố định (ví dụ 256 B), xác nhận từng khối. Ghi flash phải căn word và đợi <code>BSY=0</code>; không ngắt khi đang ghi nếu code chạy cùng bank.</p>
+<p><strong>Thời gian và độ tin cậy giao thức update.</strong> Truyền 64 KB ở 115200 baud (10 bit/byte): <code>65 536 × 10 / 115 200 = 5.7 s</code> chỉ riêng truyền (chưa tính ACK, ghi flash, erase); ở 921 600 baud còn <code>0.71 s</code>. Với khối 256 byte có 256 khối; ACK từng khối thêm độ trễ vòng nên thực tế thường chậm hơn 20–50%. Chọn khối theo RAM của bootloader (đệm khối) và khối ghi flash (word/halfword). Quy tắc: <em>ghi khối n chỉ sau khi nhận đủ và CRC16 đúng</em>; ACK sau khi ghi và kiểm lại; nếu host gửi lại cùng <code>seq</code> (vì mất ACK), bootloader phải xử lý <em>idempotent</em> (ghi lại cùng dữ liệu vào cùng địa chỉ hoặc nhận biết đã ghi). Timeout đặt theo thời gian xóa sector (lên tới vài giây) cho khối đầu tiên, ngắn hơn cho các khối sau.</p>
+<h3 id="36-fail-safe-rollback-recovery">3.6. Fail-safe, rollback, recovery</h3>
+<ul>
+<li><strong>Không bao giờ</strong> xóa/ghi đè image đang chạy khi chưa có image mới hợp lệ (A/B).</li>
+<li><strong>Cờ trạng thái</strong> trong metadata (ghi theo kiểu chỉ-xóa-bit, mỗi cờ một word): <code>NEW</code>, <code>TESTING</code>, <code>CONFIRMED</code>, <code>INVALID</code>. Bootloader: nếu <code>NEW</code> → đặt <code>TESTING</code>, chạy; app gọi <code>confirm()</code> → <code>CONFIRMED</code>; nếu reset khi còn <code>TESTING</code> quá N lần → đánh <code>INVALID</code>, rollback.</li>
+<li><strong>Recovery mode:</strong> nếu không có image hợp lệ, bootloader ở lại chờ update (UART/CAN/USB), vẫn đáp ứng được.</li>
+<li><strong>Watchdog</strong> bật trong bootloader để không treo vĩnh viễn.</li>
+<li><strong>Anti-brick:</strong> bootloader không tự update (hoặc update bằng quy trình riêng cực cẩn thận, có bản dự phòng).</li>
+</ul>
+<p><strong>Mô phỏng chứng minh bằng thực nghiệm (Python, mô hình flash chỉ cho phép 1→0 và xóa cả slot; chạy lại bằng <code>python tools/ab_update_sim.py</code> và <code>--inplace</code>).</strong> Quy trình A/B: (1) xóa slot B; (2) ghi từng byte ảnh mới vào B; (3) ghi cờ &quot;commit&quot; (một bit, chỉ xóa-bit) <em>sau cùng</em>. Bootloader chọn B nếu cờ commit đặt, CRC ảnh B đúng và version ≥ A; ngược lại chạy A. Thử cắt điện tại <em>từng</em> thao tác flash (40 thao tác → 41 điểm cắt): <strong>41/41 lần</strong> bootloader chọn được ảnh hợp lệ (40 lần ở bản cũ v1, 1 lần ở bản mới v2), <em>0 lần brick</em>. Đối chứng: cập nhật <em>đè lên slot đang chạy</em> (xóa A rồi ghi): <strong>38/40 điểm cắt</strong> để lại thiết bị không có ảnh hợp lệ (brick), chỉ 2 điểm còn sống. Đây là số liệu hỗ trợ trực tiếp cho nguyên tắc &quot;không bao giờ xóa ảnh đang chạy trước khi có ảnh mới hợp lệ&quot;. Giới hạn của mô phỏng: mô hình đơn giản (không mô phỏng ghi dở một byte/bit, nhiễu nguồn, dữ liệu nửa chừng trong thanh ghi flash); Lab 19.7 phải xác nhận trên phần cứng với cắt nguồn thật.</p>
+<p><strong>Hai điểm làm bootloader &quot;đúng&quot; trong thực tế.</strong> (1) <em>Chỉ tin CRC của ảnh</em>, không tin cờ: nếu cờ commit đã đặt nhưng ảnh B hỏng (hiếm), vẫn rơi về A (như mô phỏng). (2) <em>Chọn theo version, không theo vị trí</em>: tránh lặp vô hạn giữa hai slot khi cả hai đều hợp lệ và có version bằng nhau (quy ước: ưu tiên slot đã commit).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-ghi-flash-an-toàn">4.1. Ghi flash an toàn</h3>
+<p>Mở khóa <code>FLASH-&gt;KEYR</code> (0x45670123, 0xCDEF89AB), đặt <code>PSIZE</code> theo VDD, <code>PG</code>, ghi, đợi <code>BSY</code>. Kiểm tra lỗi <code>PGAERR/PGPERR/PGSERR/WRPERR</code>. Xác minh bằng đọc lại (compare). Xóa theo sector bằng <code>SER</code> + <code>SNB</code>. Thời gian xóa sector 128 KB có thể ~1–2 s: giữ watchdog nạp.</p>
+<p><strong>Chi tiết lập trình flash F4.</strong> <code>PSIZE</code> chọn độ rộng ghi theo VDD: ×8 (1.8–2.1 V), ×16 (2.1–2.7 V), ×32 (2.7–3.6 V, nhanh nhất), ×64 (cần VPP). Ghi sai độ rộng cho <code>PGPERR</code>. Địa chỉ ghi phải căn theo độ rộng đó. <code>FLASH-&gt;SR</code>: nhớ <em>xóa các cờ lỗi cũ</em> (ghi 1 để xóa) trước thao tác mới; kiểm <code>BSY</code> trước và sau; sau khi xóa/ghi nên xóa/invalidate ART (<code>ICRST/DCRST</code>) để không đọc lệnh/dữ liệu cũ. <strong>Khi flash đang xóa/ghi, CPU lấy lệnh từ flash sẽ bị treo</strong> (trừ khi dùng RAM): ngắt không phục vụ được; một cách giảm là đặt hàm ghi flash vào RAM (<code>.ramfunc</code>, Module 07) và giữ watchdog nạp trước khi vào xóa sector lớn (vài giây). Xóa chiếm phần lớn thời gian: thiết kế UX/giao thức cho phép dài.</p>
+<h3 id="42-update-qua-các-kênh-khác">4.2. Update qua các kênh khác</h3>
+<table>
+<thead>
+<tr>
+<th>Kênh</th>
+<th>Lưu ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UART</td>
+<td>Đơn giản; cần flow control hoặc ACK từng khối</td>
+</tr>
+<tr>
+<td>CAN</td>
+<td>8 byte/frame → segmentation (ISO-TP); nhiều node: broadcast hoặc từng node theo ID; Project 09</td>
+</tr>
+<tr>
+<td>USB</td>
+<td>DFU class hoặc CDC; cần stack USB trong bootloader (kích thước)</td>
+</tr>
+<tr>
+<td>Ethernet</td>
+<td>TFTP/HTTP; bootloader lớn hơn nhiều</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-dual-bank-flash">4.3. Dual-bank flash</h3>
+<p>Chip có hai bank (F42x/F43x/F469, H7) cho phép ghi bank này khi chạy bank kia và <strong>đổi bank bằng bit</strong> (<code>SWAP_BANK</code>/<code>BFB2</code>) — update nguyên tử, rollback đơn giản. F446 một bank.</p>
+<h3 id="44-bảo-mật-tham-chiếu">4.4. Bảo mật (tham chiếu)</h3>
+<p>Secure boot (ROM kiểm tra bootloader, bootloader kiểm tra application bằng chữ ký), mã hóa image, anti-rollback bằng version đơn điệu lưu trong OTP/option bytes, <strong>Root of Trust</strong>, RDP — học ở Module 23. Ở module này bootloader chỉ cần <strong>có chỗ</strong> cho các bước đó: header có trường signature, hàm <code>verify_image()</code> thay thế được, version không giảm.</p>
+<p>Tham khảo: MCUboot, X-CUBE-SBSFU [Awareness].</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>Bootloader 32 KB, link ở 0x08000000, dùng UART2 115200 (hoặc 921600) + CRC.</li>
+<li>Application: header ở 0x08010000, vector table ở 0x08010200, <code>VTOR = 0x08010200</code>.</li>
+<li>Script Python <code>fwtool.py</code>: tạo header (version, CRC32), gửi image qua UART theo giao thức trên, hiển thị tiến độ.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<pre><code><span class="kt">bool</span><span class="w"> </span><span class="nf">image_valid</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">base</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">fw_header_t</span><span class="w"> </span><span class="o">*</span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">fw_header_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">base</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">h</span><span class="o">-&gt;</span><span class="n">magic</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">FW_MAGIC</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">crc32</span><span class="p">((</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">offsetof</span><span class="p">(</span><span class="n">fw_header_t</span><span class="p">,</span><span class="w"> </span><span class="n">hdr_crc32</span><span class="p">))</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">h</span><span class="o">-&gt;</span><span class="n">hdr_crc32</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">h</span><span class="o">-&gt;</span><span class="n">image_size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">h</span><span class="o">-&gt;</span><span class="n">image_size</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">SLOT_SIZE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="o">*</span><span class="n">h</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">crc32</span><span class="p">((</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="p">)(</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="o">*</span><span class="n">h</span><span class="p">),</span><span class="w"> </span><span class="n">h</span><span class="o">-&gt;</span><span class="n">image_size</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">h</span><span class="o">-&gt;</span><span class="n">image_crc32</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">sp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)(</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="o">*</span><span class="n">h</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">sp</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mh">0x20000000u</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">sp</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mh">0x20020000u</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p>CRC32 phải khớp bản Python (<code>zlib.crc32</code>) dùng ở host; kiểm tra bằng test vector (Module 15).</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>So sánh với bootloader hệ thống của ST (AN2606: UART/USB DFU/CAN) — dùng được để nạp lần đầu nhưng không có rollback/version. Đọc <code>HAL_FLASH_Program</code>, <code>HAL_FLASHEx_Erase</code> để xem xử lý lỗi/timeout. X-CUBE-SBSFU / MCUboot như tham khảo kiến trúc đầy đủ.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19.1</td>
+<td>Flash layout + linker script cho bootloader và app</td>
+<td>App chạy đúng ở địa chỉ mới, VTOR đúng</td>
+</tr>
+<tr>
+<td>19.2</td>
+<td>Nhảy bootloader → app</td>
+<td>Không treo, ngắt app hoạt động</td>
+</tr>
+<tr>
+<td>19.3</td>
+<td>Header + script post-build sinh CRC/version</td>
+<td>CRC khớp giữa Python và MCU</td>
+</tr>
+<tr>
+<td>19.4</td>
+<td>UART update (có ACK/NAK/timeout/retry)</td>
+<td>Update 64 KB, chèn lỗi bit, vẫn thành công</td>
+</tr>
+<tr>
+<td>19.5</td>
+<td>Xác thực image, từ chối sai CRC/version cũ</td>
+<td>100% test ca xấu bị từ chối</td>
+</tr>
+<tr>
+<td>19.6</td>
+<td>A/B + cờ NEW/TESTING/CONFIRMED + rollback</td>
+<td>App lỗi khởi động → quay lại bản cũ</td>
+</tr>
+<tr>
+<td>19.7</td>
+<td>Power-fail test tự động (rơ-le cắt nguồn ngẫu nhiên)</td>
+<td>50/50 lần boot vào image hợp lệ</td>
+</tr>
+<tr>
+<td>19.8</td>
+<td>CAN bootloader (nếu có phần cứng)</td>
+<td>Update một node qua CAN</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>19.1:</em> ghi <em>bản đồ flash</em> (bảng sector ở trên) vào tài liệu và vào linker script (<code>FLASH ORIGIN</code>/<code>LENGTH</code> cho từng ảnh); kiểm bằng <code>size</code> và <code>readelf -l</code> rằng địa chỉ ảnh app khớp.</li>
+<li><em>19.2:</em> thử nghiệm <em>cố ý quên</em> từng mục trong bảng dọn dẹp để quan sát hậu quả (ví dụ quên <code>__enable_irq</code> → LED nháy bằng ngắt không chạy).</li>
+<li><em>19.3:</em> dùng <code>make_header</code> ở trên; viết cùng test vector bằng C <code>image_valid</code> (host test với CRC32 zlib) rồi trên MCU.</li>
+<li><em>19.4:</em> script host cố ý làm hỏng 1 bit mỗi N khối (CRC16 phải phát hiện) và bỏ ACK ngẫu nhiên (phải gửi lại); cập nhật 64 KB vẫn đúng CRC32.</li>
+<li><em>19.5:</em> bảng ca xấu: magic sai, header CRC sai, kích thước 0, kích thước quá lớn, version thấp hơn, SP ngoài RAM, ảnh bị cắt. Mỗi ca phải bị từ chối.</li>
+<li><em>19.6:</em> viết state machine NEW/TESTING/CONFIRMED/INVALID và test mọi chuyển trạng thái trên host; trên MCU chứng minh rollback bằng app cố ý treo trước <code>confirm()</code>.</li>
+<li><em>19.7:</em> dùng relay/MOSFET điều khiển bằng board thứ hai tạo cắt nguồn ngẫu nhiên trong thời gian cập nhật (≥ 50 lần); <em>đối chứng</em> với bản &quot;đè lên slot đang chạy&quot; để thấy brick.</li>
+<li><em>19.8/Thử thách 4:</em> cần H755/CAN thật; không kiểm chứng được trên NUCLEO-F446RE một mình.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Cho phép update bootloader an toàn (copy-to-RAM + double copy).</li>
+<li>Thêm chữ ký ECDSA P-256 vào header, verify bằng thư viện (mbedTLS/uECC) — nối Module 23.</li>
+<li>Update <strong>tiếp tục</strong> được sau khi mất kết nối (resume theo seq).</li>
+<li>Dùng dual-bank (H755) cho update nguyên tử.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích boot sequence, VTOR, A/B, rollback</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự viết bootloader nhảy app và nạp qua UART</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Chẩn đoán brick, app không chạy sau nhảy, CRC không khớp</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Bootloader fail-safe có test mất nguồn tự động và tài liệu</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L4 (module trọng tâm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Application ở <code>0x08010000</code> với header 512 byte; giá trị <code>VTOR</code> và <code>load_addr</code>?</em> <code>0x08010200</code>.</li>
+<li><em>Vì sao bootloader mới nhảy sang app nhưng app không nhận ngắt?</em> <code>PRIMASK = 1</code> chưa được xóa (hoặc VTOR/NVIC sai).</li>
+<li><em>Ảnh 256 KB có vừa layout A/B ở Mục 3.2 không?</em> Không: slot A chỉ 192 KB.</li>
+<li><em>Nêu điều kiện để cập nhật qua UART an toàn khi mất điện.</em> Ghi vào slot không chạy, xác thực CRC (và version), commit bằng cờ cuối cùng, bootloader có thể rơi về ảnh cũ.</li>
+<li><em>Vì sao không dùng CRC unit phần cứng của F4 cho CRC32 zlib?</em> Khác phản chiếu/XOR/xử lý từ 32 bit (Module 15).</li>
+<li><em>Truyền 128 KB ở 921600 baud mất tối thiểu bao lâu?</em> <code>128·1024·10/921600 ≈ 1.42 s</code> (chưa tính ACK/xóa/ghi).</li>
+</ol>
+
+</body>
+</html>

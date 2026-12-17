@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 07. Memory Architecture &amp; Linker</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-07-memory-architecture--linker">Module 07. Memory Architecture &amp; Linker</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~35 giờ · <strong>Tiên quyết:</strong> Module 00, 06</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> firmware blink chạy bằng linker script và startup code <strong>tự viết</strong> (không dùng file của ST); báo cáo map file chỉ ra 5 symbol lớn nhất và vị trí stack/heap.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Chip boot, vào <code>main</code>, LED nháy; biến <code>.data</code> có đúng giá trị khởi tạo, biến <code>.bss</code> bằng 0 (kiểm tra bằng GDB).</li>
+<li>Vector table nằm đúng tại 0x08000000: word0 = đỉnh stack, word1 = Reset_Handler | 1.</li>
+<li>Phát hiện được tràn stack có chủ đích bằng canary hoặc MPU.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Vẽ memory map của STM32F446 và đặt đúng section vào Flash/RAM.</li>
+<li>Viết linker script: MEMORY, SECTIONS, symbol, load address vs run address.</li>
+<li>Viết startup code: vector table, Reset_Handler (copy <code>.data</code>, zero <code>.bss</code>, gọi <code>SystemInit</code>, <code>__libc_init_array</code>, <code>main</code>).</li>
+<li>Đọc map file để tối ưu bộ nhớ.</li>
+<li>Hiểu weak symbol, handler mặc định.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 00 (toolchain, map file), Module 06 (vector, exception, MSP).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-memory-map-stm32f446">3.1. Memory map STM32F446</h3>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Địa chỉ</th>
+<th>Kích thước</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flash (alias qua boot)</td>
+<td>0x0000_0000</td>
+<td>Alias của Flash/ROM hệ thống/SRAM tùy chân BOOT</td>
+</tr>
+<tr>
+<td>Flash chính</td>
+<td>0x0800_0000</td>
+<td>512 KB</td>
+</tr>
+<tr>
+<td>SRAM1</td>
+<td>0x2000_0000</td>
+<td>112 KB</td>
+</tr>
+<tr>
+<td>SRAM2</td>
+<td>0x2001_C000</td>
+<td>16 KB</td>
+</tr>
+<tr>
+<td>APB1 / APB2</td>
+<td>0x4000_0000 / 0x4001_0000</td>
+<td>Ngoại vi</td>
+</tr>
+<tr>
+<td>AHB1 / AHB2</td>
+<td>0x4002_0000 / 0x5000_0000</td>
+<td>Ngoại vi</td>
+</tr>
+<tr>
+<td>Core peripherals (NVIC, SysTick, SCB)</td>
+<td>0xE000_0000</td>
+<td>PPB</td>
+</tr>
+</tbody>
+</table>
+<p>F446 không có CCM RAM (F405/F407 mới có).</p>
+<p><strong>Vì sao phải có linker script.</strong> Compiler sinh các <em>object file</em> (<code>.o</code>) trong đó code và dữ liệu chưa có địa chỉ cuối cùng: mỗi file chia nội dung vào các <em>section</em> (<code>.text</code>, <code>.data</code>, <code>.bss</code>, <code>.rodata</code>...). Linker làm ba việc: (1) <em>gom</em> các section cùng tên từ mọi <code>.o</code>; (2) <em>đặt</em> chúng vào địa chỉ cụ thể theo <code>MEMORY</code>/<code>SECTIONS</code>; (3) <em>vá</em> (relocate) mọi tham chiếu để trỏ đúng địa chỉ. Trên PC, hệ điều hành và linker mặc định lo việc này; trên MCU, <em>bạn</em> quyết định &quot;code nằm ở 0x0800_0000, RAM bắt đầu ở 0x2000_0000&quot;.</p>
+<p>Bộ nhớ F446: flash 512 KiB = <code>0x80000</code> nên vùng flash kết thúc ở <code>0x0807_FFFF</code>; RAM 128 KiB = <code>0x20000</code> nên <code>_estack = 0x2000_0000 + 0x20000 = 0x2002_0000</code>. Con số <code>0x2002_0000</code> là giá trị MSP ban đầu (ô đầu của vector table), như đã kiểm chứng ở lab bên dưới: <code>.isr_vector</code> bắt đầu bằng <code>00 00 02 20</code> (little-endian của <code>0x20020000</code>).</p>
+<h3 id="32-section">3.2. Section</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Nội dung</th>
+<th>LMA (nơi lưu)</th>
+<th>VMA (nơi chạy)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.isr_vector</code></td>
+<td>Vector table</td>
+<td>Flash</td>
+<td>Flash</td>
+</tr>
+<tr>
+<td><code>.text</code></td>
+<td>Code</td>
+<td>Flash</td>
+<td>Flash</td>
+</tr>
+<tr>
+<td><code>.rodata</code></td>
+<td>Hằng</td>
+<td>Flash</td>
+<td>Flash</td>
+</tr>
+<tr>
+<td><code>.data</code></td>
+<td>Biến khởi tạo ≠ 0</td>
+<td>Flash</td>
+<td>RAM</td>
+</tr>
+<tr>
+<td><code>.bss</code></td>
+<td>Biến khởi tạo 0</td>
+<td>—</td>
+<td>RAM</td>
+</tr>
+<tr>
+<td><code>.heap</code>/<code>.stack</code></td>
+<td>Vùng dành riêng</td>
+<td>—</td>
+<td>RAM</td>
+</tr>
+</tbody>
+</table>
+<p><code>.data</code> có <strong>LMA ≠ VMA</strong>: giá trị khởi tạo nằm trong Flash, Reset_Handler copy sang RAM.</p>
+<p><strong>LMA và VMA bằng ví dụ.</strong> Xét <code>uint32_t counter = 5;</code>. Giá trị <code>5</code> phải <em>tồn tại khi cắm điện</em>, nên nằm trong flash (không mất khi tắt nguồn), nhưng biến cần <em>ghi được</em> khi chạy nên địa chỉ chạy phải ở RAM. Linker vì thế gán hai địa chỉ: <strong>VMA</strong> (Virtual/Run address, nơi code dùng) = <code>0x2000_0000</code> và <strong>LMA</strong> (Load address, nơi dữ liệu được lưu trong ảnh nạp) = vị trí ngay sau <code>.text</code> trong flash. Reset_Handler chép từ LMA sang VMA trước <code>main</code>. Kết quả đo thực tế từ build mẫu (arm-none-eabi-gcc 13.3.1):</p>
+<pre><code>  Idx Name     Size      VMA       LMA
+  0 .isr_vector 00000010  08000000  08000000
+  1 .text       00000088  08000010  08000010
+  2 .data       00000004  20000000  08000098   ← VMA ở RAM, LMA ở flash
+  3 .bss        00000190  20000004  0800009c   (NOLOAD: không chiếm chỗ trong ảnh)
+  4 ._user_heap_stack 00000c04 20000194 ...
+</code></pre>
+<p><strong>Hệ quả:</strong> (1) kích thước ảnh flash = <code>text + data</code> (156 B ở ví dụ), không tính <code>.bss</code>; (2) <code>.bss</code> không tốn flash: mảng 400 byte khởi tạo 0 chỉ tốn RAM; (3) mảng <code>{1,2,3,4}</code> không <code>const</code> sẽ vào <code>.data</code> và tốn <em>cả hai</em>: flash để lưu và RAM để chạy; thêm <code>const</code> đưa nó vào <code>.rodata</code> (chỉ flash) và đây là tối ưu RAM đơn giản nhất.</p>
+<p><strong>Quy tắc xếp vào section.</strong> Biến toàn cục/static khởi tạo ≠ 0 → <code>.data</code>; khởi tạo 0 hoặc không khởi tạo → <code>.bss</code>; hằng <code>const</code> → <code>.rodata</code>; hàm → <code>.text</code>; biến cục bộ → stack (không có section). Khởi tạo ≠ 0 nhưng <em>giá trị chỉ là 0 ở đa số byte</em> vẫn là <code>.data</code>: compiler không đoán.</p>
+<h3 id="33-quá-trình-boot-cortex-m">3.3. Quá trình boot Cortex-M</h3>
+<ol>
+<li>Phần cứng đọc word0 tại địa chỉ vector (qua alias 0x0) → nạp vào MSP.</li>
+<li>Đọc word1 → PC (Reset_Handler).</li>
+<li>Reset_Handler: bật FPU (nếu dùng), copy <code>.data</code>, xóa <code>.bss</code>, khởi tạo clock, gọi constructors, rồi <code>main</code>.</li>
+</ol>
+<p><strong>Reset_Handler làm gì, từng bước.</strong></p>
+<ol>
+<li><em>Phần cứng</em>: sau reset, lấy <code>MSP = [0x0000_0000]</code> và <code>PC = [0x0000_0004]</code>. Alias 0x0 trỏ flash (BOOT0 = 0), nên là <code>[0x0800_0000]</code> và <code>[0x0800_0004]</code>. Giá trị PC đọc ra là địa chỉ hàm <em>với bit 0 = 1</em> (xem ví dụ bên dưới: <code>Reset_Handler</code> ở <code>0x0800_0014</code>, ô vector chứa <code>0x0800_0015</code>).</li>
+<li><em>Chép <code>.data</code></em> từ <code>_sidata</code> (LMA) tới <code>_sdata</code>..<code>_edata</code> (VMA) theo từ 32 bit.</li>
+<li><em>Xóa <code>.bss</code></em> từ <code>_sbss</code> tới <code>_ebss</code>.</li>
+<li><em>(Với bản ST)</em> <code>SystemInit()</code>: bật FPU (CPACR), đặt lại RCC về trạng thái mặc định, đặt <code>VTOR</code>; sau đó <code>__libc_init_array()</code> chạy hàm khởi tạo C++/<code>constructor</code>; rồi <code>main</code>.</li>
+</ol>
+<p><strong>Thứ tự quan trọng.</strong> Trước bước 2–3, <em>mọi biến toàn cục đều chưa hợp lệ</em>: không gọi hàm dùng biến toàn cục (kể cả <code>SystemInit</code> nếu nó dùng <code>static</code>) trước khi chép <code>.data</code>, nếu không sẽ đọc rác. Đó là lý do bản mẫu sau chỉ dùng thanh ghi và con trỏ tới ký hiệu của linker.</p>
+<p><strong>Ký hiệu của linker là <em>địa chỉ</em>, không phải biến.</strong> <code>extern uint32_t _sdata;</code> nghĩa là &quot;tại địa chỉ <code>_sdata</code> có một uint32_t&quot; nhưng thực chất không có biến nào ở đó, linker chỉ gán giá trị địa chỉ cho tên. Vì vậy phải dùng <code>&amp;_sdata</code> (con trỏ). Viết <code>_sdata</code> (không <code>&amp;</code>) đọc ô nhớ đầu <code>.data</code> thay vì lấy địa chỉ: lỗi rất phổ biến. Khi tự viết, kiểm tra bằng <code>p &amp;_sdata</code> trong GDB (Mục 5).</p>
+<h3 id="34-vector-table">3.4. Vector table</h3>
+<p>Tối thiểu 16 mục đầu: MSP khởi tạo, Reset, NMI, HardFault, MemManage, BusFault, UsageFault, (reserved ×4), SVC, DebugMon, (reserved), PendSV, SysTick; sau đó là IRQ của STM32 (97 với F446). Khi đổi <code>VTOR</code>, địa chỉ phải căn theo lũy thừa 2 không nhỏ hơn kích thước bảng. F446 có 16 + 97 mục × 4 byte ≈ 452 byte nên cần căn 512 byte (0x200); vì vậy offset của application (Module 19) nên là bội của 0x200, thực tế dùng biên sector.</p>
+<p><strong>Ví dụ thực: bốn ô đầu bảng vector.</strong> Từ build mẫu (4 mục: MSP, Reset, NMI, HardFault), <code>objdump -s -j .isr_vector</code> cho <code>00000220 15000008 11000008 11000008</code>. Đảo little-endian: ô 0 = <code>0x20020000</code> (MSP = đỉnh RAM), ô 1 = <code>0x08000015</code> (Reset_Handler <code>0x08000014 | 1</code>), ô 2 và 3 = <code>0x08000011</code> (cả hai là <code>Default_Handler</code> ở <code>0x08000010</code>, bit 0 = 1) vì NMI và HardFault chưa được định nghĩa lại, thế là cơ chế <em>weak alias</em>. Với bảng vector đầy đủ của F446, tạo từ file startup của ST và xem bằng <code>x/20wx 0x08000000</code> (lab 07.3).</p>
+<p><strong>Điều gì xảy ra nếu bảng sai.</strong> Thiếu bit 0 → CPU nhảy vào chế độ ARM không tồn tại → HardFault ngay khi chạy <code>Reset_Handler</code>. Đặt <code>KEEP(*(.isr_vector))</code> và <code>used</code> để linker không bỏ bảng khi <code>--gc-sections</code> (vì không có ai tham chiếu nó trong code). Quên đặt <code>.isr_vector</code> <em>đầu tiên</em> trong flash → MSP/PC đọc ra rác; chip hiện như &quot;chết&quot; ngay sau nạp.</p>
+<p><strong>Về căn lề VTOR.</strong> Với bảng 113 mục (452 byte), căn lề tối thiểu là lũy thừa 2 ≥ kích thước bảng nên là 512 byte (0x200); các tài liệu ST thường yêu cầu mức rộng hơn (bội của 0x200 hoặc cao hơn), nên đặt application ở biên sector để an toàn (ví dụ 0x0800_8000 với bootloader 32 KB: đó là sector 2 của F446 (sector 0–3 là 16 KB mỗi cái, mỗi sector 0x4000) nên <code>0x0800_8000</code> đúng là biên sector 2).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-linker-script-tối-thiểu">4.1. Linker script tối thiểu</h3>
+<pre><code>ENTRY(Reset_Handler)
+
+MEMORY
+{
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 512K
+  RAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
+}
+
+_estack = ORIGIN(RAM) + LENGTH(RAM);
+_Min_Heap_Size  = 0x400;
+_Min_Stack_Size = 0x800;
+
+SECTIONS
+{
+  .isr_vector : { . = ALIGN(4); KEEP(*(.isr_vector)) . = ALIGN(4); } &gt; FLASH
+
+  .text : { . = ALIGN(4); *(.text*) *(.rodata*) KEEP(*(.init)) KEEP(*(.fini)) . = ALIGN(4); _etext = .; } &gt; FLASH
+
+  _sidata = LOADADDR(.data);
+
+  .data : { . = ALIGN(4); _sdata = .; *(.data*) . = ALIGN(4); _edata = .; } &gt; RAM AT &gt; FLASH
+
+  .bss : { . = ALIGN(4); _sbss = .; *(.bss*) *(COMMON) . = ALIGN(4); _ebss = .; } &gt; RAM
+
+  ._user_heap_stack : {
+    . = ALIGN(8); PROVIDE(end = .); PROVIDE(_end = .);
+    . = . + _Min_Heap_Size; . = . + _Min_Stack_Size; . = ALIGN(8);
+  } &gt; RAM
+}
+</code></pre>
+<p>Kiểm tra: thêm <code>ASSERT(_estack - _Min_Stack_Size &gt;= _ebss, &quot;RAM overflow&quot;)</code>.</p>
+<p><strong>Giải thích từng dòng linker script.</strong></p>
+<ul>
+<li><code>ENTRY(Reset_Handler)</code>: điểm vào cho debugger và để <code>--gc-sections</code> biết bắt đầu giữ từ đâu.</li>
+<li><code>MEMORY { FLASH (rx) ... RAM (xrw) ... }</code>: khai báo vùng. Cờ <code>rx</code>/<code>rwx</code> giúp linker báo lỗi nếu đặt section ghi được vào vùng chỉ đọc.</li>
+<li><code>_estack = ORIGIN(RAM) + LENGTH(RAM)</code>: định nghĩa ký hiệu bằng biểu thức; mã startup tham chiếu <code>&amp;_estack</code>.</li>
+<li><code>.isr_vector ... &gt; FLASH</code>: đặt bảng ở đầu flash (vì là section đầu tiên).</li>
+<li><code>.data : {...} &gt; RAM AT &gt; FLASH</code>: <em>VMA ở RAM, LMA ở FLASH</em> (<code>AT &gt;</code>); đây chính là dòng tạo ra LMA ≠ VMA. <code>_sidata = LOADADDR(.data)</code> ghi lại LMA để startup dùng làm nguồn chép.</li>
+<li><code>. = ALIGN(4)</code>: bộ đếm vị trí <code>.</code> làm tròn lên bội 4 để startup chép theo từ 32 bit mà không dư byte.</li>
+<li><code>*(.text*)</code>: mọi section tên bắt đầu <code>.text</code> từ mọi file; với <code>-ffunction-sections</code> mỗi hàm một section riêng (<code>.text.ten_ham</code>), cho phép <code>--gc-sections</code> loại hàm không dùng.</li>
+<li><code>._user_heap_stack</code>: không chứa gì thật, chỉ <em>dành chỗ</em> <code>_Min_Heap_Size + _Min_Stack_Size</code> sau <code>.bss</code> để linker <em>báo lỗi nếu RAM không đủ</em> (thay vì đến lúc chạy mới hỏng).</li>
+<li><code>ASSERT(...)</code>: phép kiểm khi link. Đã kiểm: tăng <code>zeros[]</code> lên 40 000 phần tử (160 000 byte) → link dừng với <code>section '.bss' will not fit in region 'RAM'</code> và <code>region 'RAM' overflowed by 32008 bytes</code>.</li>
+</ul>
+<p><strong>Bố cục RAM kinh điển</strong> (địa chỉ thấp → cao): <code>.data</code> → <code>.bss</code> → heap (tăng lên) → ... khoảng trống ... ← stack (giảm xuống từ <code>_estack</code>). Ở build mẫu: <code>.data</code> <code>0x2000_0000</code>, <code>.bss</code> <code>0x2000_0004</code>–<code>0x2000_0194</code>, vùng dành <code>0x2000_0194</code>–<code>0x2000_0D98</code>, stack đỉnh <code>0x2002_0000</code>. Lưu ý: vùng <code>._user_heap_stack</code> chỉ giữ chỗ <em>cuối</em> RAM dùng được tại link-time; stack thật sự bắt đầu ở <code>_estack</code> (đỉnh RAM) và phát triển xuống, nên vùng giữ chỗ này là ước lượng tối thiểu, không phải vị trí stack.</p>
+<h3 id="42-startup-code-bằng-c">4.2. Startup code bằng C</h3>
+<pre><code><span class="k">extern</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">_estack</span><span class="p">,</span><span class="w"> </span><span class="n">_sidata</span><span class="p">,</span><span class="w"> </span><span class="n">_sdata</span><span class="p">,</span><span class="w"> </span><span class="n">_edata</span><span class="p">,</span><span class="w"> </span><span class="n">_sbss</span><span class="p">,</span><span class="w"> </span><span class="n">_ebss</span><span class="p">;</span>
+<span class="k">extern</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">Reset_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">Default_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+
+<span class="cp">#define WEAK_ALIAS __attribute__((weak, alias("Default_Handler")))</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">NMI_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w">        </span><span class="n">WEAK_ALIAS</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">HardFault_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w">  </span><span class="n">WEAK_ALIAS</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">SysTick_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w">    </span><span class="n">WEAK_ALIAS</span><span class="p">;</span>
+<span class="cm">/* ...các handler khác... */</span>
+
+<span class="n">__attribute__</span><span class="p">((</span><span class="n">section</span><span class="p">(</span><span class="s">".isr_vector"</span><span class="p">),</span><span class="w"> </span><span class="n">used</span><span class="p">))</span>
+<span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">vector_table</span><span class="p">[])(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="p">)(</span><span class="kt">void</span><span class="p">))</span><span class="o">&amp;</span><span class="n">_estack</span><span class="p">,</span><span class="w">   </span><span class="cm">/* MSP */</span>
+<span class="w">    </span><span class="n">Reset_Handler</span><span class="p">,</span>
+<span class="w">    </span><span class="n">NMI_Handler</span><span class="p">,</span>
+<span class="w">    </span><span class="n">HardFault_Handler</span><span class="p">,</span>
+<span class="w">    </span><span class="cm">/* ... */</span>
+<span class="p">};</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">Reset_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">_sidata</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">_sdata</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">dst</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">_edata</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="o">++</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="o">++</span><span class="p">;</span><span class="w">           </span><span class="cm">/* copy .data */</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">dst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">_sbss</span><span class="p">;</span><span class="w"> </span><span class="n">dst</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">_ebss</span><span class="p">;</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="o">++</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="cm">/* zero .bss */</span>
+<span class="w">    </span><span class="n">main</span><span class="p">();</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>Hàm định nghĩa lại (không <code>weak</code>) trong code của bạn sẽ thay thế <code>Default_Handler</code> — đó là cơ chế weak symbol.</p>
+<p><strong>Mẫu ra đời thật.</strong> Quy trình dưới đây đã được thử bằng arm-none-eabi-gcc 13.3.1 với <code>link.ld</code> + <code>startup.c</code> rút gọn (4 mục vector) và một <code>main.c</code> có <code>counter = 5</code>, <code>zeros[100]</code>, <code>table[4]</code>:</p>
+<pre><code>$ arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -O2 -ffreestanding -nostartfiles \
+      -T link.ld -Wl,-Map=o.map -Wl,--print-memory-usage s.o m.o -o o.elf
+FLASH: 156 B / 512 KB (0.03%)    RAM: 3480 B / 128 KB (2.66%)
+$ arm-none-eabi-nm -n o.elf
+08000000 R vector_table      08000014 T Reset_Handler    08000070 T main
+08000098 A _sidata           20000000 D counter          20000004 B zeros
+20000004 B _sbss             20000194 B _ebss            20020000 R _estack
+</code></pre>
+<p>Chú ý: <code>Default_Handler</code> là <code>for(;;){}</code>, nên khi gặp ngắt chưa định nghĩa chip <em>treo im lặng</em>. Trong sản phẩm, thường để nó ghi nhớ nguyên nhân (đặt breakpoint hoặc lưu số IPSR vào <code>.noinit</code>) rồi reset. Bản mẫu này <strong>thiếu</strong> vài việc so với startup của ST (xem Mục 7): bật FPU (<code>CPACR</code>), <code>SystemInit</code>/clock, <code>__libc_init_array</code>, và các handler cho ~100 IRQ; nếu dùng <code>float</code> hay C++ sẽ hỏng.</p>
+<h3 id="43-map-file">4.3. <code>.map</code> file</h3>
+<p>Xem: mỗi section bắt đầu ở đâu, input object nào đóng góp, symbol nào chiếm nhiều nhất, vùng bị loại bỏ bởi <code>--gc-sections</code>. Bật bằng <code>-Wl,-Map=firmware.map</code> (và <code>-Wl,--print-memory-usage</code>).</p>
+<p><strong>Đọc <code>.map</code>.</strong> Ba chỗ cần xem: (1) <em>Memory Configuration</em> và <em>Memory region usage</em> (nhờ <code>--print-memory-usage</code>: <code>FLASH 156 B / 512 KB 0.03%</code>, <code>RAM 3480 B / 128 KB 2.66%</code>); (2) <em>Linker script and memory map</em> cho mỗi section, địa chỉ, kích thước và <em>file <code>.o</code> nào đóng góp</em>; (3) <em>Discarded input sections</em> cho những gì <code>--gc-sections</code> loại bỏ. Để tìm &quot;ai chiếm nhiều flash&quot;: <code>arm-none-eabi-nm --size-sort -S -r firmware.elf | head</code> (symbol lớn nhất đầu tiên); <code>arm-none-eabi-size -A firmware.elf</code> cho từng section. Một lỗi thường gặp là <code>printf</code> kéo cả newlib (~20–30 KB), mảng <code>const</code> lớn nằm nhầm trong <code>.data</code>, hoặc <code>float</code> printf (<code>-u _printf_float</code>) làm tăng đáng kể kích thước.</p>
+<h3 id="44-stack-và-heap">4.4. Stack và heap</h3>
+<ul>
+<li>Stack giảm dần từ <code>_estack</code>; heap tăng dần từ <code>end</code>; chạm nhau → hỏng dữ liệu.</li>
+<li>Phát hiện tràn stack: canary (ghi mẫu 0xDEADBEEF vào đáy stack, kiểm tra định kỳ), MPU guard region, <code>-fstack-usage</code> + <code>-Wstack-usage=N</code>, kiểm tra high-water mark bằng cách tô mẫu và đo.</li>
+<li>Bare-metal nên tránh <code>malloc</code>; nếu dùng newlib, cần <code>_sbrk</code> kiểm tra giới hạn.</li>
+</ul>
+<p><strong>Phát hiện và đo stack.</strong> Hai kỹ thuật bổ sung: <em>tô mẫu</em> (paint): lúc khởi động ghi <code>0xDEADBEEF</code> vào toàn bộ vùng giữa <code>_ebss</code> và con trỏ stack hiện tại; sau một thời gian chạy, đếm từ vùng thấp lên số từ còn nguyên mẫu; đó là <em>dung lượng stack chưa từng dùng</em> (high-water mark). Dùng <code>-fstack-usage</code> (file <code>.su</code> cho biết mỗi hàm dùng bao nhiêu byte frame) cộng theo đường gọi sâu nhất để dự đoán trường hợp xấu nhất; ISR lồng nhau cộng thêm 32 byte (8 từ) mỗi mức, và 104 byte với FPU frame (26 từ). Cảnh giác với hàm đệ quy, mảng cục bộ lớn (<code>char buf[1024]</code>) và <code>printf</code> trên stack nhỏ.</p>
+<p><strong>Vì sao heap nguy hiểm trong firmware.</strong> <code>malloc/free</code> lặp lại gây <em>phân mảnh</em>: tổng bộ nhớ trống đủ nhưng không có mảnh liền đủ lớn; thời gian chạy không tất định; và lỗi chỉ xuất hiện sau nhiều giờ. Quy tắc: cấp phát tĩnh (mảng toàn cục, pool kích thước cố định, ring buffer); nếu bắt buộc dùng heap, chỉ cấp phát lúc khởi động và không bao giờ giải phóng.</p>
+<h3 id="45-chuyển-vector-table-vtor-và-boot-memory">4.5. Chuyển vector table (VTOR) và boot memory</h3>
+<p><code>SCB-&gt;VTOR = addr</code> đổi vị trí vector table (cần cho bootloader/application, Module 19). Pin BOOT0 chọn nguồn boot: Flash chính, System memory (bootloader ST), SRAM.</p>
+<h3 id="46-flash">4.6. Flash</h3>
+<p>Erase theo sector (F446: 4×16K, 1×64K, 3×128K), program theo word/halfword/byte sau khi mở khóa (FLASH_KEYR), chu kỳ xóa giới hạn (~10k lần). Wait state tăng theo tần số/VDD (Module 09).</p>
+<p><strong>Chi tiết về flash.</strong> Flash chỉ có thể <em>đổi bit 1 thành 0</em> khi lập trình; muốn đổi 0 thành 1 phải xóa cả sector (đưa mọi bit về 1). Vì thế không thể &quot;ghi đè&quot; một ô đã khác <code>0xFF</code> mà không xóa. Quy trình ghi: mở khóa (<code>FLASH_KEYR</code> hai khóa), chờ <code>BSY</code> = 0, bật <code>PG</code> hoặc <code>SER</code>, ghi, chờ <code>BSY</code>, kiểm lỗi, khóa lại. Khi flash đang xóa, <strong>CPU bị treo nếu đang lấy lệnh từ flash</strong> (sector xóa kéo dài vài trăm ms với sector 128 KB), nên khi vừa xóa vừa phải chạy, đặt code ghi flash vào RAM (<code>.ramfunc</code>, lab 07.4) hoặc chấp nhận dừng. Số lần xóa chỉ cỡ 10k lần/sector: dữ liệu cấu hình thay đổi thường xuyên phải được <em>cân bằng mòn</em> (wear leveling) giữa nhiều sector. Con số wait state: Module 05, Mục 3.3.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Quy trình:</p>
+<ol>
+<li>Viết <code>startup.c</code>, <code>link.ld</code>, <code>main.c</code> (chưa dùng CMSIS system file của ST).</li>
+<li>Build bằng CMake với <code>-nostartfiles</code>, <code>-T link.ld</code>.</li>
+<li>Nạp, break tại <code>Reset_Handler</code>, step đến <code>main</code>.</li>
+<li>Kiểm tra: <code>x/4wx 0x08000000</code>, <code>p &amp;_sdata</code>, <code>p &amp;_ebss</code>.</li>
+</ol>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Đặt biến vào section tùy chọn:</p>
+<pre><code><span class="n">__attribute__</span><span class="p">((</span><span class="n">section</span><span class="p">(</span><span class="s">".noinit"</span><span class="p">)))</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">boot_reason</span><span class="p">;</span><span class="w">   </span><span class="c1">// sống qua reset mềm</span>
+</code></pre>
+<p>Trong linker script thêm <code>.noinit (NOLOAD) : { *(.noinit*) } &gt; RAM</code>.</p>
+<p><strong>Giải thích <code>.noinit</code>.</strong> <code>.bss</code> bị xóa trong startup nên biến ở đó mất khi reset. <code>.noinit (NOLOAD)</code> là vùng <em>không được startup chạm vào</em>, nên giá trị còn nguyên qua reset mềm (nguồn vẫn có điện): dùng lưu nguyên nhân reset, bộ đếm khởi động, cờ &quot;vào bootloader&quot;. Hạn chế: sau mất điện nội dung ngẫu nhiên, nên cần <em>magic number</em> (ví dụ <code>0xB007C0DE</code>) để biết dữ liệu có hợp lệ; sau reset do <code>IWDG</code>/<code>NVIC_SystemReset</code> thì SRAM còn giữ nguyên (nhưng reset do nguồn thì không).</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>So sánh file startup (<code>startup_stm32f446xx.s</code>) và <code>system_stm32f4xx.c</code> của ST với bản tự viết: ST gọi <code>SystemInit</code> (bật FPU, đặt VTOR, đặt lại RCC) trước <code>__libc_init_array</code> và <code>main</code>. Ghi lại 3 việc bản tự viết còn thiếu.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>07.1</td>
+<td>Viết linker script đơn giản</td>
+<td>Build qua; <code>ASSERT</code> kích hoạt khi thêm mảng quá lớn</td>
+</tr>
+<tr>
+<td>07.2</td>
+<td>Startup code tối thiểu</td>
+<td>Chip boot, <code>main</code> chạy; <code>.data</code>/<code>.bss</code> đúng</td>
+</tr>
+<tr>
+<td>07.3</td>
+<td>Quan sát vector table bằng GDB</td>
+<td>Giải thích từng mục 0–15</td>
+</tr>
+<tr>
+<td>07.4</td>
+<td>Đặt hàm vào RAM (<code>.ramfunc</code>) và chạy từ RAM</td>
+<td>Địa chỉ hàm trong 0x2000_xxxx; đo tốc độ so với Flash</td>
+</tr>
+<tr>
+<td>07.5</td>
+<td>Phân tích map file</td>
+<td>Danh sách 5 symbol lớn nhất + giải thích</td>
+</tr>
+<tr>
+<td>07.6</td>
+<td>Kiểm tra stack/heap: canary và high-water mark</td>
+<td>In ra stack còn dư tối thiểu sau 1 phút chạy</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>07.1:</em> bắt đầu từ linker script ở Mục 4.1; thêm <code>ASSERT</code>; để kiểm chứng, tạo mảng <code>uint32_t big[40000];</code> toàn cục rồi xác nhận link lỗi &quot;will not fit in region RAM&quot;.</li>
+<li><em>07.2:</em> viết startup tối giản (Mục 4.2), nạp, đặt breakpoint ở <code>Reset_Handler</code>, <code>stepi</code>/<code>next</code> tới <code>main</code>; kiểm bằng GDB <code>p counter</code> (phải bằng giá trị khởi tạo, chứng tỏ <code>.data</code> đã chép) và <code>p zeros[0]</code> (0, chứng tỏ <code>.bss</code> đã xóa).</li>
+<li><em>07.3:</em> <code>x/16wx 0x08000000</code> rồi giải mã: ô 0 = MSP, ô 1 = Reset (bit 0 = 1), 2–15 = NMI…SysTick; <code>info symbol &lt;địa chỉ&gt;</code> để tra tên hàm cho mỗi ô.</li>
+<li><em>07.4:</em> thêm <code>.ramfunc : { *(.ramfunc*) } &gt; RAM AT &gt; FLASH</code> rồi chép nó trong startup như <code>.data</code>; gắn <code>__attribute__((section(&quot;.ramfunc&quot;), noinline))</code> cho hàm; xác nhận địa chỉ ở <code>0x2000_xxxx</code> bằng <code>p &amp;ham</code>. Đo bằng DWT CYCCNT (Module 05) với ART bật/tắt.</li>
+<li><em>07.5:</em> dùng <code>nm --size-sort -S -r</code> hoặc script đọc <code>.map</code>; ghi 5 symbol lớn nhất, section, file nguồn và lý do (ví dụ bảng <code>const</code>, <code>printf</code>).</li>
+<li><em>07.6:</em> tô mẫu stack lúc khởi động, chạy 1 phút với tải điển hình (kể cả ISR), rồi tính khoảng chưa đụng; yêu cầu còn ≥ 25% dư.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Chia RAM thành vùng riêng cho DMA buffer (<code>.dma_buf</code>) và bảo đảm căn 32 byte.</li>
+<li>Viết script Python đọc <code>.map</code> và vẽ biểu đồ sử dụng Flash/RAM theo module.</li>
+<li>Chuyển application sang địa chỉ 0x0800_8000 (chừa 32 KB cho bootloader) và boot đúng bằng VTOR. (Đây là bản đơn giản; layout đầy đủ ở Module 19 đặt application ở 0x0801_0000 sau vùng config/metadata và chừa header 512 byte, nên vector table ở 0x0801_0200.)</li>
+<li>Thêm <code>-fstack-usage</code> và tính đường đi stack sâu nhất của call graph.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích LMA vs VMA, boot sequence, vai trò từng section</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự viết linker script và startup chạy được</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm nguyên nhân biến sai giá trị khởi tạo / tràn RAM từ map file</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Template linker + startup tái sử dụng, có ASSERT và tài liệu</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L4 (module trọng tâm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em><code>uint32_t a = 7;</code>, <code>uint32_t b;</code>, <code>const uint32_t c = 7;</code> nằm ở section nào và tốn gì?</em> <code>a</code> → <code>.data</code> (flash + RAM); <code>b</code> → <code>.bss</code> (RAM); <code>c</code> → <code>.rodata</code> (chỉ flash).</li>
+<li><em>Vì sao phải viết <code>&amp;_sdata</code> thay vì <code>_sdata</code>?</em> Ký hiệu linker là địa chỉ chứ không phải biến.</li>
+<li><em>Giá trị <code>0x08000015</code> ở ô thứ 2 của bảng vector nghĩa là gì?</em> <code>Reset_Handler</code> ở <code>0x08000014</code>, bit 0 = 1 để chỉ Thumb.</li>
+<li><em>Chip &quot;chết im lặng&quot; sau nạp, nghi ngờ gì?</em> Bảng vector không ở đầu flash, MSP không hợp lệ, hoặc ô Reset thiếu bit Thumb; HardFault ở <code>Default_Handler</code> cũng trông như treo.</li>
+<li><em>Biến <code>.noinit</code> còn giữ giá trị qua reset nào, mất ở reset nào?</em> Còn: reset mềm/IWDG khi nguồn vẫn có; mất: mất nguồn (BOR/POR).</li>
+<li><em>Muốn ghi flash đang chạy code từ flash cần chú ý gì?</em> CPU treo trong lúc xóa/ghi nếu lệnh lấy từ flash; chạy hàm ghi từ RAM hoặc ngắt tắt.</li>
+</ol>
+
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 17. FreeRTOS &amp; RTOS Engineering</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-17-freertos--rtos-engineering">Module 17. FreeRTOS &amp; RTOS Engineering</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~60 giờ · <strong>Tiên quyết:</strong> Module 16</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> ứng dụng Super Loop chuyển sang FreeRTOS, có bảng task (priority, chu kỳ, WCET, stack high-water mark đo được), chạy 24 giờ không lỗi.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Mọi task có ý nghĩa thiết kế (priority, stack) được ghi và <strong>đo</strong> (stack high-water mark, CPU load).</li>
+<li>Không có <code>malloc</code> bất thường: dùng cấp phát tĩnh (<code>configSUPPORT_STATIC_ALLOCATION</code>) cho task/queue/semaphore.</li>
+<li>Phát hiện và xử lý được: stack overflow (hook), priority inversion (mutex), deadlock (timeout).</li>
+<li>Chạy 24 giờ không reset ngoài ý muốn; heap/stack ổn định.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Giải thích kernel, task, state, scheduler, context switch, tick.</li>
+<li>Cấu hình FreeRTOS cho Cortex-M4 (ISR priority, <code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code>).</li>
+<li>Chọn đúng cơ chế đồng bộ/giao tiếp: notification, queue, semaphore, mutex, event group, stream/message buffer.</li>
+<li>Dùng API an toàn trong ISR (<code>...FromISR</code>).</li>
+<li>Thiết kế task, priority, stack có lý do; đo và tối ưu.</li>
+<li>Chẩn đoán lỗi RTOS: stack overflow, deadlock, priority inversion, race.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 16 (scheduling, priority inversion), Module 10 (priority NVIC, PendSV), Module 14 (kiến trúc).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-kernel-và-task">3.1. Kernel và task</h3>
+<p>Task = một &quot;chương trình&quot; riêng với stack riêng, TCB (Task Control Block: SP, priority, state, tên...). Trạng thái: <strong>Running, Ready, Blocked</strong> (chờ thời gian/sự kiện), <strong>Suspended</strong>. Scheduler (preemptive, fixed priority, round-robin trong cùng priority nếu bật time slicing) chọn task Ready ưu tiên cao nhất.</p>
+<p>Tick: SysTick sinh ngắt (thường 1 kHz) để tính timeout/delay; context switch chạy trong <strong>PendSV</strong> (priority thấp nhất). <strong>Idle task</strong> chạy khi không có task Ready (nơi đưa CPU vào sleep, dọn dẹp).</p>
+<p><strong>Bốn trạng thái của task, bằng ví dụ.</strong> <code>sensor_task</code> gọi <code>vTaskDelayUntil</code> → <em>Blocked</em> (không tốn CPU) → hết 10 ms → <em>Ready</em> → nếu không có task ưu tiên cao hơn đang chạy thì thành <em>Running</em>. Task chờ queue ở <code>xQueueReceive(..., portMAX_DELAY)</code> cũng <em>Blocked</em>; khi ISR gửi dữ liệu, nó thành <em>Ready</em> ngay. <em>Suspended</em> chỉ thoát bằng <code>vTaskResume</code>, không có timeout. Quy tắc: task <em>luôn Ready/Running</em> mà không chặn (vòng lặp bận) sẽ <strong>bỏ đói</strong> (starve) mọi task ưu tiên thấp hơn; đó là lỗi thiết kế phổ biến nhất của người mới.</p>
+<p><strong>Chiều ưu tiên đảo ngược.</strong> <em>FreeRTOS:</em> số lớn = ưu tiên cao (task <code>idle</code> = 0). <em>NVIC:</em> số nhỏ = ưu tiên cao. Hai thang đối nghịch nên dễ nhầm. Ví dụ <code>configMAX_SYSCALL_INTERRUPT_PRIORITY = 5</code> (thang NVIC): ngưỡng ghi vào BASEPRI là <code>5 &lt;&lt; 4 = 0x50</code> (đã tính), nghĩa là kernel che ngắt có số ≥ 5, ngắt ưu tiên 0–4 vẫn chạy. Tick và PendSV đặt ở <code>15</code> (<code>0xF0</code>, ưu tiên thấp nhất).</p>
+<p><strong>Tick và độ chính xác thời gian.</strong> Tick 1 kHz nghĩa là độ phân giải 1 ms. <code>vTaskDelay(10)</code> gọi giữa hai tick nên thực tế trễ <em>9–10 ms</em>, không phải đúng 10 ms; muốn chu kỳ đều dùng <code>vTaskDelayUntil</code> (chu kỳ tuyệt đối, không trôi). Cảnh giác <code>pdMS_TO_TICKS(ms)</code>: nếu <code>configTICK_RATE_HZ = 100</code>, <code>pdMS_TO_TICKS(5) = 0</code> → trễ 0 tick (task chạy vòng bận). Bộ đếm tick 32 bit tràn sau ~49.7 ngày ở 1 kHz (đã tính); API RTOS xử lý đúng, còn code tự so sánh tick phải dùng phép trừ modulo (Module 15).</p>
+<h3 id="32-cấu-hình-ngắt-trên-cortex-m">3.2. Cấu hình ngắt trên Cortex-M</h3>
+<ul>
+<li>STM32: 4 bit ưu tiên; dùng <code>NVIC_PRIORITYGROUP_4</code> (toàn bộ preemption, Module 10).</li>
+<li><code>configLIBRARY_LOWEST_INTERRUPT_PRIORITY = 15</code>; <code>configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY = 5</code> (ví dụ).</li>
+<li>ISR gọi API FreeRTOS (<code>...FromISR</code>) phải có priority <strong>số ≥ 5</strong> (ưu tiên thấp hơn hoặc bằng ngưỡng); ISR ưu tiên cao hơn (số &lt; 5) <strong>không</strong> được gọi API FreeRTOS nhưng không bị critical section của kernel che (dùng cho điều khiển động cơ nhanh). Kernel che ngắt bằng <strong>BASEPRI</strong>, không phải PRIMASK.</li>
+</ul>
+<p><strong>Chia ngưỡng ISR, ví dụ cụ thể.</strong> Dùng thang NVIC: PWM/điều khiển dòng 20 kHz → priority 1 (không gọi RTOS, ghi biến chia sẻ lock-free); ADC DMA complete → 3; ngắt UART/CAN/EXTI (gọi <code>...FromISR</code>) → 6–8; tick/PendSV → 15. Ngắt ở 6–8 <em>được phép</em> gọi API vì ≥ 5; ngắt ở 1 và 3 <em>không</em> được. Khi vô tình đặt ngắt UART ở priority 2, lỗi lộ ra rất ngẫu nhiên (hỏng cấu trúc kernel): bật <code>configASSERT</code> để <code>vPortValidateInterruptPriority</code> bắt ngay lúc gọi API từ ISR sai ngưỡng (kiểm tra có sẵn trong cổng Cortex-M của FreeRTOS khi bật assert).</p>
+<p><strong>Đặt group.</strong> Nhớ gọi <code>NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4)</code> <em>một lần trước khi</em> bắt đầu scheduler; FreeRTOS giả định toàn bộ bit là preemption. Nếu HAL được dùng, <code>HAL_Init()</code> đặt group 4 theo mặc định (kiểm tra bản của bạn).</p>
+<h3 id="33-cơ-chế-giao-tiếp-và-đồng-bộ">3.3. Cơ chế giao tiếp và đồng bộ</h3>
+<table>
+<thead>
+<tr>
+<th>Cơ chế</th>
+<th>Dùng cho</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task notification</td>
+<td>Tín hiệu 1–1 nhanh, nhẹ</td>
+<td>Nhanh hơn và ít RAM hơn semaphore/queue; một task đích</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Truyền dữ liệu (copy) giữa task/ISR</td>
+<td>Có timeout, nhiều producer/consumer</td>
+</tr>
+<tr>
+<td>Binary semaphore</td>
+<td>Đồng bộ ISR → task</td>
+<td>Không có priority inheritance</td>
+</tr>
+<tr>
+<td>Counting semaphore</td>
+<td>Đếm sự kiện/tài nguyên</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Mutex</strong></td>
+<td>Bảo vệ tài nguyên dùng chung</td>
+<td><strong>Có priority inheritance</strong>; chỉ task, không ISR</td>
+</tr>
+<tr>
+<td>Recursive mutex</td>
+<td>Khóa lồng cùng task</td>
+<td></td>
+</tr>
+<tr>
+<td>Event group</td>
+<td>Đợi tổ hợp cờ (AND/OR)</td>
+<td>Không dùng cho đếm</td>
+</tr>
+<tr>
+<td>Stream buffer</td>
+<td>Luồng byte 1 reader/1 writer</td>
+<td>Phù hợp UART RX</td>
+</tr>
+<tr>
+<td>Message buffer</td>
+<td>Gói có độ dài biến đổi</td>
+<td>Dựa trên stream buffer</td>
+</tr>
+<tr>
+<td>Software timer</td>
+<td>Callback sau thời gian/chu kỳ</td>
+<td>Chạy trong <strong>timer service task</strong>, không phải ISR</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Chọn công cụ đồng bộ bằng bảng quyết định.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Bạn cần</th>
+<th>Dùng</th>
+<th>Vì sao</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISR báo &quot;có dữ liệu&quot; cho đúng một task</td>
+<td>Task notification</td>
+<td>Nhẹ nhất, không cấp phát đối tượng</td>
+</tr>
+<tr>
+<td>Chuyển <em>nhiều</em> mẫu từ ISR/task sang task</td>
+<td>Queue (copy) hoặc stream buffer (byte)</td>
+<td>Có đệm và timeout</td>
+</tr>
+<tr>
+<td>Bảo vệ tài nguyên dùng chung</td>
+<td>Mutex</td>
+<td>Có priority inheritance</td>
+</tr>
+<tr>
+<td>Đếm sự kiện</td>
+<td>Counting semaphore hoặc notification (đếm)</td>
+<td></td>
+</tr>
+<tr>
+<td>Task đợi nhiều điều kiện cùng lúc</td>
+<td>Event group</td>
+<td>AND/OR theo bit (24 bit khi tick 32 bit)</td>
+</tr>
+<tr>
+<td>Chạy việc định kỳ nhẹ</td>
+<td>Software timer</td>
+<td>Callback không được chặn</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Chi phí và giới hạn.</strong> Queue <em>sao chép</em> dữ liệu: với phần tử lớn (vài trăm byte) chuyển con trỏ tới pool (zero-copy, Module 15) thay vì copy. Queue đầy → <code>xQueueSend(..., 0)</code> trả <code>errQUEUE_FULL</code>: <em>phải xử lý</em> (đếm, báo lỗi), không bỏ qua. Software timer callback chạy trong <em>timer service task</em> (priority <code>configTIMER_TASK_PRIORITY</code>), nên việc nặng trong callback làm trễ mọi timer; không gọi API chặn trong callback.</p>
+<p><strong>Mutex dùng sai kinh điển:</strong> (1) lấy mutex trong ISR (không hỗ trợ); (2) giữ mutex rồi <code>vTaskDelay</code>; (3) hai mutex theo hai thứ tự khác nhau ở hai task (deadlock); (4) quên <code>xSemaphoreGive</code> ở đường lỗi (dùng <code>goto cleanup</code> hoặc cấu trúc một điểm thoát).</p>
+<h3 id="34-cấp-phát-bộ-nhớ">3.4. Cấp phát bộ nhớ</h3>
+<p><code>heap_1</code> (chỉ cấp phát), <code>heap_2</code> (không gộp khối), <code>heap_3</code> (bọc <code>malloc</code>), <code>heap_4</code> (gộp khối kề nhau, khuyến nghị), <code>heap_5</code> (nhiều vùng RAM không liền kề, ví dụ H7). <strong>Static allocation</strong> (<code>xTaskCreateStatic</code>, <code>xQueueCreateStatic</code>) bỏ hẳn heap: kích thước và địa chỉ biết lúc build; khuyến nghị cho sản phẩm.</p>
+<p><strong>Heap hay static, quyết định có số liệu.</strong> Đo <code>sizeof(StaticTask_t)</code> và <code>sizeof(StaticQueue_t)</code> trên build của bạn (phụ thuộc cấu hình); mỗi task tĩnh = TCB + stack (ví dụ 256 từ = 1 KiB). Cộng toàn bộ lúc build: <code>size</code> cho thấy <code>.bss</code>; lỗi thiếu RAM xuất hiện <em>lúc link</em> thay vì lúc chạy. Với heap_4, theo dõi <code>xPortGetFreeHeapSize()</code> và <code>xPortGetMinimumEverFreeHeapSize()</code>; giá trị nhỏ nhất từng đạt cho biết bạn <em>đã suýt</em> hết heap bao nhiêu. Với <code>configSUPPORT_DYNAMIC_ALLOCATION = 0</code> (như cấu hình mẫu), mọi đối tượng phải tạo bằng hàm <code>...CreateStatic</code>.</p>
+<h3 id="35-stack-và-phát-hiện-tràn">3.5. Stack và phát hiện tràn</h3>
+<ul>
+<li>Mỗi task có stack riêng (đơn vị <strong>word</strong>, 4 byte, trong <code>xTaskCreate</code>).</li>
+<li><code>configCHECK_FOR_STACK_OVERFLOW = 2</code> + <code>vApplicationStackOverflowHook</code>: kiểm tra mẫu tô đáy stack.</li>
+<li><code>uxTaskGetStackHighWaterMark()</code> cho biết mức stack còn dư thấp nhất (word).</li>
+<li>Trên M4 có FPU: task dùng float có stack frame lớn hơn (lazy stacking); bật <code>portUSING_MPU_WRAPPERS</code> + MPU cho vùng guard khi cần.</li>
+</ul>
+<p><strong>Cỡ stack: quy trình đo-tăng.</strong> (1) Bắt đầu với 256 từ cho task thường, 512 cho task gọi <code>printf</code>/float; (2) chạy tải xấu nhất ≥ vài phút (kể cả lỗi và đường hiếm); (3) đọc <code>uxTaskGetStackHighWaterMark()</code> (số <em>từ</em> còn trống nhỏ nhất). Ví dụ stack 256 từ, HWM = 60 từ → đã dùng 196 từ = 784 byte (76.6%), dư 23.4% &lt; 25% → tăng: để dư 30% cần <code>196/0.7 = 280</code> từ → làm tròn 320. (4) Lặp lại sau mỗi thay đổi lớn. <code>configCHECK_FOR_STACK_OVERFLOW = 2</code> chỉ bắt tràn <em>sau khi xảy ra</em> và có thể trượt khi tràn xuyên qua vùng mẫu; bổ sung guard region bằng MPU (Module 06) cho task quan trọng.</p>
+<p><strong>Lỗi stack hay gặp:</strong> mảng cục bộ lớn (<code>char buf[512]</code> trong task stack 256 từ = 1 KiB đã chiếm một nửa); đệ quy; hàm thư viện nặng (<code>printf</code> có thể cần 1–2 KiB, kèm float nhiều hơn); ISR dùng stack MSP (không thuộc task) → xem <code>_estack</code> (Module 07).</p>
+<h3 id="36-tickless-idle">3.6. Tickless idle</h3>
+<p>Khi không có việc, tắt SysTick và đưa CPU vào sleep/stop đến sự kiện kế (<code>configUSE_TICKLESS_IDLE</code>), giảm công suất (Module 18).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-quy-tắc-thiết-kế-task">4.1. Quy tắc thiết kế task</h3>
+<ol>
+<li>Một task = một trách nhiệm; tránh &quot;task thần thánh&quot;.</li>
+<li>Task phản ứng sự kiện: <strong>chặn</strong> trên queue/notification, không polling vòng lặp bận.</li>
+<li>Task chu kỳ: <code>vTaskDelayUntil</code> (chu kỳ tuyệt đối, không trôi) thay vì <code>vTaskDelay</code>.</li>
+<li>Priority theo <strong>tần suất/độ trễ</strong> (RMS): ISR xử lý tối thiểu → đẩy sự kiện cho task.</li>
+<li>Không gọi API chặn trong critical section; không giữ mutex qua lệnh chặn dài.</li>
+<li>Dùng <code>taskENTER_CRITICAL</code> ngắn nhất có thể (cắt mọi ngắt ≤ ngưỡng).</li>
+</ol>
+<p><strong>Task theo chu kỳ vs sự kiện: ví dụ phân công và tải CPU.</strong> Bốn task: <code>sensor</code> (T = 10 ms, C = 0.3 ms: 3%), <code>control</code> (T = 2 ms, C = 0.8 ms: 40%), <code>comm</code> (T = 10 ms, C = 1.2 ms: 12%), <code>log</code> (T = 100 ms, C = 5 ms: 5%); tổng 60%. Ưu tiên theo RMS: <code>control</code> (3) &gt; <code>sensor</code> = <code>comm</code> (2, cùng T; nếu cần thì tách bằng độ quan trọng) &gt; <code>log</code> (1). Kiểm tra bằng RTA (Module 16) rồi đối chiếu với <code>vTaskGetRunTimeStats</code> trên chip; chấp nhận khi sai lệch nhỏ và dư biên lớn (CPU &lt; 70–80%).</p>
+<p><strong>Time slicing.</strong> Với <code>configUSE_TIME_SLICING = 1</code>, các task <em>cùng priority</em> chia lát bằng tick; task <em>khác priority</em> không chia lát (cao chạy cho tới khi chặn). Đừng dựa vào time slicing để &quot;công bằng&quot; giữa task quan trọng; đặt priority khác nhau.</p>
+<h3 id="42-pattern-isr--task">4.2. Pattern ISR → task</h3>
+<pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">USART2_IRQHandler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">BaseType_t</span><span class="w"> </span><span class="n">woken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pdFALSE</span><span class="p">;</span>
+<span class="w">    </span><span class="cm">/* ...đọc dữ liệu vào stream buffer... */</span>
+<span class="w">    </span><span class="n">xStreamBufferSendFromISR</span><span class="p">(</span><span class="n">rx_sb</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">woken</span><span class="p">);</span>
+<span class="w">    </span><span class="n">portYIELD_FROM_ISR</span><span class="p">(</span><span class="n">woken</span><span class="p">);</span><span class="w">            </span><span class="c1">// chuyển ngay sang task ưu tiên cao hơn nếu được đánh thức</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>Giải thích mẫu ISR→task bằng số.</strong> UART 921600 baud = 92 160 byte/s; stream buffer 1024 byte đầy sau <code>1024/92160 = 11.1 ms</code>. Task nhận phải được lập lịch trong vòng ≈ 11 ms <em>trong trường hợp xấu nhất</em>: có nghĩa là ưu tiên đủ cao và không bị chặn bởi critical section/ISR dài hơn thế. <code>xStreamBufferSendFromISR</code> trong mỗi ngắt byte vẫn tốn 92k ISR/s: dùng DMA circular + IDLE (Module 13) rồi đẩy <em>cả đoạn</em> vào stream buffer bằng một lần gọi. Lệnh <code>portYIELD_FROM_ISR(woken)</code> yêu cầu chuyển ngữ cảnh ngay khi ISR thoát nếu có task ưu tiên cao hơn được đánh thức (đặt PendSV pending): không có nó, task chỉ chạy ở tick kế (trễ tới 1 ms).</p>
+<h3 id="43-tránh-các-lỗi-phổ-biến">4.3. Tránh các lỗi phổ biến</h3>
+<table>
+<thead>
+<tr>
+<th>Lỗi</th>
+<th>Triệu chứng</th>
+<th>Cách tránh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gọi API không <code>FromISR</code> trong ISR</td>
+<td>Assert, HardFault</td>
+<td><code>configASSERT</code>; kiểm tra priority ISR</td>
+</tr>
+<tr>
+<td>ISR priority ưu tiên hơn ngưỡng nhưng gọi API</td>
+<td>Hỏng ngẫu nhiên</td>
+<td>Đặt priority đúng; đọc <code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code></td>
+</tr>
+<tr>
+<td>Stack quá nhỏ</td>
+<td>HardFault ngẫu nhiên</td>
+<td>Hook tràn stack; đo high-water mark; chừa margin ≥ 25–30%</td>
+</tr>
+<tr>
+<td>Dùng semaphore thay mutex</td>
+<td>Priority inversion</td>
+<td>Mutex cho tài nguyên</td>
+</tr>
+<tr>
+<td>Deadlock</td>
+<td>Task đứng im</td>
+<td>Thứ tự khóa, timeout <code>xSemaphoreTake(..., ms)</code>, watchdog</td>
+</tr>
+<tr>
+<td>Heap cạn/phân mảnh</td>
+<td><code>pvPortMalloc</code> trả NULL</td>
+<td>Static allocation, <code>heap_4</code> + theo dõi <code>xPortGetMinimumEverFreeHeapSize</code></td>
+</tr>
+<tr>
+<td><code>printf</code> trong nhiều task</td>
+<td>Hỏng đầu ra/stack</td>
+<td>Một logger task</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-watchdog-giám-sát-task-watchdog">4.4. Watchdog giám sát (task watchdog)</h3>
+<p>Mỗi task quan trọng &quot;báo cáo&quot; bằng cờ trong event group; <strong>supervisor task</strong> kiểm tra đủ cờ trong chu kỳ rồi mới nạp IWDG. Một task treo → thiếu cờ → không nạp → reset (Module 23).</p>
+<p><strong>Supervisor watchdog, thiết kế cụ thể.</strong> Mỗi task quan trọng có một bit trong event group; sau mỗi vòng thành công nó <code>xEventGroupSetBits(eg, MY_BIT)</code>. <code>supervisor</code> chạy mỗi 100 ms: <code>bits = xEventGroupWaitBits(eg, ALL_BITS, pdTRUE /*clear*/, pdTRUE /*all*/, 0)</code>; nếu đủ bit → nạp IWDG; không đủ → ghi nhật ký task nào thiếu (vào <code>.noinit</code>) rồi để IWDG reset. Đặt timeout IWDG ≥ 3× chu kỳ supervisor và bao gồm thời gian khởi động. Chú ý: task bị <em>bỏ đói</em> do priority thấp cũng gây reset — đó là hành vi mong muốn (nó cho thấy hệ thống quá tải).</p>
+<h3 id="45-đo-hiệu-năng">4.5. Đo hiệu năng</h3>
+<p><code>configGENERATE_RUN_TIME_STATS</code> với timer 10–100× tick → CPU% từng task (<code>vTaskGetRunTimeStats</code>). Tracealyzer/SEGGER SystemView hiển thị timeline (tùy chọn).</p>
+<h3 id="46-hệ-sinh-thái-rtos-awareness">4.6. Hệ sinh thái RTOS [Awareness]</h3>
+<table>
+<thead>
+<tr>
+<th>Lựa chọn</th>
+<th>Đặc điểm</th>
+<th>Cân nhắc khi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FreeRTOS (API gốc)</td>
+<td>Kernel nhỏ, tự ghép BSP/driver</td>
+<td>Muốn kiểm soát rõ, dự án MCU thuần</td>
+</tr>
+<tr>
+<td>Eclipse ThreadX (trước đây Azure RTOS)</td>
+<td>Kernel kèm các middleware riêng</td>
+<td>Hệ sinh thái/khách hàng đã dùng; kiểm tra chứng nhận an toàn và giấy phép trên trang dự án</td>
+</tr>
+<tr>
+<td>Zephyr</td>
+<td>Nền tảng đầy đủ: <code>west</code>, DeviceTree, Kconfig, driver model, nhiều stack</td>
+<td>Nhiều board, cần BLE/mạng tích hợp, chấp nhận học hệ build</td>
+</tr>
+<tr>
+<td>CMSIS-RTOS2</td>
+<td>Lớp API, không phải kernel</td>
+<td>Middleware cần chạy trên nhiều kernel; đổi lại khó dùng tính năng riêng như task notification</td>
+</tr>
+</tbody>
+</table>
+<p>Kiến thức scheduler, priority inversion và quy tắc ISR ở module này áp dụng cho tất cả; khác nhau chủ yếu ở API, công cụ build và hệ driver. Chú ý quy ước số ưu tiên khác nhau giữa các RTOS (FreeRTOS: số lớn là ưu tiên cao; Zephyr và ThreadX: số nhỏ là ưu tiên cao).</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p><code>FreeRTOSConfig.h</code> (trích, F446 @ 180 MHz):</p>
+<pre><code><span class="cp">#define configCPU_CLOCK_HZ                 180000000UL</span>
+<span class="cp">#define configTICK_RATE_HZ                 1000</span>
+<span class="cp">#define configMAX_PRIORITIES               8</span>
+<span class="cp">#define configMINIMAL_STACK_SIZE           128</span>
+<span class="cp">#define configSUPPORT_STATIC_ALLOCATION    1</span>
+<span class="cp">#define configSUPPORT_DYNAMIC_ALLOCATION   0</span>
+<span class="cp">#define configCHECK_FOR_STACK_OVERFLOW     2</span>
+<span class="cp">#define configUSE_MUTEXES                  1</span>
+<span class="cp">#define configUSE_TASK_NOTIFICATIONS       1</span>
+<span class="cp">#define configUSE_TIMERS                   1</span>
+<span class="cp">#define configLIBRARY_LOWEST_INTERRUPT_PRIORITY      15</span>
+<span class="cp">#define configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY 5</span>
+<span class="cp">#define configPRIO_BITS                    4</span>
+<span class="cp">#define configKERNEL_INTERRUPT_PRIORITY    (configLIBRARY_LOWEST_INTERRUPT_PRIORITY &lt;&lt; (8 - configPRIO_BITS))</span>
+<span class="cp">#define configMAX_SYSCALL_INTERRUPT_PRIORITY (configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY &lt;&lt; (8 - configPRIO_BITS))</span>
+<span class="cp">#define vPortSVCHandler     SVC_Handler</span>
+<span class="cp">#define xPortPendSVHandler  PendSV_Handler</span>
+<span class="cp">#define xPortSysTickHandler SysTick_Handler</span>
+</code></pre>
+<p>Port: dùng <code>portable/GCC/ARM_CM4F</code>. Với STM32CubeIDE, CMSIS-RTOS v2 là lớp bọc; ở đây dùng API FreeRTOS gốc.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Task tĩnh + queue tĩnh:</p>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="n">StaticTask_t</span><span class="w">   </span><span class="n">sensor_tcb</span><span class="p">;</span><span class="w">   </span><span class="k">static</span><span class="w"> </span><span class="n">StackType_t</span><span class="w"> </span><span class="n">sensor_stack</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span>
+<span class="k">static</span><span class="w"> </span><span class="n">StaticQueue_t</span><span class="w">  </span><span class="n">q_tcb</span><span class="p">;</span><span class="w">        </span><span class="k">static</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">q_storage</span><span class="p">[</span><span class="mi">16</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">sample_t</span><span class="p">)];</span>
+<span class="k">static</span><span class="w"> </span><span class="n">QueueHandle_t</span><span class="w">  </span><span class="n">q_samples</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">sensor_task</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">arg</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">TickType_t</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xTaskGetTickCount</span><span class="p">();</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">sample_t</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_sensors</span><span class="p">();</span>
+<span class="w">        </span><span class="n">xQueueSend</span><span class="p">(</span><span class="n">q_samples</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="n">vTaskDelayUntil</span><span class="p">(</span><span class="o">&amp;</span><span class="n">last</span><span class="p">,</span><span class="w"> </span><span class="n">pdMS_TO_TICKS</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">app_start</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">q_samples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xQueueCreateStatic</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">sample_t</span><span class="p">),</span><span class="w"> </span><span class="n">q_storage</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">q_tcb</span><span class="p">);</span>
+<span class="w">    </span><span class="n">xTaskCreateStatic</span><span class="p">(</span><span class="n">sensor_task</span><span class="p">,</span><span class="w"> </span><span class="s">"sensor"</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">sensor_stack</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sensor_tcb</span><span class="p">);</span>
+<span class="w">    </span><span class="n">vTaskStartScheduler</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre>
+<p>Hook bắt buộc khi static allocation: <code>vApplicationGetIdleTaskMemory</code>, <code>vApplicationGetTimerTaskMemory</code>.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>STM32CubeMX sinh FreeRTOS qua CMSIS-RTOS v2 (<code>osThreadNew</code>, <code>osMessageQueueNew</code>) và dùng SysTick làm tick, TIMx làm timebase cho HAL (<code>HAL_GetTick</code>) — tránh xung đột SysTick. So sánh: kích thước, độ trễ API CMSIS-RTOS v2 so với API gốc, cách đặt priority.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>17.1</td>
+<td>Chuyển ứng dụng Super Loop sang FreeRTOS</td>
+<td>Hành vi chức năng giữ nguyên; bảng task có số liệu</td>
+</tr>
+<tr>
+<td>17.2</td>
+<td>Task cho nhiều cảm biến (ADC, IMU, encoder)</td>
+<td>Chu kỳ lấy mẫu giữ đúng, jitter ghi nhận</td>
+</tr>
+<tr>
+<td>17.3</td>
+<td>Giao tiếp giữa task bằng Queue</td>
+<td>Không mất dữ liệu; xử lý queue đầy/rỗng</td>
+</tr>
+<tr>
+<td>17.4</td>
+<td>UART communication task (stream buffer + DMA)</td>
+<td>921600 baud không mất byte</td>
+</tr>
+<tr>
+<td>17.5</td>
+<td>CAN communication task</td>
+<td>Gửi/nhận không chặn các task khác</td>
+</tr>
+<tr>
+<td>17.6</td>
+<td>Watchdog supervisor</td>
+<td>Task treo có chủ đích → reset trong thời gian xác định</td>
+</tr>
+<tr>
+<td>17.7</td>
+<td>Phân tích stack usage</td>
+<td>Bảng high-water mark, margin ≥ 25%</td>
+</tr>
+<tr>
+<td>17.8</td>
+<td>Kiểm tra race condition (cố ý bỏ mutex, rồi sửa)</td>
+<td>Chứng minh hỏng dữ liệu, rồi hết sau sửa</td>
+</tr>
+<tr>
+<td>17.9</td>
+<td>Ứng dụng điều khiển động cơ đa nhiệm (PID Module 12A)</td>
+<td>Vòng điều khiển trong ISR/task ưu tiên cao, jitter đo được</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>17.1:</em> ghi <em>bảng task</em> (tên, priority, stack, chu kỳ, WCET) trước khi code; mỗi task một chân GPIO để quan sát; so hành vi với bản super loop (cùng đầu ra).</li>
+<li><em>17.2:</em> đo jitter khởi động mỗi chu kỳ (bằng GPIO + logic analyzer); thử đặt <code>sensor</code> thấp hơn <code>control</code> rồi cao hơn để thấy tác động.</li>
+<li><em>17.3:</em> thử queue đầy bằng producer nhanh hơn consumer; bắt <code>errQUEUE_FULL</code> và đếm; thử timeout.</li>
+<li><em>17.4:</em> dùng DMA circular + IDLE; kiểm bằng script Python gửi bộ đếm ở 921600 baud trong ≥ 10 phút.</li>
+<li><em>17.5:</em> với bxCAN dùng ngắt RX FIFO → queue; kiểm tải bus bằng hai node.</li>
+<li><em>17.6:</em> cố tình <code>while(1)</code> trong một task và xem IWDG reset sau thời gian xác định (đo bằng oscilloscope tại chân reset hoặc UART log trước/sau).</li>
+<li><em>17.7:</em> in HWM mỗi 10 s; kích thích đường xấu nhất (lỗi, đầy buffer) để HWM phản ánh thực tế.</li>
+<li><em>17.8:</em> hai task tăng một biến chung 10⁶ lần mỗi task không bảo vệ → tổng &lt; 2·10⁶ (mất cập nhật); thêm mutex → đúng.</li>
+<li><em>17.9:</em> đặt vòng điều khiển trong ISR timer (priority &lt; 5, không gọi RTOS) và cập nhật tham số từ task qua biến <em>atomic/double buffer</em>.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Tái hiện priority inversion với binary semaphore, rồi sửa bằng mutex; đo thời gian bị chặn.</li>
+<li>Phân tích khả năng lập lịch của hệ thống bằng RTA (Module 16) và so với <code>vTaskGetRunTimeStats</code>.</li>
+<li>Port FreeRTOS lên H755 (M7, cache): đặt buffer DMA và stack đúng vùng; xử lý cache (Module 18).</li>
+<li>Triển khai tickless idle và đo dòng giảm bao nhiêu (Module 18).</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích task state, tick, PendSV, priority inheritance, BASEPRI</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự dựng hệ thống nhiều task, queue, mutex chạy đúng</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Chẩn đoán stack overflow, deadlock, priority inversion, race bằng đo</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Kiến trúc RTOS có tài liệu, phân tích lập lịch, chạy 24 giờ ổn định</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L4 (module trọng tâm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>ISR UART ở NVIC priority 2 gọi <code>xQueueSendFromISR</code> với <code>configMAX_SYSCALL_INTERRUPT_PRIORITY = 5</code>: có vấn đề gì?</em> Ưu tiên cao hơn ngưỡng nên không được gọi API RTOS (có thể làm hỏng cấu trúc kernel); đặt ≥ 5.</li>
+<li><em>BASEPRI cho ngưỡng 5 trên STM32 4 bit?</em> <code>0x50</code>.</li>
+<li><em><code>vTaskDelay(10)</code> khác <code>vTaskDelayUntil</code> thế nào?</em> Delay tương đối (trôi, ±1 tick); Until là chu kỳ tuyệt đối không trôi.</li>
+<li><em>Task stack 512 từ có HWM = 100 từ. Đã dùng bao nhiêu và margin?</em> 412 từ = 1648 byte; margin 19.5% (cần tăng).</li>
+<li><em>Tại sao không dùng binary semaphore bảo vệ tài nguyên?</em> Không có priority inheritance.</li>
+<li><em>Hai task cùng priority, một task chạy vòng lặp bận. Điều gì xảy ra nếu tắt time slicing?</em> Task bận chiếm CPU mãi, task kia không chạy trừ khi task bận nhường hoặc chặn.</li>
+</ol>
+
+</body>
+</html>

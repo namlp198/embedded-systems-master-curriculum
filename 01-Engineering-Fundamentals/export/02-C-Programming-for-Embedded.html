@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 02. C Programming for Embedded Systems</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-02-c-programming-for-embedded-systems">Module 02. C Programming for Embedded Systems</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~70 giờ · <strong>Tiên quyết:</strong> Module 00, 01</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> thư viện C độc lập (không Arduino, không STM32 HAL) gồm ring buffer, memory pool, packet parser, bit library, có unit test host cho mọi hàm public.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Build sạch với <code>-Wall -Wextra -Wconversion -Werror</code> và <code>cppcheck</code> không cảnh báo mới.</li>
+<li>Mỗi hàm public có ≥ 1 test bình thường và ≥ 1 test biên (đầy, rỗng, độ dài 0, con trỏ NULL).</li>
+<li>Giải thích đúng vị trí bộ nhớ (stack/heap/.data/.bss/.rodata) của 8 biến trong đề kiểm tra.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Dùng con trỏ, struct, union, enum, function pointer đúng và an toàn.</li>
+<li>Giải thích memory layout, alignment, padding, endianness.</li>
+<li>Dùng <code>const</code>, <code>volatile</code>, <code>static</code>, <code>extern</code>, <code>restrict</code> đúng nghĩa.</li>
+<li>Nhận diện undefined behavior (UB) và các lỗi tràn số, aliasing.</li>
+<li>Thiết kế module C có header rõ ràng, tách interface và implementation.</li>
+<li>Áp dụng coding standard (MISRA/CERT mức cơ bản) và static analysis.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 00 (build, unit test), Module 01 (số nguyên, bitwise).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-kiểu-dữ-liệu-có-kích-thước-cố-định">3.1. Kiểu dữ liệu có kích thước cố định</h3>
+<p>Dùng <code>&lt;stdint.h&gt;</code>: <code>uint8_t</code>, <code>int16_t</code>, <code>uint32_t</code>... và <code>size_t</code> cho kích thước. Tránh <code>int</code>/<code>long</code> khi quan tâm độ rộng (trên Cortex-M <code>int</code> là 32 bit, nhưng trên PC khác).</p>
+<p><strong>Vì sao phải dùng kiểu có kích thước.</strong> Chuẩn C chỉ đảm bảo <code>char</code> ≥ 8 bit, <code>int</code> ≥ 16 bit, <code>long</code> ≥ 32 bit. Trên Cortex-M, <code>int</code> và <code>long</code> đều 32 bit; trên PC 64 bit Linux <code>long</code> là 64 bit, trên Windows lại 32 bit. Một cấu trúc dữ liệu dùng <code>long</code> sẽ có kích thước khác nhau giữa test host và firmware, làm test &quot;xanh&quot; nhưng board sai. Quy tắc: mọi thứ chạm thanh ghi, giao thức, lưu trữ dùng <code>uint8_t/uint16_t/uint32_t</code>; bộ đếm và chỉ số dùng <code>size_t</code> hoặc <code>uint32_t</code>; <code>int</code> chỉ cho biến tạm không quan tâm độ rộng.</p>
+<p>Một số điểm dễ vấp:</p>
+<ul>
+<li><code>char</code> <strong>có dấu hay không là do compiler</strong> (ARM GCC mặc định là <em>không dấu</em>, x86 GCC là có dấu). Với dữ liệu byte luôn dùng <code>uint8_t</code>; với văn bản dùng <code>char</code>, và đừng so sánh <code>char</code> với giá trị ≥ 128.</li>
+<li><code>bool</code> từ <code>&lt;stdbool.h&gt;</code>; không dùng <code>int</code> làm cờ nếu chỉ có hai giá trị. Gán giá trị khác 0 cho <code>bool</code> luôn ra <code>true</code>, còn gán cho <code>uint8_t</code> thì không.</li>
+<li>Hậu tố hằng: <code>1u</code>, <code>1UL</code>, <code>1.0f</code> quyết định kiểu của phép tính (bài học Module 01).</li>
+<li><code>enum</code> trong C có kiểu nền là <code>int</code> (kích thước compiler quyết định). Trong cấu trúc truyền qua dây hoặc lưu flash, dùng <code>uint8_t</code> và đặt giá trị enum thành hằng, đừng lưu thẳng <code>enum</code>.</li>
+<li><code>uint_fast8_t</code> có thể 32 bit trên ARM (nhanh hơn); chỉ dùng khi không quan tâm kích thước lưu trữ.</li>
+</ul>
+<h3 id="32-bộ-nhớ-của-một-chương-trình-c">3.2. Bộ nhớ của một chương trình C</h3>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Chứa</th>
+<th>Vòng đời</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.text</code></td>
+<td>Code</td>
+<td>Toàn chương trình</td>
+</tr>
+<tr>
+<td><code>.rodata</code></td>
+<td>Hằng (<code>const</code> toàn cục, chuỗi literal)</td>
+<td>Toàn chương trình</td>
+</tr>
+<tr>
+<td><code>.data</code></td>
+<td>Biến toàn cục/static đã khởi tạo ≠ 0</td>
+<td>Toàn chương trình</td>
+</tr>
+<tr>
+<td><code>.bss</code></td>
+<td>Biến toàn cục/static khởi tạo 0 hoặc không khởi tạo</td>
+<td>Toàn chương trình</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Biến cục bộ, địa chỉ trả về</td>
+<td>Theo lời gọi hàm</td>
+</tr>
+<tr>
+<td>Heap</td>
+<td><code>malloc</code></td>
+<td>Đến khi <code>free</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ví dụ phân loại biến.</strong> Xét đoạn mã:</p>
+<pre><code><span class="k">const</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">kTable</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span><span class="w">   </span><span class="c1">// .rodata (flash) vì const toàn cục</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">g_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">                      </span><span class="c1">// .data   (RAM, giá trị ban đầu 5 lưu trong flash)</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">g_total</span><span class="p">;</span><span class="w">                          </span><span class="c1">// .bss    (RAM, xóa về 0 lúc khởi động)</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">s_buf</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span><span class="w">                 </span><span class="c1">// .bss</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">calls</span><span class="p">;</span><span class="w">                 </span><span class="c1">// .bss, nhưng chỉ nhìn thấy trong f</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">local</span><span class="p">;</span><span class="w">                        </span><span class="c1">// stack (hoặc thanh ghi)</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hello"</span><span class="p">;</span><span class="w">                   </span><span class="c1">// msg ở stack/thanh ghi; chuỗi "hello" ở .rodata</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="mi">16</span><span class="p">);</span><span class="w">               </span><span class="c1">// p ở stack; 16 byte ở heap</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>Khởi động chương trình</strong> (Module 07): trước <code>main</code>, startup code copy <code>.data</code> từ flash sang RAM và xóa <code>.bss</code>. Vì vậy biến toàn cục <code>= 5</code> mới có giá trị 5 khi vào <code>main</code>, và biến <code>static</code> không khởi tạo mặc định bằng 0. Biến cục bộ <strong>không</strong> được khởi tạo: đọc trước khi gán là UB (Mục 4.3).</p>
+<p><strong>Stack.</strong> Mỗi lần gọi hàm, CPU đẩy địa chỉ trả về và hàm đẩy biến cục bộ lên stack; stack lớn dần về địa chỉ thấp trên ARM. Tràn stack không báo lỗi: nó ghi đè <code>.bss</code>/<code>.data</code> hoặc heap ngay bên dưới, gây lỗi kỳ quặc cách xa chỗ gây ra. Cách phòng: tránh mảng cục bộ lớn (<code>char buf[1024]</code> trong ISR), không đệ quy, đo bằng <code>-fstack-usage</code> (file <code>.su</code> cho mỗi hàm) và tô màu stack bằng mẫu <code>0xDEADBEEF</code> rồi tìm mức tô còn lại (Module 22).</p>
+<p><strong>Heap trên MCU.</strong> <code>malloc</code> có thời gian chạy không xác định, gây <strong>phân mảnh</strong> (đủ tổng dung lượng nhưng không còn khối liền kề đủ lớn), và có thể thất bại lúc chạy sau nhiều ngày. Vì thế firmware sản phẩm cấp phát <em>tĩnh</em> hoặc dùng <em>memory pool</em> khối cố định (lab 04): cấp phát/giải phóng O(1), không phân mảnh vì mọi khối cùng kích thước.</p>
+<h3 id="33-con-trỏ">3.3. Con trỏ</h3>
+<ul>
+<li><code>T *p</code>: p lưu địa chỉ; <code>p + 1</code> tiến <code>sizeof(T)</code> byte.</li>
+<li><code>const T *p</code> (dữ liệu hằng), <code>T *const p</code> (con trỏ hằng), <code>const T *const p</code>.</li>
+<li>Mảng truyền vào hàm suy biến thành con trỏ: luôn truyền kèm độ dài.</li>
+</ul>
+<p><strong>Số học con trỏ và mảng.</strong> <code>uint32_t arr[4]</code> ở địa chỉ <code>0x2000_0100</code>: <code>arr + 1</code> là <code>0x2000_0104</code> (tiến theo <code>sizeof(T)</code>), và <code>arr[i]</code> định nghĩa chính xác là <code>*(arr + i)</code>. Trừ hai con trỏ cùng mảng cho số phần tử (<code>ptrdiff_t</code>). Chỉ so sánh/trừ con trỏ cùng một mảng; ngoài ra là UB.</p>
+<p><strong>Mảng khác con trỏ.</strong> <code>sizeof(arr)</code> là 16 (cả mảng) nhưng khi truyền vào hàm, tham số chỉ còn là con trỏ nên <code>sizeof</code> trong hàm là 4. Đó là lý do mọi hàm nhận mảng phải nhận thêm độ dài và vì sao <code>ARRAY_LEN(a)</code> (4.5) dùng sai trên tham số hàm cho kết quả vô nghĩa.</p>
+<p><strong><code>const</code> đọc từ phải sang trái.</strong> <code>const uint8_t *p</code>: &quot;p là con trỏ tới uint8_t hằng&quot;: không sửa được <code>*p</code>, đổi được <code>p</code>. <code>uint8_t *const p</code>: không đổi được <code>p</code>. <code>const uint8_t *const p</code>: cả hai. Ghi <code>const</code> cho mọi tham số con trỏ chỉ để đọc là tài liệu tốt nhất cho người dùng hàm và cho phép compiler cảnh báo khi vô tình ghi.</p>
+<p><strong><code>void *</code>.</strong> Con trỏ &quot;không kiểu&quot;, dùng cho callback chứa ngữ cảnh (<code>void *ctx</code>). Chuyển lại sang <code>T *</code> đúng kiểu mới được dùng; chuyển sai kiểu là lỗi thầm lặng.</p>
+<p><strong>Con trỏ tới thanh ghi.</strong> <code>#define GPIOA_ODR (*(volatile uint32_t *)0x40020014u)</code>: ép số thành địa chỉ, <code>volatile</code> để compiler không bỏ truy cập. Cấu trúc <code>gpio_regs_t</code> cho phép viết <code>GPIOA-&gt;ODR</code>; offset từng trường phải khớp reference manual (ODR = 0x14, BSRR = 0x18, AFR[0] = 0x20; kiểm bằng <code>_Static_assert(offsetof(...))</code>).</p>
+<p><strong>Lỗi con trỏ hay gặp.</strong> Dùng sau khi hết vòng đời (con trỏ tới biến cục bộ đã return), con trỏ chưa khởi tạo, lệch 1 phần tử (<code>i &lt;= n</code> thay vì <code>i &lt; n</code>), và quên rằng <code>sizeof(p)</code> của con trỏ là 4, không phải kích thước vùng nó trỏ tới.</p>
+<h3 id="34-struct-alignment-padding">3.4. Struct, alignment, padding</h3>
+<pre><code><span class="k">struct</span><span class="w"> </span><span class="nc">A</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">a</span><span class="p">;</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="p">};</span><span class="w">  </span><span class="c1">// sizeof = 12 (padding)</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">B</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">a</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="p">};</span><span class="w">  </span><span class="c1">// sizeof = 8</span>
+</code></pre>
+<p>Truy cập <code>uint32_t</code> không căn 4 byte: Cortex-M3/M4 cho phép với một số lệnh nhưng chậm và có thể fault (LDM/LDRD, M0). Dùng <code>memcpy</code> để đọc dữ liệu từ buffer byte thay vì ép kiểu con trỏ.</p>
+<p><strong>Quy tắc căn hàng.</strong> Mỗi kiểu có yêu cầu căn hàng = kích thước của nó (với kiểu ≤ 4 byte). Compiler chèn <em>padding</em> để mỗi trường nằm đúng địa chỉ, và đệm thêm cuối để mảng struct vẫn căn đúng. Đã kiểm với GCC: <code>struct A { uint8_t a; uint32_t b; uint8_t c; }</code> có <code>sizeof = 12</code>, <code>offsetof(b) = 4</code> (3 byte đệm sau <code>a</code>, 3 byte đệm cuối), còn <code>struct B</code> đổi chỗ chỉ còn 8. Quy tắc tiết kiệm RAM: sắp trường từ lớn đến nhỏ.</p>
+<p><strong><code>__attribute__((packed))</code></strong> bỏ padding (<code>struct P</code> ở trên có <code>sizeof = 6</code>), cần khi khớp bố cục byte trên dây hoặc trong flash. Cái giá:</p>
+<ul>
+<li>Truy cập <code>P.b</code> thành truy cập không căn hàng: chậm, và trên Cortex-M0 là HardFault; trên M4 một số lệnh (LDM, LDRD, các lệnh exclusive) vẫn fault.</li>
+<li>Lấy địa chỉ trường packed (<code>&amp;p.b</code>) rồi dùng như <code>uint32_t *</code> là UB; GCC cảnh báo <code>-Waddress-of-packed-member</code>.</li>
+<li>Cách an toàn: <em>đừng</em> ép con trỏ. Đọc bằng <code>memcpy</code> hoặc ghép byte (<code>load_be32</code>), hoặc để compiler tự xử lý khi truy cập trường qua biến struct (nó sinh code đúng).</li>
+</ul>
+<p><strong>Bit-field</strong> (<code>uint8_t mode:2;</code>) có thứ tự bit và padding do compiler quyết định (implementation-defined), nên <em>không</em> dùng để khớp thanh ghi hay giao thức. Dùng mặt nạ và dịch bit, hoặc các macro <code>_Pos/_Msk</code> như CMSIS.</p>
+<p><strong>Kiểm tra bố cục lúc biên dịch:</strong> <code>_Static_assert(sizeof(pkt_hdr_t) == 6, &quot;header&quot;);</code> và <code>_Static_assert(offsetof(pkt_hdr_t, len) == 4, &quot;len&quot;);</code>. Nếu ai đó thêm trường hoặc đổi packed, build thất bại thay vì hỏng dữ liệu im lặng.</p>
+<p><strong>Union và type punning.</strong> Trong C (không phải C++), đọc <code>union</code> bằng thành viên khác với lần ghi là được định nghĩa, nên dùng khi cần xem bit của float. Cách an toàn khác là <code>memcpy(&amp;u, &amp;f, 4)</code>. Ép con trỏ <code>*(uint32_t*)&amp;f</code> vi phạm strict aliasing (Mục 4.3).</p>
+<h3 id="35-endianness">3.5. Endianness</h3>
+<p>Cortex-M chạy little-endian. Protocol mạng thường big-endian. Chuyển bằng dịch bit, không bằng ép kiểu:</p>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">load_be32</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">)</span>
+<span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">24</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span><span class="w"> </span><span class="p">}</span>
+</code></pre>
+<p><strong>Quy tắc vàng:</strong> đừng bao giờ ép con trỏ buffer byte sang <code>uint32_t *</code> rồi đọc, vì (1) sai căn hàng, (2) sai thứ tự byte nếu giao thức big-endian, (3) vi phạm aliasing. <code>load_be32</code> ở trên giải quyết cả ba: nó ghép theo trọng số byte, không phụ thuộc endianness của CPU.</p>
+<p>Ví dụ: gói chứa <code>0x12 0x34 0x56 0x78</code>. <code>load_be32</code> trả <code>0x12345678</code> trên <em>mọi</em> CPU. Còn <code>*(uint32_t*)p</code> trả <code>0x78563412</code> trên Cortex-M. Chiều ngược lại (ghi) tương tự: <code>p[0] = v &gt;&gt; 24; p[1] = v &gt;&gt; 16; ...</code>. Cortex-M có lệnh <code>REV</code> đảo byte nhanh (<code>__REV(x)</code> của CMSIS), nhưng dịch bit đủ nhanh và portable; compiler thường nhận ra mẫu này và dùng <code>REV</code>.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-volatile">4.1. <code>volatile</code></h3>
+<p>Báo compiler: mỗi lần đọc/ghi trong source là một truy cập thật, không được bỏ, gộp, đổi thứ tự <strong>so với các truy cập volatile khác</strong>.</p>
+<pre><code><span class="cp">#define GPIOA_ODR (*(volatile uint32_t *)0x40020014u)</span>
+
+<span class="k">volatile</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">flag</span><span class="p">;</span><span class="w">     </span><span class="c1">// ISR đặt, main đọc</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">flag</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w">          </span><span class="c1">// không có volatile → compiler có thể biến thành vòng lặp vô hạn</span>
+</code></pre>
+<p>Giới hạn: <code>volatile</code> <strong>không</strong> đảm bảo atomic (đọc 32 bit trên bus 16 bit, <code>x++</code> là đọc-sửa-ghi), <strong>không</strong> là memory barrier giữa volatile và không volatile, <strong>không</strong> thay mutex.</p>
+<p>Lưu ý: nếu ISR và main chạy trên MỘT lõi, <code>volatile</code> kèm thứ tự truy cập đúng thường đủ cho cờ/ring buffer đơn giản. Nhưng theo C11, truy cập <code>volatile</code> giữa hai luồng thực thi (hoặc lõi) khác nhau là data race; bản reference của lab 02.2 dùng <code>_Atomic</code> với acquire/release.</p>
+<p><strong>Bằng chứng từ assembly.</strong> Biên dịch <code>arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -O2</code> hai vòng chờ giống hệt nhau, chỉ khác <code>volatile</code>:</p>
+<pre><code><span class="nl">wait_plain:</span><span class="w">                 </span><span class="nl">wait_vol:</span>
+<span class="w">    </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">.L11</span><span class="w">               </span><span class="no">ldr</span><span class="w">  </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="no">.L17</span>
+<span class="w">    </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r3</span><span class="p">]</span><span class="w">           </span><span class="no">.L14</span><span class="p">:</span>
+<span class="w">    </span><span class="nf">cbnz</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">.L8</span><span class="w">                </span><span class="no">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r2</span><span class="p">]</span><span class="w">      </span><span class="err">@</span><span class="w"> </span><span class="err">đọ</span><span class="no">c</span><span class="w"> </span><span class="no">lại</span><span class="w"> </span><span class="no">mỗi</span><span class="w"> </span><span class="no">vòng</span>
+<span class="nl">.L10:</span><span class="w">                           </span><span class="nf">cmp</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="mi">#0</span>
+<span class="w">    </span><span class="nf">b</span><span class="w">    </span><span class="no">.L10</span><span class="w">   </span><span class="err">@</span><span class="w"> </span><span class="no">lặp</span><span class="w"> </span><span class="no">vô</span><span class="w"> </span><span class="no">hạn</span><span class="w">    </span><span class="no">beq</span><span class="w">  </span><span class="no">.L14</span>
+<span class="nl">.L8:</span><span class="w"> </span><span class="nf">bx</span><span class="w"> </span><span class="no">lr</span><span class="w">                      </span><span class="no">bx</span><span class="w">   </span><span class="no">lr</span>
+</code></pre>
+<p>Không <code>volatile</code>, compiler đọc <code>flag</code> <em>một lần</em>, thấy bằng 0 và chứng minh được &quot;không ai trong chương trình này thay đổi nó&quot;, nên biến vòng lặp thành <code>b .</code> vĩnh viễn. ISR sửa <code>flag</code> nằm <em>ngoài</em> hiểu biết của nó; <code>volatile</code> là cách nói &quot;đừng tin vào giả định đó&quot;.</p>
+<p><strong>Ba chỗ dùng <code>volatile</code> đúng:</strong> (1) thanh ghi ngoại vi ánh xạ bộ nhớ; (2) biến chia sẻ giữa ISR và chương trình chính; (3) biến thay đổi bởi DMA hoặc debugger. <em>Không</em> dùng <code>volatile</code> để &quot;làm cho thread-safe&quot; hay làm delay.</p>
+<p><strong><code>volatile</code> không làm cho phép tính nguyên tử.</strong> <code>counter++</code> ở trên biên dịch thành <em>ba</em> lệnh:</p>
+<pre><code><span class="nf">ldr</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r2</span><span class="p">]</span><span class="w">     </span><span class="err">@</span><span class="w"> </span><span class="err">đọ</span><span class="no">c</span>
+<span class="nf">adds</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="mi">#1</span><span class="w">  </span><span class="err">@</span><span class="w"> </span><span class="no">cộng</span>
+<span class="nf">str</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r2</span><span class="p">]</span><span class="w">     </span><span class="err">@</span><span class="w"> </span><span class="no">ghi</span>
+</code></pre>
+<p>Nếu ISR cũng tăng <code>counter</code> và ngắt xảy ra giữa <code>ldr</code> và <code>str</code>, một lần tăng bị mất. Cách xử lý (từ nhẹ đến nặng): chỉ một bên được ghi một biến (SPSC); tắt ngắt quanh đoạn găng (<code>__disable_irq()</code>/<code>__enable_irq()</code> hoặc lưu-khôi phục <code>PRIMASK</code>); lệnh độc quyền <code>LDREX/STREX</code> hay <code>_Atomic</code> của C11; hoặc dùng RTOS mutex nếu có nhiều task. Truy cập 64 bit (<code>uint64_t</code>) trên Cortex-M cũng <em>không</em> nguyên tử vì cần hai lệnh 32 bit.</p>
+<p><strong>Thứ tự (ordering).</strong> <code>volatile</code> chỉ giữ thứ tự giữa các truy cập <code>volatile</code> với nhau. Trên một lõi, việc compiler sắp xếp lại ghi dữ liệu thường vẫn sao đúng ý khi chỉ có một ISR, nhưng để chắc chắn khi &quot;ghi dữ liệu rồi mới báo cờ&quot;, chặn compiler bằng <code>__asm volatile(&quot;&quot; ::: &quot;memory&quot;)</code> hoặc <code>atomic_signal_fence</code>; trên đa lõi hoặc có cache phải dùng barrier phần cứng (<code>__DMB</code>, Module 06, 18, 21).</p>
+<p><strong>Vì sao ring buffer SPSC an toàn?</strong> <code>head</code> chỉ do bên ghi sửa, <code>tail</code> chỉ do bên đọc sửa; mỗi bên chỉ <em>đọc</em> chỉ số của bên kia. Ghi dữ liệu vào <code>buf[h]</code> xảy ra trước khi cập nhật <code>head</code>; nên bên đọc thấy <code>head</code> mới thì dữ liệu đã nằm trong buffer. Vì thế cần đúng thứ tự ghi <code>buf</code> → <code>head</code> (release) và đọc <code>head</code> → <code>buf</code> (acquire), và đó là điều bản C11 atomic trong lab 02 đảm bảo.</p>
+<h3 id="42-static-extern-linkage">4.2. <code>static</code>, <code>extern</code>, linkage</h3>
+<ul>
+<li><code>static</code> ở cấp file: biến/hàm chỉ thấy trong translation unit (internal linkage).</li>
+<li><code>static</code> trong hàm: sống toàn chương trình, vị trí <code>.data</code>/<code>.bss</code>.</li>
+<li><code>extern</code>: khai báo, định nghĩa ở nơi khác. Header chỉ nên chứa khai báo.</li>
+</ul>
+<p><strong>Cấu trúc file chuẩn.</strong></p>
+<pre><code><span class="cm">/* uart.h: giao diện công khai, chỉ khai báo */</span>
+<span class="cp">#ifndef UART_H</span>
+<span class="cp">#define UART_H</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">uart_init</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">baud</span><span class="p">);</span>
+<span class="cp">#endif</span>
+
+<span class="cm">/* uart.c */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"uart.h"</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">s_rx</span><span class="p">[</span><span class="mi">128</span><span class="p">];</span><span class="w">            </span><span class="c1">// dữ liệu nội bộ: static</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">rx_isr_common</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span><span class="w">   </span><span class="c1">// hàm nội bộ: static</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">uart_init</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">baud</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// hàm công khai: không static</span>
+</code></pre>
+<p>Quy ước: mọi thứ không cần cho người khác thì <code>static</code> (giảm xung đột tên, cho compiler tối ưu inline); header có include guard (hoặc <code>#pragma once</code>); không định nghĩa biến trong header (mỗi <code>.c</code> include sẽ tạo một bản, gây <code>multiple definition</code>). Hàm nhỏ định nghĩa trong header phải là <code>static inline</code>.</p>
+<h3 id="43-undefined-behavior-thường-gặp">4.3. Undefined behavior thường gặp</h3>
+<table>
+<thead>
+<tr>
+<th>UB</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tràn số có dấu</td>
+<td><code>INT_MAX + 1</code></td>
+</tr>
+<tr>
+<td>Dịch quá độ rộng</td>
+<td><code>1u &lt;&lt; 32</code></td>
+</tr>
+<tr>
+<td>Truy cập ngoài mảng</td>
+<td><code>a[n]</code> với mảng n phần tử</td>
+</tr>
+<tr>
+<td>Con trỏ NULL, dangling</td>
+<td>dùng sau <code>free</code>, trả về địa chỉ biến cục bộ</td>
+</tr>
+<tr>
+<td>Strict aliasing</td>
+<td><code>*(uint32_t*)&amp;f</code> với <code>float f</code></td>
+</tr>
+<tr>
+<td>Dùng biến chưa khởi tạo</td>
+<td>đọc biến cục bộ chưa gán</td>
+</tr>
+</tbody>
+</table>
+<p>Compiler tối ưu dựa trên giả định &quot;không có UB&quot;, nên lỗi thường chỉ xuất hiện ở <code>-O2</code>.</p>
+<p><strong>Vì sao UB nguy hiểm: compiler dùng nó để tối ưu.</strong> Ví dụ thực (đã biên dịch ARM <code>-O2</code>):</p>
+<pre><code><span class="kt">int</span><span class="w"> </span><span class="nf">sat_check</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// → movs r0, #1 ; bx lr</span>
+</code></pre>
+<p>Compiler biết tràn số có dấu là UB nên giả định <code>a + 1 &gt; a</code> <em>luôn đúng</em>, và trả hằng 1; kiểm tra tràn của bạn bị xóa. Cách viết đúng: <code>return a &lt; INT_MAX;</code>, hoặc dùng số không dấu, hoặc <code>__builtin_add_overflow</code>. Tương tự, <code>if (p == NULL)</code> đặt <em>sau</em> khi đã dùng <code>*p</code> có thể bị xóa vì compiler suy ra <code>p</code> không NULL.</p>
+<p><strong>Phân biệt ba khái niệm.</strong> <em>Undefined</em>: chuẩn không đặt yêu cầu nào, chương trình có thể làm bất cứ gì. <em>Unspecified</em>: có nhiều kết quả hợp lệ, không phải ghi lại (thứ tự đánh giá đối số hàm). <em>Implementation-defined</em>: compiler phải ghi tài liệu (dịch phải số âm, kích thước <code>int</code>, <code>char</code> có dấu hay không).</p>
+<p><strong>Phát hiện:</strong> <code>-fsanitize=undefined,address</code> trên host (chạy test với nó thường xuyên), cảnh báo <code>-Wall -Wextra -Wconversion</code>, phân tích tĩnh <code>-fanalyzer</code>, và đọc assembly khi nghi ngờ. Bộ 10 ví dụ ở <code>labs/module-02/spec/ub</code> kèm đáp án đo thật; chú ý hai lỗi (aliasing, biến chưa khởi tạo) mà sanitizer <em>không</em> thấy, nên phải dựa vào cảnh báo trình biên dịch và review.</p>
+<p><strong>Phân biệt lỗi.</strong> Nếu bản <code>-O0</code> chạy đúng nhưng <code>-O2</code> sai, 95% là UB hoặc thiếu <code>volatile</code> trong code của bạn, không phải lỗi compiler.</p>
+<h3 id="44-function-pointer-và-callback">4.4. Function pointer và callback</h3>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">init</span><span class="p">)(</span><span class="kt">void</span><span class="p">);</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">write</span><span class="p">)(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">uart_ops_t</span><span class="p">;</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">uart_ops_t</span><span class="w"> </span><span class="n">uart_hw_ops</span><span class="p">;</span><span class="w">      </span><span class="c1">// implement bằng register</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">uart_ops_t</span><span class="w"> </span><span class="n">uart_mock_ops</span><span class="p">;</span><span class="w">    </span><span class="c1">// dùng trong unit test</span>
+</code></pre>
+<p>Đây là cơ chế để driver không phụ thuộc phần cứng và để test trên host (Module 14).</p>
+<p><strong>Mẫu &quot;ngữ cảnh + hàm&quot;.</strong> Callback thật cần mang theo dữ liệu của người đăng ký; C không có closure nên dùng <code>void *ctx</code>:</p>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">event_cb_t</span><span class="p">)(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">flags</span><span class="p">);</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">event_cb_t</span><span class="w"> </span><span class="n">cb</span><span class="p">;</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">listener_t</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">on_rx</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">flags</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">uart_t</span><span class="w"> </span><span class="o">*</span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">uart_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">ctx</span><span class="p">;</span><span class="w">            </span><span class="c1">// ép lại đúng kiểu đã đăng ký</span>
+<span class="w">    </span><span class="n">u</span><span class="o">-&gt;</span><span class="n">rx_events</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">flags</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="c1">// khi ISR xong: if (l-&gt;cb) l-&gt;cb(l-&gt;ctx, FLAG_RX);</span>
+</code></pre>
+<p><strong>Vì sao cần.</strong> (1) <em>Tách phần cứng</em>: driver nhận <code>const uart_ops_t *ops</code> thay vì gọi thanh ghi trực tiếp; thử trên host bằng <code>uart_mock_ops</code> ghi vào buffer và có thể &quot;gài&quot; lỗi (ghi dở, hết chỗ), điều khó tạo trên board (lab 03). (2) <em>Mở rộng</em>: thêm thiết bị mới là thêm một bảng ops, không sửa logic chung. Chi phí: một lần gọi gián tiếp (vài chu kỳ) và con trỏ hàm trong flash nếu bảng khai báo <code>const</code>.</p>
+<p><strong>Cẩn thận trong ISR:</strong> callback chạy trong ngữ cảnh ngắt; không được gọi hàm chặn, không <code>malloc</code>, thời gian ngắn. Khi cần việc nặng, callback chỉ đặt cờ/đẩy vào queue cho vòng lặp chính xử lý (đúng mẫu của <code>consumer_on_dma</code> trong lab 07).</p>
+<h3 id="45-macro-an-toàn">4.5. Macro an toàn</h3>
+<pre><code><span class="cp">#define ARRAY_LEN(a)  (sizeof(a) / sizeof((a)[0]))</span>
+<span class="cp">#define MIN(a,b)      ((a) &lt; (b) ? (a) : (b))   </span><span class="c1">// đánh giá đối số hai lần → tránh side effect</span>
+</code></pre>
+<p>Ưu tiên <code>static inline</code> hơn macro hàm; dùng <code>enum</code>/<code>static const</code> thay <code>#define</code> hằng khi có thể.</p>
+<p><strong>Bẫy của macro.</strong></p>
+<ul>
+<li><strong>Đánh giá đối số nhiều lần:</strong> <code>MIN(a++, b)</code> mở rộng thành <code>((a++) &lt; (b) ? (a++) : (b))</code>, tăng <code>a</code> hai lần. (Tài liệu gốc ghi &quot;tránh side effect&quot; nghĩa là cần tránh truyền biểu thức có side effect vào macro.) Dùng <code>static inline</code> để đối số được tính đúng một lần.</li>
+<li><strong><code>ARRAY_LEN</code> chỉ đúng với mảng thật,</strong> không đúng với tham số hàm hay con trỏ: nó chia <code>sizeof(con trỏ)</code> (4) cho kích thước phần tử và cho kết quả sai mà không báo lỗi. GCC có <code>-Wsizeof-pointer-div</code> bắt lỗi này.</li>
+<li><strong>Macro nhiều câu lệnh</strong> phải bọc <code>do { ... } while (0)</code> để dùng an toàn dưới <code>if</code> không ngoặc.</li>
+<li><strong>Dấu ngoặc:</strong> bọc mỗi tham số và cả biểu thức; <code>#define SQ(x) x*x</code> cho <code>SQ(a+1) = a+1*a+1</code>.</li>
+</ul>
+<p><strong>X-macro</strong>: một bảng định nghĩa cho nhiều mục đích, tránh lệch giữa enum và chuỗi tên.</p>
+<pre><code><span class="cp">#define ERROR_LIST(X) X(OK, "ok") X(TIMEOUT, "timeout") X(CRC, "crc error")</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<span class="cp">#define X(n, s) ERR_##n,</span>
+<span class="w">    </span><span class="n">ERROR_LIST</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="cp">#undef X</span>
+<span class="p">}</span><span class="w"> </span><span class="n">err_t</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">err_str</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="cp">#define X(n, s) s,</span>
+<span class="w">    </span><span class="n">ERROR_LIST</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="cp">#undef X</span>
+<span class="p">};</span>
+</code></pre>
+<h3 id="46-coding-standard-và-static-analysis">4.6. Coding standard và static analysis</h3>
+<ul>
+<li><strong>MISRA C:2012/2023:</strong> tập quy tắc cho C an toàn; mỗi rule có phân loại Mandatory/Required/Advisory; vi phạm có chủ đích phải ghi <em>deviation</em>.</li>
+<li><strong>SEI CERT C:</strong> quy tắc về integer, array, string, memory.</li>
+<li>Công cụ: <code>cppcheck</code> (có addon MISRA), <code>clang-tidy</code>, GCC <code>-fanalyzer</code>.</li>
+</ul>
+<p><strong>Ví dụ các quy tắc MISRA C:2012 hay gặp</strong> (chỉ minh họa; luôn đọc bản chính thức): cấm đệ quy (Rule 17.2); không dùng cấp phát động của <code>&lt;stdlib.h&gt;</code> (Rule 21.3, Dir 4.12); mọi <code>switch</code> có <code>default</code> (Rule 16.4); không ép ngầm giữa các &quot;kiểu cơ bản&quot; khác loại (nhóm Rule 10.x, nhắc lại bài học integer promotion). Hãy xem MISRA như danh sách lỗi thật đã từng gây sự cố, chứ không phải thủ tục.</p>
+<p><strong>Mẫu xử lý lỗi.</strong> Chọn <em>một</em> quy ước toàn dự án: hàm trả <code>enum</code> trạng thái (như <code>line_send</code> trong lab 03: <code>LINE_OK = 0</code>, mã âm cho từng loại lỗi), kết quả đưa qua tham số con trỏ ra, và kiểm tra mọi giá trị trả về. <code>assert</code> (chỉ bật ở debug) cho giả định nội bộ <em>không bao giờ</em> sai; kiểm tra tham số bằng <code>if</code> và trả lỗi cho dữ liệu đến từ bên ngoài (từ dây, người dùng, cảm biến). Không dùng <code>errno</code> trong ISR hay RTOS vì chia sẻ toàn cục.</p>
+<p><strong>Static analysis là bước build, không phải &quot;việc làm sau&quot;.</strong> Chạy <code>-Wall -Wextra -Wconversion -Werror</code> và <code>-fanalyzer</code> ngay trong CMake (như <code>labs/CMakeLists.txt</code> với <code>LABS_STRICT</code>). <code>cppcheck</code>/<code>clang-tidy</code> bổ sung các luật mà compiler không kiểm.</p>
+<h3 id="47-mocking-faking-và-ci-cơ-bản">4.7. Mocking, faking và CI cơ bản</h3>
+<p><strong>Test seam.</strong> Muốn test logic mà không có phần cứng, code dưới test phải có &quot;khe&quot; để thay phần phụ thuộc: (1) truyền con trỏ hàm hoặc bảng <code>ops</code> (mục 4.4); (2) thay lúc link (link file fake thay cho driver thật, API giữ nguyên, hợp với code không muốn đổi chữ ký); (3) thay header khi build test. Chọn (1) khi cần nhiều bản cài đặt lúc chạy, (2) khi chỉ cần thay lúc test.</p>
+<p><strong>Stub, fake, mock.</strong> <em>Stub</em> chỉ trả giá trị cố định. <em>Fake</em> có hành vi đơn giản và ghi lại lời gọi để test kiểm tra sau. <em>Mock</em> khai báo trước kỳ vọng (gọi gì, mấy lần, thứ tự) và tự báo lỗi (ví dụ CMock sinh từ header). Fake thường đủ; mock kiểm tra chi tiết lời gọi dễ làm test vỡ khi đổi cách cài đặt mà hành vi vẫn đúng.</p>
+<p><strong>Fake viết tay</strong> (đã biên dịch bằng gcc host với <code>-Wall -Wextra -Wconversion -Wshadow -Wpedantic -Werror</code> và chạy đạt):</p>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">i2c_read_fn</span><span class="p">)(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">reg</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">temp_read_centi</span><span class="p">(</span><span class="n">i2c_read_fn</span><span class="w"> </span><span class="n">rd</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rd</span><span class="p">(</span><span class="mh">0x48u</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00u</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int16_t</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int16_t</span><span class="p">)(((</span><span class="kt">uint16_t</span><span class="p">)</span><span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="w">    </span><span class="o">*</span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="kt">int32_t</span><span class="p">)(</span><span class="n">raw</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">625</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 12 bit, 0.0625 °C/LSB */</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* fake: ghi lại lời gọi và trả dữ liệu do test cài đặt */</span>
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">calls</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">reg</span><span class="p">;</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">fake</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">fake_i2c_read</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">reg</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">fake</span><span class="p">.</span><span class="n">calls</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="n">fake</span><span class="p">.</span><span class="n">addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">addr</span><span class="p">;</span><span class="w"> </span><span class="n">fake</span><span class="p">.</span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reg</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">fake</span><span class="p">.</span><span class="n">data</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fake</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">fake</span><span class="p">.</span><span class="n">ret</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Test cần có: giá trị dương, giá trị âm (<code>0xE7 0x00</code> → −25.00 °C) và lỗi bus (hàm trả −1). Lỗi bus khó tạo trên board nhưng tạo bằng fake chỉ cần một dòng.</p>
+<p><strong>FFF (Fake Function Framework)</strong> là một header sinh sẵn các fake kiểu này. Ví dụ dưới đây <em>chưa biên dịch ở đây</em> (repo không kèm <code>fff.h</code>; tải từ dự án <code>meekrosoft/fff</code>):</p>
+<pre><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">"fff.h"</span>
+<span class="n">DEFINE_FFF_GLOBALS</span><span class="p">;</span>
+<span class="n">FAKE_VALUE_FUNC</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">i2c_read</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="p">);</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">setUp</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">RESET_FAKE</span><span class="p">(</span><span class="n">i2c_read</span><span class="p">);</span><span class="w"> </span><span class="n">FFF_RESET_HISTORY</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">test_bus_error</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">i2c_read_fake</span><span class="p">.</span><span class="n">return_val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-5</span><span class="p">;</span>
+<span class="w">    </span><span class="n">TEST_ASSERT_EQUAL_INT</span><span class="p">(</span><span class="mi">-1</span><span class="p">,</span><span class="w"> </span><span class="n">temp_read_centi</span><span class="p">(</span><span class="n">i2c_read</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">t</span><span class="p">));</span><span class="w">   </span><span class="c1">// đưa fake vào qua test seam</span>
+<span class="w">    </span><span class="n">TEST_ASSERT_EQUAL_UINT</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">i2c_read_fake</span><span class="p">.</span><span class="n">call_count</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>CI cơ bản (làm ngay từ module này).</strong> Mỗi lần push, máy sạch tự build và test: phát hiện &quot;chỉ chạy được trên máy tôi&quot; từ sớm. Bốn bước, theo thứ tự: build host với <code>-Werror</code>; chạy unit test; static analysis (<code>-fanalyzer</code>, <code>cppcheck</code>); kiểm định dạng (<code>clang-format --dry-run --Werror</code> sau khi đã có file <code>.clang-format</code>). Ví dụ tối giản cho GitHub Actions (đặt ở <code>.github/workflows/ci.yml</code>); repo này có workflow của chính nó ở cùng đường dẫn:</p>
+<pre><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ci</span>
+<span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">host</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-24.04</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sudo apt-get update &amp;&amp; sudo apt-get install -y cmake ninja-build cppcheck</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cmake -S . -B build -G Ninja &amp;&amp; cmake --build build</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ctest --test-dir build --output-on-failure --no-tests=error</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cppcheck --enable=warning,style --error-exitcode=1 src/</span>
+</code></pre>
+<p>Một pipeline chưa từng đỏ thì chưa chứng minh gì: cố ý làm hỏng một test, xác nhận nó đỏ, rồi sửa. Cross-compile, ngưỡng kích thước, coverage và HIL thuộc Module 22.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Module này chạy trên host, nhưng dùng tư duy MCU:</p>
+<ul>
+<li>Không <code>malloc</code> sau khởi tạo; dùng cấp phát tĩnh/memory pool.</li>
+<li>Mọi buffer có kích thước compile-time, độ dài lũy thừa của 2 (mask thay <code>%</code>).</li>
+<li>Không dùng <code>printf</code> float trong ISR; không đệ quy.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Mô phỏng thanh ghi trên host để test driver:</p>
+<pre><code><span class="cm">/* gpio_regs.h */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">MODER</span><span class="p">,</span><span class="w"> </span><span class="n">OTYPER</span><span class="p">,</span><span class="w"> </span><span class="n">OSPEEDR</span><span class="p">,</span><span class="w"> </span><span class="n">PUPDR</span><span class="p">,</span><span class="w"> </span><span class="n">IDR</span><span class="p">,</span><span class="w"> </span><span class="n">ODR</span><span class="p">,</span><span class="w"> </span><span class="n">BSRR</span><span class="p">,</span><span class="w"> </span><span class="n">LCKR</span><span class="p">,</span><span class="w"> </span><span class="n">AFR</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">gpio_regs_t</span><span class="p">;</span>
+
+<span class="cp">#ifdef HOST_TEST</span>
+<span class="k">extern</span><span class="w"> </span><span class="n">gpio_regs_t</span><span class="w"> </span><span class="n">fake_gpioa</span><span class="p">;</span>
+<span class="cp">#define GPIOA ((gpio_regs_t *)&amp;fake_gpioa)</span>
+<span class="cp">#else</span>
+<span class="cp">#define GPIOA ((gpio_regs_t *)0x40020000u)</span>
+<span class="cp">#endif</span>
+</code></pre>
+<p>Ring buffer (SPSC, lock-free khi một ISR ghi, main đọc, độ dài lũy thừa 2):</p>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">;</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">head</span><span class="p">,</span><span class="w"> </span><span class="n">tail</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">rb_t</span><span class="p">;</span>
+
+<span class="kt">bool</span><span class="w"> </span><span class="nf">rb_put</span><span class="p">(</span><span class="n">rb_t</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">head</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(((</span><span class="n">h</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1u</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">mask</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">tail</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w">   </span><span class="c1">// đầy</span>
+<span class="w">    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">h</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">h</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1u</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">mask</span><span class="p">;</span><span class="w">                        </span><span class="c1">// ghi head sau cùng</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kt">bool</span><span class="w"> </span><span class="nf">rb_get</span><span class="p">(</span><span class="n">rb_t</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">tail</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">head</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w">                      </span><span class="c1">// rỗng</span>
+<span class="w">    </span><span class="o">*</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">t</span><span class="p">];</span>
+<span class="w">    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">tail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1u</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">mask</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Lưu ý: SPSC an toàn trên Cortex-M vì ghi 32 bit là atomic và chỉ một bên sửa mỗi chỉ số; khi nhiều producer hoặc có cache/đa lõi cần barrier (Module 18, 21).</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Chưa áp dụng. Chuẩn bị: đọc <code>stm32f4xx_hal_uart.c</code> tìm cách HAL xử lý buffer nhận (<code>pRxBuffPtr</code>, <code>RxXferCount</code>); đối chiếu với ring buffer tự viết ở lab 02 và ghi lại 3 khác biệt.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<blockquote>
+<p>Bộ lab chạy được trên PC (spec, test, lời giải, 10 ví dụ UB): <a href="../../labs/module-02/export/README.html"><code>labs/module-02</code></a>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Bit manipulation library</td>
+<td>Xem Module 01.1; thêm <code>bits_count</code>, <code>bits_reverse</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td>Ring buffer SPSC</td>
+<td>Test đầy/rỗng/quay vòng; test đồng thời hai thread (pthread) không mất byte trong 10⁷ lần</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Generic driver bằng function pointer + mock</td>
+<td>Cùng test chạy với <code>uart_mock_ops</code></td>
+</tr>
+<tr>
+<td>04</td>
+<td>Memory pool allocator (khối cố định)</td>
+<td><code>alloc/free</code> O(1); phát hiện double-free; không phân mảnh</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Register simulation (<code>fake_gpioa</code>)</td>
+<td>Driver GPIO host-test đọc/ghi đúng thanh ghi giả</td>
+</tr>
+<tr>
+<td>06</td>
+<td>UART packet parser (SOF, LEN, PAYLOAD, CRC)</td>
+<td>Chịu được byte rác, gói bị cắt, 2 gói liền nhau</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Circular DMA buffer simulation (half/full callback)</td>
+<td>Không mất/trùng dữ liệu khi &quot;DMA&quot; chạy luồng riêng</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Chạy <code>cppcheck</code> + <code>clang-tidy</code> trên lab 01–07</td>
+<td>Không còn cảnh báo, hoặc có ghi deviation</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Fake cho driver ở lab 03 (viết tay hoặc FFF) và bật CI cơ bản cho repo portfolio</td>
+<td>Test được ca lỗi bus và short write; CI xanh, và đã thử làm đỏ một lần</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab</strong> (test và lời giải chạy được nằm trong <code>labs/module-02</code>):</p>
+<ol>
+<li>
+<p><em>Bit:</em> <code>bits_rotl(x, n)</code> phải đúng với <code>n = 0</code> và <code>n ≥ 32</code>; chỉ cần <code>n &amp;= 31</code> và <code>(x &lt;&lt; n) | (x &gt;&gt; ((0u - n) &amp; 31u))</code>. Công thức ngây thơ <code>x &gt;&gt; (32 - n)</code> là UB khi <code>n = 0</code>.</p>
+</li>
+<li>
+<p><em>Ring buffer:</em> sức chứa là <code>size − 1</code> (chừa một ô để phân biệt đầy/rỗng). Test hai luồng 10⁷ byte chạy được trong chưa tới một giây trên PC. Lưu ý: đổi <code>release</code> thành <code>relaxed</code> vẫn qua trên x86 (bộ nhớ mạnh), nên test này <em>không</em> chứng minh thứ tự bộ nhớ đúng; cần ARM hoặc ThreadSanitizer.</p>
+</li>
+<li>
+<p><em>Driver + mock:</em> điểm khó là <code>write</code> trả về ít hơn yêu cầu (&quot;short write&quot;) và trả 0 mãi (phải báo lỗi, không lặp vô hạn).</p>
+</li>
+<li>
+<p><em>Pool:</em> lưu chỉ số khối kế tiếp ngay trong khối rỗng (danh sách tự do) và bitmap &quot;đang dùng&quot; để bắt double-free và con trỏ ngoài vùng/lệch khối.</p>
+</li>
+<li>
+<p><em>GPIO giả:</em> mọi thao tác xóa-rồi-ghi trên trường 2 bit (<code>MODER</code>, <code>PUPDR</code>...) chỉ được đổi đúng chân đó; kiểm tra bằng cách đặt thanh ghi toàn 1 rồi so sánh phần còn lại. <code>set/clear/toggle</code> chỉ ghi <code>BSRR</code>, không đọc-sửa-ghi <code>ODR</code>.</p>
+</li>
+<li>
+<p><em>Parser:</em> khi ứng viên gói hỏng (CRC sai, LEN &gt; max), bỏ <strong>một</strong> byte đầu rồi quét lại, đừng bỏ cả cụm; nếu không, gói tốt nằm ngay sau gói hỏng sẽ bị nuốt.</p>
+</li>
+<li>
+<p><em>DMA mô phỏng:</em> callback chỉ đặt cờ (<code>atomic_fetch_or</code>); xử lý trong vòng lặp chính. Phát hiện overrun khi cờ cũ chưa được xử lý mà cờ mới về.</p>
+</li>
+<li>
+<p><em>Phân tích tĩnh:</em> nếu chưa cài cppcheck/clang-tidy, dùng <code>-DLABS_STRICT=ON</code> (<code>-fanalyzer</code>) và sanitizer qua WSL; ghi rõ công cụ đã dùng.</p>
+</li>
+<li>
+<p><em>Mock và CI:</em> bắt đầu từ pipeline chỉ build + test, thêm từng bước một; ghim phiên bản công cụ (ảnh runner, tag của Unity) để kết quả không đổi theo thời gian.</p>
+</li>
+</ol>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Tìm UB trong 10 đoạn code cho sẵn; chứng minh bằng <code>-fsanitize=undefined,address</code>.</li>
+<li>Viết <code>printf</code> tối giản (chỉ <code>%d %u %x %s</code>) không dùng heap.</li>
+<li>So sánh <code>memcpy</code>, vòng lặp byte, vòng lặp word về số chu kỳ (mô phỏng bằng <code>-O2</code> assembly).</li>
+<li>Thêm kiểm tra <code>static_assert(sizeof(pkt_hdr_t) == 6)</code> và dùng <code>__attribute__((packed))</code> đúng chỗ; giải thích rủi ro của packed.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích volatile, alignment, endianness, linkage</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự viết ring buffer, pool, parser</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm và sửa UB, lỗi tràn, lỗi aliasing trong code cho trước</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Thư viện có API ổn định, test, tài liệu, qua static analysis</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L4 (module trọng tâm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em><code>uint8_t a = 200, b = 100; uint8_t c = a + b;</code> ra bao nhiêu và vì sao?</em> 44: <code>a + b</code> tính ở <code>int</code> = 300, ép về 8 bit giữ <code>300 mod 256</code>.</li>
+<li><em>Struct <code>{uint8_t a; uint16_t b; uint8_t c;}</code> có <code>sizeof</code> bao nhiêu và đổi thứ tự thế nào để nhỏ nhất?</em> 6 (1 + 1 đệm + 2 + 1 + 1 đệm); đổi thành <code>{uint16_t b; uint8_t a; uint8_t c;}</code> còn 4.</li>
+<li><em>Vì sao <code>counter++</code> trong ISR và main có thể mất lần đếm dù <code>counter</code> là <code>volatile</code>?</em> Phép <code>++</code> là đọc-cộng-ghi 3 lệnh; ISR xen giữa thì bản ghi sau đè kết quả của ISR.</li>
+<li><em>Một hàm nhận <code>uint8_t buf[]</code>. Trong thân hàm <code>sizeof(buf)</code> bằng bao nhiêu?</em> Bằng kích thước con trỏ (4 trên Cortex-M), vì mảng suy biến thành con trỏ; phải truyền độ dài riêng.</li>
+<li><em>Cho 4 byte <code>{0x00, 0x00, 0x01, 0x02}</code> từ giao thức big-endian. Giá trị <code>uint32_t</code>?</em> <code>0x00000102</code> = 258, đọc bằng <code>load_be32</code>, không ép con trỏ.</li>
+<li><em>Vì sao <code>if (a + 1 &lt; a)</code> không bắt được tràn của <code>int a</code>?</em> Tràn có dấu là UB; compiler suy ra biểu thức luôn sai và có thể xóa nhánh.</li>
+</ol>
+
+</body>
+</html>

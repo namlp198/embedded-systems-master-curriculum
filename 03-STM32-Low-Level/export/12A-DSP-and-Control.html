@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 12A. Digital Signal Processing &amp; Control for Embedded</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-12a-digital-signal-processing--control-for-embedded">Module 12A. Digital Signal Processing &amp; Control for Embedded</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~40 giờ · <strong>Tiên quyết:</strong> Module 01, 11, 12</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> thư viện filter và PID có unit test trên host, so với dữ liệu tham chiếu sinh bằng Python; đồ thị đáp ứng bước của vòng điều khiển tốc độ.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Bộ lọc FIR/IIR fixed-point khớp bản <code>double</code> Python với sai số ≤ 2 LSB (Q15) trên tín hiệu thử.</li>
+<li>PID rời rạc chạy trong ISR với chu kỳ cố định, jitter ≤ 2 µs, không windup (kiểm chứng bằng bão hòa có chủ đích).</li>
+<li>Vòng điều khiển tốc độ DC motor: overshoot ≤ 15%, thời gian xác lập ≤ 200 ms (hoặc theo requirement bạn đặt).</li>
+</ul>
+<p>Module này là nền tảng cho Module 17 (điều khiển động cơ đa nhiệm), Project 04 (BLDC) và Project 09 (Robot DCU).</p>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Hiểu tín hiệu rời rạc, Nyquist, aliasing, đáp ứng tần số.</li>
+<li>Thiết kế và triển khai FIR/IIR (biquad) fixed-point và float.</li>
+<li>Dùng CMSIS-DSP và so sánh với code tự viết.</li>
+<li>Triển khai PID rời rạc với anti-windup, lọc thành phần D, tần số cố định.</li>
+<li>Hiểu cascade control; nắm khái niệm FOC (mức awareness).</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 01 (fixed-point, sampling), Module 11 (encoder, PWM), Module 12 (ADC lấy mẫu đều).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-dsp-căn-bản">3.1. DSP căn bản</h3>
+<ul>
+<li>Tín hiệu rời rạc <code>x[n]</code>; tần số chuẩn hóa <code>ω = 2π·f/f_s</code>; Nyquist <code>f &lt; f_s/2</code>.</li>
+<li><strong>LTI:</strong> đầu ra = tích chập đầu vào với đáp ứng xung <code>h[n]</code>.</li>
+<li><strong>FIR:</strong> <code>y[n] = Σ b_k·x[n−k]</code> — luôn ổn định, pha tuyến tính nếu đối xứng, cần nhiều hệ số.</li>
+<li><strong>IIR:</strong> <code>y[n] = Σ b_k·x[n−k] − Σ a_k·y[n−k]</code> — ít hệ số, có thể mất ổn định; triển khai bằng các biquad cascade.</li>
+</ul>
+<p><strong>Ý nghĩa thực tế.</strong> Một bộ lọc số là phép tính chạy mỗi khi có mẫu mới: <code>y[n]</code> tính từ vài mẫu gần nhất. <em>Nyquist</em>: để tái dựng được tín hiệu tần số <code>f</code>, cần <code>f_s &gt; 2f</code>; thành phần tần số cao hơn <code>f_s/2</code> không biến mất mà <em>gập về</em> tần số thấp (aliasing, ví dụ 900 Hz ở <code>f_s = 1 kHz</code> thành 100 Hz, Module 01); nên anti-alias analog <em>trước</em> ADC là bắt buộc, lọc số không sửa được.</p>
+<p><strong>FIR hay IIR.</strong> FIR: ổn định tuyệt đối, pha tuyến tính (đối xứng hệ số), nhưng cần nhiều hệ số: FIR 32 tap = 32 phép nhân-cộng mỗi mẫu. IIR (biquad): rất ít hệ số cho cùng độ dốc (một biquad bậc 2 ≈ 5 phép nhân) nhưng có phản hồi nên có thể mất ổn định khi lượng tử hóa hệ số sai và pha phi tuyến. Quy tắc chọn: cần pha tuyến tính (đo lường, âm thanh) hoặc ổn định tuyệt đối → FIR; cần nhẹ và đáp ứng nhanh cho điều khiển → IIR bậc thấp (biquad), <em>không bao giờ</em> đặt IIR bậc cao ở dạng trực tiếp (dùng cascade biquad/SOS).</p>
+<h3 id="32-bộ-lọc-đơn-giản">3.2. Bộ lọc đơn giản</h3>
+<ul>
+<li>Moving average N điểm: FIR đều; tần số cắt ≈ <code>0.443·f_s/N</code>.</li>
+<li><strong>EMA:</strong> <code>y[n] = y[n−1] + α·(x[n] − y[n−1])</code>, <code>α = 1 − e^(−2π·f_c/f_s)</code> ≈ <code>2π·f_c/f_s</code>.</li>
+<li><strong>Median N điểm:</strong> loại outlier (xung nhọn) mà không làm tròn cạnh.</li>
+</ul>
+<p><strong>Số liệu đã tính.</strong> Moving average N điểm: tần số cắt −3 dB ≈ <code>0.443·f_s/N</code>. Ở <code>f_s = 1 kHz</code>: N = 4 → 111 Hz, N = 8 → 55 Hz, N = 16 → 28 Hz. Độ trễ nhóm của MA là <code>(N−1)/2</code> mẫu (N = 16 trễ 7.5 ms): đánh đổi trực tiếp giữa nhiễu và độ trễ (Lab 12A.5 yêu cầu trễ &lt; 20 ms).</p>
+<p>EMA: <code>α = 1 − e^(−2π f_c/f_s)</code>; với <code>f_s = 1 kHz</code>: <code>f_c = 10 Hz → α = 0.0609</code>, <code>50 Hz → 0.2696</code>, <code>100 Hz → 0.4665</code>. Công thức xấp xỉ <code>α ≈ 2π f_c/f_s</code> đúng khi <code>f_c ≪ f_s</code> (cho 0.0628 ở 10 Hz nhưng 0.628 ở 100 Hz: sai lớn). EMA chỉ cần một biến trạng thái và một phép nhân: lý tưởng cho MCU, nhưng <em>đáp ứng bước</em> không phẳng như MA (dư lượng giảm theo mũ). Median 3–5 điểm loại gai đơn (nhiễu xung) mà MA/EMA chỉ làm mờ đi: xếp trước EMA khi cảm biến có gai.</p>
+<h3 id="33-biquad-direct-form-ii-transposed">3.3. Biquad (Direct Form II Transposed)</h3>
+<pre><code>y[n] = b0·x[n] + z1
+z1   = b1·x[n] − a1·y[n] + z2
+z2   = b2·x[n] − a2·y[n]
+</code></pre>
+<p>Hệ số thiết kế bằng Python (<code>scipy.signal.butter(2, fc/(fs/2), output='sos')</code>), chuyển sang Q-format (Q14, hoặc Q20 với bộ tích lũy 64 bit; dùng dịch hệ số khi |a| &gt; 1).</p>
+<p><strong>Ví dụ thiết kế biquad Butterworth 100 Hz ở 1 kHz (đã tính bằng biến đổi song tuyến).</strong> Với <code>K = tan(π·fc/fs)</code>, <code>Q = 1/√2</code>, <code>n = 1/(1 + K/Q + K²)</code>: <code>b0 = K²·n = 0.06746</code>, <code>b1 = 2·b0 = 0.13491</code>, <code>b2 = b0</code>, <code>a1 = 2(K²−1)·n = −1.14298</code>, <code>a2 = (1 − K/Q + K²)·n = 0.41280</code>. Độ lợi DC <code>(b0+b1+b2)/(1+a1+a2) = 1.000</code> ✓. Lưu ý <code>|a1| &gt; 1</code>: <strong>Q15 (−1…1) không biểu diễn được</strong> (<code>a1</code> sẽ là −37453 &gt; giới hạn int16); dùng Q14 (−2…2) hoặc chia hệ số.</p>
+<p><strong>Quy ước dấu.</strong> Công thức trên dùng <code>y[n] = b0x + z1; z1 = b1x − a1y + z2; z2 = b2x − a2y</code> (dấu trừ trước <code>a</code>), khớp <code>scipy.signal.sosfilt</code>. <code>arm_biquad_cascade_df1_q15</code> của CMSIS dùng quy ước <em>cộng</em> <code>+a1·y</code>: nên <em>đổi dấu</em> <code>a1, a2</code> khi chuyển hệ số; đây là lỗi hay gặp khiến bộ lọc nổ (không ổn định).</p>
+<h3 id="34-pid-rời-rạc">3.4. PID rời rạc</h3>
+<pre><code>e[k] = r[k] − y[k]
+u[k] = Kp·e[k] + Ki·Ts·Σe + Kd·(e[k] − e[k−1]) / Ts
+</code></pre>
+<ul>
+<li><strong>Anti-windup:</strong> kẹp tích phân (clamp) hoặc back-calculation khi <code>u</code> bão hòa.</li>
+<li><strong>Derivative on measurement</strong> (không trên error) để tránh đột biến khi đổi setpoint; lọc thành phần D bằng EMA.</li>
+<li>Chu kỳ <code>Ts</code> cố định (timer ISR) — jitter của Ts làm sai Ki, Kd.</li>
+</ul>
+<h3 id="35-cascade-control">3.5. Cascade control</h3>
+<p>Vòng trong nhanh (dòng, ~10–20 kHz) → vòng giữa (tốc độ, ~1 kHz) → vòng ngoài (vị trí, ~100–200 Hz). Mỗi vòng ngoài nhanh hơn vòng trong ≥ 5–10 lần băng thông.</p>
+<p><strong>Giải thích đoạn PID.</strong> Số hạng I tích lũy <code>ki·Ts·e</code> (nhân sẵn <code>ki·Ts</code> nên đổi <code>ki</code> khi chạy không làm nhảy <code>i_term</code>), kẹp trong giới hạn đầu ra. D tính trên <em>đo lường</em> với dấu trừ (<code>d_raw = −Δmeas/Ts</code>) nên đổi setpoint không sinh gai; lọc EMA <code>d_alpha</code>. Dạng này tương đương PID chuẩn <code>Kp(e + (1/Ti)∫e + Td·de/dt)</code> với <code>ki = Kp/Ti</code>, <code>kd = Kp·Td</code> (khác nhau ở cách chia, cần nhớ khi chỉnh theo Ziegler–Nichols).</p>
+<p><strong>Anti-windup: chứng minh bằng mô phỏng.</strong> Mô hình bậc 1 (<code>τ = 0.1 s</code>, độ lợi 1), <code>Kp = 2</code>, <code>Ki = 20</code>, đầu ra bị chặn ±1. Setpoint 2.0 (không đạt được) trong 1 s rồi hạ về 0.5. <em>Không kẹp tích phân:</em> <code>i_term</code> tăng không giới hạn trong giai đoạn bão hòa nên sau khi hạ setpoint, đầu ra vẫn <em>kẹt ở 1.0</em> hơn 2 s (tích phân phải &quot;xả&quot; hết). <em>Có kẹp:</em> về 0.5 trong khoảng 148 ms. Đây là lý do cơ bản của anti-windup (kết quả từ mô phỏng của tôi, không phải đo thật). Cách khác: back-calculation (<code>i_term += Kb·(u_sat − u)·Ts</code>) cho phản ứng mượt hơn clamp đơn giản.</p>
+<p><strong>Ziegler–Nichols: ví dụ.</strong> Giả sử đo <code>Ku = 8</code>, <code>Tu = 50 ms</code>: <code>Kp = 4.8</code>, <code>Ti = 25 ms</code>, <code>Td = 6.25 ms</code> → <code>Ki = Kp/Ti = 192</code>, <code>Kd = Kp·Td = 0.03</code>. Đây là <em>điểm xuất phát</em>, thường cho overshoot 25–50%: giảm <code>Kp</code>/tăng <code>Td</code> rồi chỉnh. Với encoder lượng tử hóa thô, D khuếch đại nhiễu nên giữ <code>Kd</code> nhỏ hoặc lọc mạnh.</p>
+<p><strong>Cascade: chọn tốc độ vòng.</strong> Mỗi vòng ngoài phải chậm hơn vòng trong ≥ 5–10 lần băng thông để vòng trong có thể coi như &quot;đạt ngay&quot;: ví dụ dòng 10 kHz (băng thông ~1 kHz), tốc độ 1 kHz (băng thông ~100 Hz), vị trí 100 Hz (băng thông ~10 Hz).</p>
+<h3 id="36-mô-hình-dc-motor-tóm-tắt">3.6. Mô hình DC motor (tóm tắt)</h3>
+<p><code>J·dω/dt = Kt·i − B·ω − τ_load</code>; <code>L·di/dt = V − R·i − Ke·ω</code>. Thường xấp xỉ bậc 1 cho vòng tốc độ: <code>G(s) ≈ K/(τs + 1)</code>. Nhận dạng bằng đáp ứng bước.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-fixed-point-q15">4.1. Fixed-point Q15</h3>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="n">b0</span><span class="p">,</span><span class="n">b1</span><span class="p">,</span><span class="n">b2</span><span class="p">,</span><span class="n">a1</span><span class="p">,</span><span class="n">a2</span><span class="p">;</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">z1</span><span class="p">,</span><span class="n">z2</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">biquad_q15_t</span><span class="p">;</span>
+
+<span class="n">q15_t</span><span class="w"> </span><span class="nf">biquad_q15</span><span class="p">(</span><span class="n">biquad_q15_t</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">b0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">z1</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">z1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">b1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">a1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">z2</span><span class="p">;</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">z2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">b2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">a2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">q15_sat</span><span class="p">(</span><span class="n">y</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p>Hệ số lớn hơn 1 cần định dạng Q2.13 hoặc dịch hệ số (post-shift như <code>arm_biquad_cascade_df1_q15</code>). Dùng bộ tích lũy 32 bit hoặc 64 bit để tránh tràn.</p>
+<p><strong>Lượng tử hóa biquad: số liệu thật.</strong> Mô phỏng bộ lọc Butterworth ở trên với sin 50 Hz biên độ 8000 cộng nhiễu ±500 (đầu vào int16), so sánh với bản float. <em>Triển khai như đoạn ở trên</em>: <code>y</code> cắt về số nguyên rồi đưa vào phản hồi <code>a1·y</code>: sai số cực đại ≈ <strong>4.4 LSB</strong> ở hệ số Q14 và ≈ <strong>3.6 LSB</strong> ngay cả khi hệ số Q20 hoặc Q29 (sai số do <code>y</code> bị cắt, không phải do hệ số). <em>Giữ độ chính xác trong phản hồi</em> (dùng <code>yq = b0·x + z1</code> còn nguyên bit phân số trong <code>z</code>): sai số còn ≈ 2.1 LSB ở Q14, ≈ 1.06 LSB ở Q16 và <strong>≈ 1.0 LSB từ Q18 đến Q24</strong>. Chọn Q20 làm điểm cân bằng: tích <code>a·yq</code> lớn nhất vào cỡ 2⁵³ (vừa <code>int64_t</code>); <em>Q29 sẽ tràn</em> (≈ 2⁷¹). Hệ quả cho Lab 12A.1 (tiêu chí ≤ 2 LSB): dùng hệ số khoảng Q20, bộ tích lũy 64 bit và giữ phần phân số của <code>y</code> trong phản hồi; hoặc dùng <code>arm_biquad_cascade_df1_q31</code>/float32. Đây cũng là lý do float32 thường là mặc định trên M4F: chính xác và đủ nhanh nhờ FPU.</p>
+<p><strong>Đường dẫn mã sửa:</strong></p>
+<pre><code><span class="cm">/* S = 20; yq = b0*x + z1 giữ ở Q(S) trong int64; chỉ cắt khi xuất */</span>
+<span class="kt">int64_t</span><span class="w"> </span><span class="n">yq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int64_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">b0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">z1</span><span class="p">;</span>
+<span class="kt">int32_t</span><span class="w"> </span><span class="n">y</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)(</span><span class="n">yq</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">S</span><span class="p">);</span>
+<span class="n">f</span><span class="o">-&gt;</span><span class="n">z1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int64_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">b1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">((</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">a1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">yq</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">S</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">z2</span><span class="p">;</span>
+<span class="n">f</span><span class="o">-&gt;</span><span class="n">z2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int64_t</span><span class="p">)</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">b2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">((</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">a2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">yq</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">S</span><span class="p">);</span>
+</code></pre>
+<p>(Ý tưởng đã kiểm bằng mô phỏng Python với <code>S = 20</code>; bản C bằng <code>int64_t</code> chưa được biên dịch/chạy trong tài liệu này: chạy test host so với float trước khi dùng.)</p>
+<h3 id="42-cmsis-dsp">4.2. CMSIS-DSP</h3>
+<p><code>arm_fir_f32</code>, <code>arm_biquad_cascade_df2T_f32</code>, <code>arm_pid_f32</code>, <code>arm_rfft_fast_f32</code>. Tận dụng FPU và lệnh SIMD/MAC của M4. Đo chu kỳ bằng DWT để so với C thuần.</p>
+<p><strong>Chọn CMSIS-DSP hay tự viết.</strong> CMSIS-DSP tối ưu bằng lệnh DSP/SIMD của M4 (<code>SMLAD</code>: hai phép nhân-cộng 16 bit trong một lệnh) nên thường nhanh hơn C thuần vài lần, đã được kiểm chứng kỹ và có sẵn FFT. Tự viết có lợi để <em>hiểu</em> và khi cần kiểm soát bộ nhớ/độ chính xác. Quy trình đo công bằng (Lab 12A.2): cùng dữ liệu, cùng <code>-O2</code>, đo bằng DWT nhiều lần, ghi chu kỳ/mẫu cho FIR 32 tap và 4 biquad; thử cả float32 và Q15/Q31; đừng giả định số liệu của thư viện cho chip khác.</p>
+<h3 id="43-tuning-pid">4.3. Tuning PID</h3>
+<ol>
+<li>Đặt Ki = Kd = 0, tăng Kp đến khi dao động nhẹ (Ku, chu kỳ Tu).</li>
+<li>Ziegler–Nichols: <code>Kp = 0.6·Ku</code>, <code>Ti = Tu/2</code>, <code>Td = Tu/8</code> — điểm khởi đầu, thường cần chỉnh lại.</li>
+<li>Đo đáp ứng bước: overshoot, rise time, settling time, steady-state error.</li>
+</ol>
+<h3 id="44-jitter-và-độ-trễ">4.4. Jitter và độ trễ</h3>
+<p>Độ trễ tính toán + độ trễ cập nhật PWM = <strong>độ trễ vòng điều khiển</strong>, làm giảm biên pha. Thiết kế: đọc ADC/encoder → tính → cập nhật PWM đều đặn trong cùng ISR timer; ghi lại thời gian thực thi (WCET) &lt; 50% chu kỳ.</p>
+<p><strong>Độ trễ của vòng điều khiển, ví dụ.</strong> Vòng tốc độ 1 kHz: đọc encoder lúc đầu ISR (tại <code>t0</code>), tính PID (WCET ví dụ 20 µs), ghi CCR; do <em>preload</em>, giá trị mới chỉ có hiệu lực ở UEV kế (tối đa 1 chu kỳ PWM ≈ 50 µs ở 20 kHz). Tổng trễ ≈ <code>20 µs + ≤ 50 µs</code> so với chu kỳ 1000 µs: nhỏ, nhưng với vòng dòng 10–20 kHz (chu kỳ 50–100 µs) trễ này <em>chiếm đáng kể</em>, nên cần kỹ thuật như tính trước (feed-forward), cập nhật hai lần/chu kỳ center-aligned (Module 11 Mục 4.4). Quy tắc thực nghiệm: đo WCET (DWT) và giữ dưới 50% chu kỳ.</p>
+<p><strong>Jitter của <code>Ts</code>.</strong> PID giả định <code>Ts</code> cố định. Nếu ISR bị trễ ngẫu nhiên (ngắt khác) thì <code>ki·Ts·e</code> và <code>kd/Ts</code> sai lệch; với jitter ±5% thường chấp nhận được, ±30% gây dao động (Lab 12A.4). Luôn kích vòng điều khiển bằng timer phần cứng ưu tiên cao, đừng bằng <code>HAL_Delay</code>.</p>
+<h3 id="45-foc-awareness">4.5. FOC (awareness)</h3>
+<p>Clarke (abc→αβ), Park (αβ→dq theo góc rotor), PI cho <code>i_d</code>, <code>i_q</code>, Park⁻¹, SVPWM. Cần đo dòng pha đồng bộ PWM và góc rotor (encoder/Hall/observer). Học sâu ở Project 04 hoặc dùng ST Motor Control SDK để tham khảo.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>ISR TIM6 1 kHz: đọc tốc độ từ encoder (TIM3), chạy PID, ghi CCR của TIM2/TIM1.</li>
+<li>Đo thời gian ISR bằng DWT và GPIO.</li>
+<li>Lọc tốc độ bằng EMA hoặc biquad; so sánh nhiễu.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">kp</span><span class="p">,</span><span class="w"> </span><span class="n">ki</span><span class="p">,</span><span class="w"> </span><span class="n">kd</span><span class="p">,</span><span class="w"> </span><span class="n">ts</span><span class="p">,</span><span class="w"> </span><span class="n">i_term</span><span class="p">,</span><span class="w"> </span><span class="n">prev_meas</span><span class="p">,</span><span class="w"> </span><span class="n">out_min</span><span class="p">,</span><span class="w"> </span><span class="n">out_max</span><span class="p">,</span><span class="w"> </span><span class="n">d_filt</span><span class="p">,</span><span class="w"> </span><span class="n">d_alpha</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">pid_ctrl_t</span><span class="p">;</span>
+
+<span class="kt">float</span><span class="w"> </span><span class="nf">pid_update</span><span class="p">(</span><span class="n">pid_ctrl_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">setpoint</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">meas</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">setpoint</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">meas</span><span class="p">;</span>
+<span class="w">    </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">i_term</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">ki</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">ts</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">e</span><span class="p">;</span>
+<span class="w">    </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">i_term</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CLAMP</span><span class="p">(</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">i_term</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">out_min</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">out_max</span><span class="p">);</span><span class="w">              </span><span class="c1">// anti-windup (clamp)</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">d_raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="p">(</span><span class="n">meas</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">prev_meas</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">ts</span><span class="p">;</span><span class="w">                      </span><span class="c1">// D trên đo lường</span>
+<span class="w">    </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">d_filt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">d_alpha</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">d_raw</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">d_filt</span><span class="p">);</span>
+<span class="w">    </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">prev_meas</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">meas</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">kp</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">i_term</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">kd</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">d_filt</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">CLAMP</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">out_min</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">out_max</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p><code>CLAMP(x, lo, hi)</code> định nghĩa bằng <code>static inline</code> (tránh macro đánh giá hai lần). Tên kiểu <code>pid_ctrl_t</code> thay vì <code>pid_t</code> để không trùng POSIX khi test trên host. Triển khai trong ISR timer; setpoint và tham số dùng chung với main phải được bảo vệ (Module 10).</p>
+<p><strong>Lưu ý khi chuyển PID sang host test.</strong> Hàm <code>pid_update</code> thuần (không dùng thanh ghi) nên chạy được trên PC: viết test với <em>mô hình plant giả</em> (bậc 1: <code>y += Ts/τ·(K·u − y)</code>) để kiểm: (1) đáp ứng bước đạt setpoint, sai số tĩnh ≈ 0; (2) overshoot/ settling trong giới hạn; (3) bão hòa không gây windup (so sánh trước/sau khi hạ setpoint); (4) đầu ra luôn trong [min, max]; (5) hành vi với <code>ts</code> biên. Dùng đúng các test này làm tiêu chí L3/L4. Cẩn thận với <code>float</code> bằng nhau: so sánh có dung sai (<code>TEST_ASSERT_FLOAT_WITHIN</code>).</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Không có HAL cho DSP/PID; so sánh với CMSIS-DSP (<code>arm_pid_f32</code>, <code>arm_fir_f32</code>): độ chính xác, số chu kỳ, kích thước code. ST Motor Control SDK là tham khảo kiến trúc.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12A.1</td>
+<td>Thiết kế FIR/IIR bằng Python, triển khai fixed-point trên MCU</td>
+<td>Sai số ≤ 2 LSB so với Python trên cùng bộ dữ liệu</td>
+</tr>
+<tr>
+<td>12A.2</td>
+<td>Đo thời gian: C thuần vs CMSIS-DSP</td>
+<td>Bảng chu kỳ/mẫu cho FIR 32 tap, biquad ×4</td>
+</tr>
+<tr>
+<td>12A.3</td>
+<td>PID tốc độ DC motor với encoder</td>
+<td>Overshoot ≤ 15%, settling ≤ 200 ms</td>
+</tr>
+<tr>
+<td>12A.4</td>
+<td>Ảnh hưởng jitter chu kỳ điều khiển</td>
+<td>Đồ thị đáp ứng với Ts ổn định và có jitter cố ý</td>
+</tr>
+<tr>
+<td>12A.5</td>
+<td>Median + EMA cho dữ liệu cảm biến nhiễu</td>
+<td>Giảm σ ≥ 4× mà không làm trễ quá 20 ms</td>
+</tr>
+<tr>
+<td>12A.6</td>
+<td>(Tùy chọn) cascade dòng → tốc độ</td>
+<td>Giới hạn dòng hoạt động khi kẹt motor</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>12A.1:</em> thiết kế bằng Python (scipy nếu có, hoặc công thức song tuyến như trên), xuất hệ số, chạy cùng bộ dữ liệu bằng Python float (chuẩn) và trên MCU; so sánh từng mẫu (tối đa trị tuyệt đối sai khác). Nếu sai số &gt; 2 LSB, xem phần &quot;Lượng tử hóa biquad&quot;.</li>
+<li><em>12A.2:</em> khung đo DWT như Module 05; lặp 1000 lần và lấy trung bình; ghi cả kích thước code.</li>
+<li><em>12A.3:</em> nhận dạng bước trước (Thử thách 2) để chọn <code>Kp, Ki</code> khởi đầu; đo overshoot/ settling bằng dữ liệu UART (CSV) và Python.</li>
+<li><em>12A.4:</em> thêm trễ ngẫu nhiên có chủ đích (ví dụ busy-wait ngẫu nhiên trong ISR) để tạo jitter ±10%, ±30%, ±50% và vẽ đáp ứng.</li>
+<li><em>12A.5:</em> so sánh σ trước/sau; đo độ trễ bằng đáp ứng bước (thời điểm đạt 50%); báo cáo <code>σ_reduction</code> và <code>delay</code>.</li>
+<li><em>12A.6:</em> giới hạn dòng bằng cách kẹp đầu ra của vòng trong và/hoặc setpoint dòng của vòng tốc độ khi <code>|i| &gt; i_max</code>; thử kẹt motor bằng tay (cẩn thận quá nhiệt).</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Đo đáp ứng tần số của bộ lọc thực (quét sin bằng DAC → ADC) và so với lý thuyết.</li>
+<li>Viết bộ nhận dạng đơn giản: từ đáp ứng bước tự tính K và τ, gợi ý Kp/Ki ban đầu.</li>
+<li>Cài PID gain scheduling theo tốc độ; xử lý chuyển chế độ (bumpless transfer).</li>
+<li>Kết hợp gia tốc kế + con quay bằng complementary filter, so sánh với dữ liệu tham chiếu.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích FIR/IIR, aliasing, anti-windup, cascade</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự triển khai filter và PID chạy đúng chu kỳ</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm nguyên nhân dao động/windup/jitter bằng đo</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Thư viện filter/PID có test, API, tài liệu, dùng trong Project 04</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>EMA <code>f_c = 20 Hz</code>, <code>f_s = 1 kHz</code>: <code>α</code> chính xác?</em> <code>1 − e^(−2π·0.02) = 0.118</code>.</li>
+<li><em>Moving average 16 điểm ở <code>f_s = 1 kHz</code>: tần số cắt và độ trễ nhóm?</em> ≈ 27.7 Hz; 7.5 ms.</li>
+<li><em>Vì sao <code>a1 = −1.14</code> không dùng được ở Q15?</em> Q15 biểu diễn |x| &lt; 1; cần Q14 hoặc Q2.13.</li>
+<li><em>PID bão hòa 3 giây rồi setpoint đổi: đầu ra vẫn kẹt. Nguyên nhân?</em> Windup tích phân; dùng clamp/back-calculation.</li>
+<li><em>Vì sao D tính trên đo lường?</em> Tránh gai khi setpoint đổi bước.</li>
+<li><em>Vòng ngoài cần chậm hơn vòng trong bao nhiêu?</em> ≥ 5–10 lần băng thông.</li>
+</ol>
+
+</body>
+</html>

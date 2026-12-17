@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 03. Digital Electronics</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-03-digital-electronics">Module 03. Digital Electronics</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~30 giờ · <strong>Tiên quyết:</strong> Module 01</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> báo cáo lab gồm tính toán linh kiện, ảnh dạng sóng và thời gian dội nút nhấn đo được trước/sau mạch chống dội.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Tính đúng điện trở hạn dòng LED, điện trở base/gate, điện trở pull-up (sai số ≤ 10% so với đáp án).</li>
+<li>Đọc được schematic của NUCLEO-F446RE: chỉ ra nút B1, LED LD2, MCO, SWD, nguồn 3V3.</li>
+<li>Đo và giải thích dạng sóng UART 8N1 trên logic analyzer.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Áp dụng định luật Ohm, Kirchhoff để tính mạch DC đơn giản.</li>
+<li>Chọn pull-up/pull-down, push-pull/open-drain cho từng tình huống.</li>
+<li>Hiểu mức logic CMOS/TTL, noise margin, tương thích 3.3 V/5 V.</li>
+<li>Thiết kế mạch chống dội nút nhấn bằng phần cứng và phần mềm.</li>
+<li>Hiểu flip-flop, setup/hold, metastability, clock.</li>
+<li>Dùng logic analyzer và oscilloscope cơ bản.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 01 (hệ cơ số, bitwise, tần số/chu kỳ).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-mạch-dc">3.1. Mạch DC</h3>
+<ul>
+<li>Ohm: <code>V = I·R</code>. Công suất <code>P = V·I = I²R</code>.</li>
+<li>Kirchhoff dòng (KCL): tổng dòng vào nút = 0. Kirchhoff áp (KVL): tổng áp quanh vòng = 0.</li>
+<li>Chia áp: <code>Vout = Vin · R2 / (R1 + R2)</code>.</li>
+<li>Tụ điện: <code>I = C·dV/dt</code>; hằng số thời gian RC: <code>τ = R·C</code>; sạc đến 63% sau τ, ~99% sau 5τ.</li>
+</ul>
+<p><strong>Ví dụ có số.</strong> Nút nhấn 10 kΩ kéo lên 3.3 V, khi nhấn nối xuống GND: dòng qua điện trở <code>I = 3.3 / 10k = 0.33 mA</code>, công suất <code>P = I²R ≈ 1.1 mW</code>; cả hai đều không đáng kể, nhưng với pull-up 1 kΩ dòng thành 3.3 mA và tốn pin vô ích khi giữ nút. <em>KCL</em> áp dụng khi chia dòng: LED 5 mA và điện trở bleeder 1 mA từ một nguồn cung tổng 6 mA. <em>KVL</em>: <code>3.3 V = V_R + V_LED</code> là cơ sở của công thức điện trở LED (Mục 4.1).</p>
+<p><strong>Chia áp bị &quot;tải&quot; kéo xuống.</strong> <code>R1 = R2 = 10 kΩ</code> từ 3.3 V cho 1.65 V không tải. Nối thêm tải 10 kΩ song song <code>R2</code> thì <code>R2' = 5 kΩ</code> và <code>Vout = 3.3·5/15 = 1.1 V</code>. Quy tắc: tải (hoặc trở kháng vào của ADC) phải lớn hơn <code>R2</code> ít nhất 10 lần nếu muốn sai số &lt; 10%.</p>
+<p><strong>Tụ và hằng số thời gian (RC).</strong> Sạc qua R từ 0 V đến Vin: <code>v(t) = Vin·(1 − e^(−t/RC))</code>. Với R = 10 kΩ, C = 100 nF: <code>τ = 1 ms</code>. Tại <code>t = τ</code> đạt 63% (2.09 V với Vin = 3.3 V), <code>t = 3τ</code> đạt 95%, <code>5τ</code> đạt 99.3%. Thời gian để đạt ngưỡng VIH = 0.7·3.3 = 2.31 V là <code>−τ·ln(1 − 0.7) = 1.2 ms</code>; xả từ 3.3 V xuống VIL = 0.99 V mất <code>−τ·ln(0.3) = 1.2 ms</code> (đối xứng với ngưỡng 30%/70%). Tụ &quot;chặn DC, cho AC đi qua&quot; và là kho năng lượng tức thời, nên được dùng để lọc nhiễu (Mục 4.3).</p>
+<h3 id="32-mức-logic">3.2. Mức logic</h3>
+<table>
+<thead>
+<tr>
+<th>Họ</th>
+<th>VIL max</th>
+<th>VIH min</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CMOS 3.3 V (STM32)</td>
+<td>≈ 0.3·VDD ≈ 1.0 V</td>
+<td>≈ 0.7·VDD ≈ 2.3 V</td>
+<td>Đọc đúng bảng &quot;I/O static characteristics&quot; trong datasheet</td>
+</tr>
+<tr>
+<td>TTL 5 V</td>
+<td>0.8 V</td>
+<td>2.0 V</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Chân &quot;FT&quot; (5 V tolerant) của STM32 chịu được 5 V khi cấu hình input; <strong>không</strong> có nghĩa là xuất ra 5 V.</p>
+<p><strong>Hiểu ngưỡng và lề nhiễu.</strong> Mỗi ngõ ra đảm bảo <code>VOH</code> (mức cao tối thiểu) và <code>VOL</code> (mức thấp tối đa); mỗi ngõ vào chấp nhận <code>VIH</code> (cao tối thiểu) và <code>VIL</code> (thấp tối đa). <strong>Lề nhiễu</strong> <code>NM_H = VOH − VIH</code>, <code>NM_L = VIL − VOL</code> là biên độ nhiễu cộng thêm mà tín hiệu chịu được trước khi bị đọc sai. CMOS có lề rất lớn (VOH gần VDD); TTL lề thấp hơn nên nhạy hơn với nhiễu.</p>
+<p><strong>Ghép nối 3.3 V ↔ 5 V.</strong></p>
+<ul>
+<li><em>5 V ra → chân 3.3 V vào:</em> nếu chân là FT (5 V tolerant) và ở chế độ input thì nối thẳng được (kiểm tra tên chân trong datasheet có ký hiệu FT); nếu không phải FT thì dùng chia áp (Challenge 2) hoặc bộ chuyển mức. <em>FT chỉ chịu 5 V khi VDD đang cấp:</em> khi MCU tắt mà 5 V vẫn vào, dòng chảy qua diode bảo vệ vào nguồn.</li>
+<li><em>3.3 V ra → chân 5 V vào:</em> VOH = 3.3 V vượt <code>VIH = 2.0 V</code> của TTL nên được; nhưng với CMOS 5 V có <code>VIH = 0.7·5 = 3.5 V</code> thì <strong>không đủ</strong>, cần bộ dịch mức (74LVC/74HCT, hoặc MOSFET BSS138 hai chiều như I2C).</li>
+<li><em>Chân 3.3 V không bao giờ xuất ra 5 V,</em> dù FT.</li>
+</ul>
+<p><strong>Điện áp vào tuyệt đối tối đa.</strong> Ngoài FT còn có <code>VIN max</code> (với F4: 5.5 V ở chân FT, VDD + 0.3 V ở chân không FT; đọc bảng Absolute maximum ratings của chip bạn dùng). Vượt quá, diode bảo vệ dẫn và có thể phá chân; dòng kẹp (injection) cũng bị giới hạn (vài mA).</p>
+<h3 id="33-cấu-hình-đầu-ra">3.3. Cấu hình đầu ra</h3>
+<ul>
+<li><strong>Push-pull:</strong> MOSFET trên kéo lên, MOSFET dưới kéo xuống; đẩy dòng cả hai chiều.</li>
+<li><strong>Open-drain:</strong> chỉ kéo xuống; cần pull-up ngoài; nhiều thiết bị dùng chung một dây được (wired-AND) như I2C.</li>
+</ul>
+<p><strong>Tại sao cần open-drain.</strong> Hai ngõ ra push-pull nối chung dây mà một bên ở mức cao, một bên ở mức thấp tạo ngắn mạch (VDD → GND qua hai MOSFET). Open-drain chỉ kéo xuống, mức cao do điện trở kéo lên; khi mọi thiết bị &quot;thả&quot;, dây lên cao, bất kỳ thiết bị nào kéo xuống thì dây xuống thấp (<strong>wired-AND</strong>), nên nhiều thiết bị dùng chung an toàn. Dùng cho I2C, ngắt chung, reset.</p>
+<p><strong>Cái giá: cạnh lên chậm.</strong> Cạnh lên là tụ dây nạp qua điện trở kéo lên, thời gian ~ <code>0.8473·Rp·Cb</code> (30% → 70%); cạnh xuống do MOSFET kéo nên nhanh. Rp nhỏ → cạnh nhanh nhưng dòng lớn khi kéo xuống (giới hạn bởi <code>IOL</code>); Rp lớn → tiết kiệm nhưng cạnh chậm, có thể vượt thời gian lên cho phép của I2C (1000 ns ở 100 kHz, 300 ns ở 400 kHz). Khoảng hợp lệ được tính trong <code>labs/module-03</code> (<code>pullup_i2c</code>): với 3.3 V, VOL 0.4 V, IOL 3 mA, Cb = 100 pF, tr = 1 µs thì Rp từ ~970 Ω đến ~11.8 kΩ; 4.7 kΩ và 10 kΩ đều nằm trong, còn bus nặng ở 400 kHz thường không có nghiệm và phải giảm điện dung dây.</p>
+<p><strong>Các chế độ chân STM32.</strong> <em>Input</em> (floating/pull-up/pull-down), <em>Output</em> (push-pull/open-drain, có tốc độ <code>OSPEEDR</code>), <em>Alternate function</em> (ngoại vi điều khiển chân), <em>Analog</em> (ngắt bộ đệm số, dùng cho ADC và để tiết kiệm điện khi chân không dùng). Tốc độ output (slew rate) càng thấp càng ít nhiễu phát xạ (EMI) và ringing; chỉ tăng khi tần số tín hiệu cần.</p>
+<h3 id="34-pull-uppull-down">3.4. Pull-up/pull-down</h3>
+<p>Input không nối (floating) đọc giá trị ngẫu nhiên. Pull-up 10 kΩ điển hình cho nút nhấn; pull-up nội của STM32 ≈ 30–50 kΩ (tra datasheet).</p>
+<p><strong>Vì sao chân floating nguy hiểm.</strong> Ngõ vào CMOS gồm cặp MOSFET P/N; khi điện áp ở khoảng giữa hai ngưỡng, cả hai cùng dẫn một phần và chảy dòng xuyên từ VDD xuống GND (&quot;shoot-through&quot;). Chân không nối còn bắt nhiễu từ môi trường (sờ tay vào cũng đổi mức), nên chương trình đọc giá trị ngẫu nhiên và tiêu thụ điện cao hơn bình thường. Chân không dùng: đặt <code>Analog</code>, hoặc output ở mức cố định, hoặc input có pull.</p>
+<p><strong>Chọn giá trị pull.</strong> Nhỏ hơn thì miễn nhiễu tốt hơn nhưng tốn dòng khi nút nhấn; lớn hơn thì tiết kiệm nhưng nhạy nhiễu và chậm (RC với điện dung chân + dây). Pull-up/pull-down nội của STM32 (~30–50 kΩ) đủ cho nút gần chip; dây dài hoặc môi trường nhiễu dùng pull-up ngoài 4.7–10 kΩ. Nhớ rằng pull-up nội <em>không đủ mạnh</em> cho I2C tốc độ cao.</p>
+<p><strong>Pull-up hay pull-down cho nút?</strong> Nút nối xuống GND + pull-up cho &quot;đọc 0 khi nhấn&quot; (active-low): phổ biến vì pull-up nội có sẵn, và điện áp trên nút về GND an toàn hơn. Nút trên NUCLEO (B1/PC13) là kiểu này theo tài liệu board. Phải đặt rõ quy ước trong code (<code>#define BTN_PRESSED 0</code>).</p>
+<h3 id="35-logic-tuần-tự">3.5. Logic tuần tự</h3>
+<ul>
+<li><strong>Latch</strong> nhạy theo mức, <strong>flip-flop</strong> nhạy theo cạnh clock.</li>
+<li><strong>Setup time</strong> t_su: dữ liệu phải ổn định trước cạnh clock; <strong>hold time</strong> t_h: giữ sau cạnh clock.</li>
+<li>Vi phạm → <strong>metastability</strong>: ngõ ra lơ lửng giữa 0 và 1 một thời gian.</li>
+<li>Đồng bộ tín hiệu bất đồng bộ vào miền clock: hai flip-flop nối tiếp.</li>
+</ul>
+<p><strong>Giản đồ thời gian.</strong> Flip-flop D lấy mẫu <code>D</code> tại cạnh lên clock. Trong cửa sổ <code>[−t_su, +t_h]</code> quanh cạnh, <code>D</code> phải <strong>đứng yên</strong>. Sau cạnh, <code>Q</code> ổn định sau <code>t_cq</code> (clock-to-output). Một đường tổ hợp giữa hai flip-flop phải thỏa <code>T_clk ≥ t_cq + t_comb + t_su</code> (cộng độ lệch clock); đây là giới hạn tần số tối đa của mạch số. <em>Vi phạm hold</em> (data đổi quá sớm sau cạnh) không sửa được bằng hạ clock, vì nó độc lập với tần số.</p>
+<p><strong>Metastability trong thực tế.</strong> Tín hiệu bất đồng bộ (nút nhấn, chân từ thiết bị ngoài) có thể đổi ngay trong cửa sổ setup/hold của flip-flop đầu tiên, khiến <code>Q</code> nằm lưng chừng một lúc rồi ngẫu nhiên rơi về 0 hoặc 1. Nếu logic sau đọc giá trị lưng chừng này, nhiều flip-flop có thể hiểu khác nhau → hành vi sai khó tái hiện. <strong>Bộ đồng bộ hai flip-flop</strong> cho flip-flop thứ nhất cả một chu kỳ clock để &quot;giải quyết&quot;; xác suất còn lỗi sau thời gian <code>t_r</code>: <code>MTBF = e^(t_r/τ) / (T0·f_clk·f_data)</code>.</p>
+<p><em>Ví dụ minh họa (tham số giả định, không phải của chip cụ thể):</em> <code>τ = 0.2 ns</code>, <code>T0 = 0.1 ns</code>, <code>f_clk = 100 MHz</code>, <code>f_data = 1 MHz</code>, <code>T_clk = 10 ns</code>, <code>t_su = 0.5 ns</code>. Một flip-flop chỉ có <code>t_r = 2 ns</code> cho MTBF ≈ <strong>2 giây</strong>; hai flip-flop cho <code>t_r = 10 − 0.5 = 9.5 ns</code> → MTBF ≈ 4·10¹⁶ s ≈ <strong>1.4·10⁹ năm</strong>; ba flip-flop gần 10³¹ năm. Nghĩa là thêm một tầng nhân MTBF với <code>e^(T_clk/τ) = e^50</code>. Vì mũ, việc tăng <code>T_clk</code> hay giảm <code>f_clk</code> ảnh hưởng cực lớn. Trong STM32, các ngoại vi nhận tín hiệu ngoài (EXTI, timer input capture, GPIO IDR) đều có bộ đồng bộ phần cứng; tuy nhiên bạn phải tự đồng bộ khi vượt miền clock bằng phần mềm (ví dụ cờ từ ISR sang task).</p>
+<h3 id="36-dội-phím-bounce">3.6. Dội phím (bounce)</h3>
+<p>Tiếp điểm cơ khí dội 1–20 ms. Cách xử lý: RC + Schmitt trigger (phần cứng), hoặc lấy mẫu mỗi 1–5 ms và chỉ chấp nhận khi N mẫu liên tiếp giống nhau (phần mềm).</p>
+<p><strong>Hình dạng dội.</strong> Tiếp điểm kim loại bật lên/xuống nhiều lần trước khi tiếp xúc ổn định: một lần nhấn thành chuỗi vài đến vài chục cạnh trong 0.1–20 ms (nút tactile rẻ thường 1–5 ms, công tắc cũ lâu hơn). Nếu nối thẳng vào ngắt cạnh xuống, mỗi lần nhấn gây nhiều ngắt và logic đếm sai. Hai hướng giải quyết:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Phần cứng (RC + Schmitt)</th>
+<th>Phần mềm (lấy mẫu N lần)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linh kiện</td>
+<td>R, C, cổng có Schmitt</td>
+<td>không</td>
+</tr>
+<tr>
+<td>Độ trễ</td>
+<td>≈ 1.2·τ cả hai chiều (xem tính ở 3.1)</td>
+<td><code>N × chu kỳ mẫu</code></td>
+</tr>
+<tr>
+<td>Điểm yếu</td>
+<td>τ phải lớn hơn thời gian dội; nhả nút mất cả <code>1.2τ</code></td>
+<td>tốn CPU/timer; phụ thuộc chu kỳ gọi</td>
+</tr>
+<tr>
+<td>Ghi chú</td>
+<td>R 10 kΩ + C 100 nF (τ = 1 ms) chưa chắc đủ cho dội 5 ms (xem <code>labs/module-03</code>)</td>
+<td>chọn <code>N × T_mẫu</code> lớn hơn thời gian dội tệ nhất, thường 10–30 ms tổng</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cách làm đúng khi dùng ngắt.</strong> Đừng dùng ngắt cạnh của chân nút làm sự kiện cuối. Hoặc (a) dùng ngắt cạnh chỉ để <em>đánh thức</em> rồi vô hiệu hóa ngắt đó trong khoảng &quot;chờ ổn định&quot; và đọc lại; hoặc (b) bỏ ngắt, lấy mẫu chân nút từ ngắt timer 1 kHz và chạy bộ lọc <code>debounce_update</code>. (b) đơn giản, tất định và chạy được cả test host.</p>
+<p><strong>Sửa lỗi hàm mẫu (mục 6).</strong> Phiên bản đúng khởi tạo <code>last/stable</code> bằng mức idle (qua <code>debounce_init</code>) để không có cạnh giả sau khởi động, và đếm mẫu đầu tiên của mức mới là 1 để chỉ cần đúng <code>n</code> mẫu liên tiếp.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-tính-led">4.1. Tính LED</h3>
+<p>LED đỏ ≈ 2.0 V ở 5 mA, nguồn 3.3 V: <code>R = (3.3 - 2.0) / 5 mA = 260 Ω</code> → chọn 270 Ω. Kiểm tra dòng tối đa của chân GPIO trong datasheet (thường 8–25 mA, tổng cả port có giới hạn).</p>
+<p><strong>Độ nhạy với Vf.</strong> Điện áp Vf của LED thay đổi theo dòng, nhiệt độ và lô sản xuất. Với LED đỏ Vf ≈ 2.0 V, R = 270 Ω từ 3.3 V cho 4.8 mA; nếu Vf thực tế 1.9–2.1 V thì dòng 4.4–5.2 mA, thay đổi ±8%. Với LED xanh/trắng Vf ≈ 3.0 V ở 5 mA: <code>R = (3.3 − 3.0)/5 mA = 60 Ω</code>; nhưng Vf lệch 0.1 V (3.1 V) làm dòng giảm còn 3.3 mA, lệch xuống 2.9 V làm dòng lên 6.7 mA: ±33%. Kết luận: khi <code>Vcc − Vf</code> nhỏ, dòng rất nhạy, nên chọn nguồn cao hơn hoặc dùng nguồn dòng.</p>
+<p><strong>Chọn R chuẩn.</strong> Dãy E12 có 12 giá trị mỗi decade (1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2), E24 có 24. Với LED, làm tròn <strong>lên</strong> để dòng không vượt đích; 260 Ω → 270 Ω cho 4.81 mA, công suất trên R ≈ 6.2 mW (chọn điện trở 1/10 W thoải mái). Độ sáng cảm nhận gần log theo dòng nên giảm dòng từ 5 mA xuống 2 mA vẫn đủ nhìn ở hầu hết LED chỉ thị; tiết kiệm điện đáng kể.</p>
+<p><strong>Giới hạn dòng của chân.</strong> Tra datasheet: dòng tối đa mỗi chân (thường tới 25 mA), nhưng <em>tổng dòng</em> qua một nhóm chân và qua VDD/VSS còn bị giới hạn thấp hơn nhiều, và <code>VOL/VOH</code> chỉ được đảm bảo ở dòng thấp hơn. Với LED nhiều hơn, dùng transistor (Mục 4.2). Để điều chỉnh độ sáng dùng PWM (Module 11), không giảm áp bằng R lớn.</p>
+<h3 id="42-điều-khiển-tải-bằng-transistor">4.2. Điều khiển tải bằng transistor</h3>
+<p>N-MOSFET low-side (ví dụ tải relay/LED công suất): Gate nối GPIO qua 100–470 Ω, pull-down 100 kΩ giữ Gate ở 0 khi MCU reset, diode flyback song song cuộn relay. Chọn MOSFET có V_GS(th) thấp (logic-level) để đóng hoàn toàn ở 3.3 V.</p>
+<p><strong>BJT (BC547) làm công tắc.</strong> Khi bão hòa, <code>V_CE(sat) ≈ 0.2 V</code> và dòng collector do tải quyết định, không phải do β. Phải cấp base dòng dư: <code>Ib ≥ Ic/β_ép</code>, với <strong>β_ép ≈ 10</strong> (chứ không phải hFE điển hình 200–400, vì hFE chỉ đúng ở vùng tuyến tính). Ví dụ tải LED 20 mA từ GPIO 3.3 V: <code>Ib = 20 mA/10 = 2 mA</code>, <code>R_b = (3.3 − 0.7)/2 mA = 1.3 kΩ</code>; chọn E12 làm tròn <strong>xuống</strong> 1.2 kΩ để chắc chắn bão hòa (Ib = 2.17 mA). Thêm điện trở 10–47 kΩ base-emitter để tắt dứt khoát khi GPIO hở. Công suất tỏa trên BJT <code>≈ V_CE(sat)·Ic = 4 mW</code>, không đáng kể.</p>
+<p><strong>MOSFET low-side.</strong> Gate điều khiển bằng <em>điện áp</em>, gần như không có dòng tĩnh. Phải chọn loại <strong>logic-level</strong>: <code>V_GS(th)</code> thấp <em>và</em> <code>R_DS(on)</code> được cho tại <code>V_GS = 2.5 V</code> hoặc <code>3.3 V</code>. Một MOSFET có <code>V_GS(th) = 2 V</code> nhưng chỉ đảm bảo <code>R_DS(on)</code> ở <code>V_GS = 10 V</code> sẽ không đóng hết ở 3.3 V và nóng lên. Công suất <code>P = I²·R_DS(on)</code>: 2 A qua 50 mΩ = 0.2 W.</p>
+<p><strong>Vì sao gate cần điện trở nối tiếp.</strong> Gate là tụ (<code>C_iss</code> vài trăm pF đến nhiều nF); nạp tức thời kéo dòng xung từ chân GPIO: <code>I ≈ V/R</code>. <code>R_g ≥ 3.3 V / 8 mA ≈ 410 Ω</code> giữ dòng trong giới hạn chân; <code>τ = R_g·C_iss</code> (ví dụ 100 Ω × 1 nF = 100 ns) quyết định tốc độ đóng cắt. R_g nhỏ → nhanh nhưng ringing/EMI; lớn → chậm, MOSFET ở vùng tuyến tính lâu hơn và nóng (đặc biệt với PWM tần số cao).</p>
+<p><strong>Pull-down gate.</strong> Sau reset, chân GPIO ở trạng thái floating/analog; không có pull-down 100 kΩ, gate tự trôi và tải có thể bật ngoài ý muốn trong lúc khởi động. Đây là lỗi an toàn thật (mô tơ chạy lúc cấp điện).</p>
+<p><strong>Diode flyback.</strong> Cuộn cảm (relay, motor) giữ dòng khi tắt: <code>V = L·di/dt</code>, dòng bị cắt đột ngột sinh xung điện áp hàng chục-trăm V trên MOSFET. Diode ngược chiều song song cuộn dây cho dòng đó chảy vòng và tiêu tán; không có nó, MOSFET/BJT hỏng sau vài lần đóng cắt. Diode phải chịu dòng tải và nhanh (1N4148 cho relay nhỏ, Schottky cho dòng lớn).</p>
+<p><strong>High-side hay low-side?</strong> Low-side (tải nối VCC, công tắc ở phía GND) đơn giản nhất và dùng N-MOSFET. High-side cần P-MOSFET hoặc N-MOSFET với mạch đẩy gate lên cao hơn nguồn, phức tạp hơn; chỉ cần khi tải phải nối GND chung (cảm biến, kết nối ngoài).</p>
+<h3 id="43-tín-hiệu-thực-tế">4.3. Tín hiệu thực tế</h3>
+<ul>
+<li><strong>Signal integrity:</strong> dây dài gây ringing/crosstalk; điện trở nối tiếp 22–47 Ω gần nguồn phát giảm overshoot cho SPI/clock.</li>
+<li><strong>Decoupling:</strong> tụ 100 nF gần mỗi cặp chân VDD/VSS, thêm tụ 4.7–10 µF cho mỗi rail.</li>
+<li><strong>Grounding:</strong> mặt phẳng đất liên tục, dòng hồi về ngắn nhất.</li>
+<li><strong>ESD:</strong> diode TVS ở cổng ra ngoài (USB, CAN, RS-485).</li>
+</ul>
+<p><strong>Decoupling: vì sao 100 nF đặt sát chân.</strong> Khi các cổng đóng cắt, chúng kéo dòng xung vài chục mA trong vài ns. Dây cấp nguồn có điện cảm (~10 nH/cm), nên <code>V = L·di/dt</code> làm sụt áp tại chân VDD. Tụ gần chân cung cấp dòng xung cục bộ trước khi nguồn kịp đáp ứng. Đặt tụ càng gần chân (vòng dòng càng nhỏ) càng tốt; 100 nF xử lý nhiễu tần số cao, 4.7–10 µF cho tần số thấp hơn. Điện cảm của chính vias và dây quan trọng không kém giá trị tụ.</p>
+<p><strong>Phản xạ và điện trở nối tiếp.</strong> Đường dây là đường truyền khi chiều dài tín hiệu đáng kể so với thời gian cạnh: quy tắc thô, dây dài hơn <code>t_r / 6</code> (khoảng 1 ns ≈ 15 cm trên FR-4 → khoảng 2.5 cm cho cạnh 1 ns) cần xét phản xạ. Điện trở nối tiếp ở nguồn (<code>R_s + R_out ≈ Z0</code>, thường 22–47 Ω vì điện trở ra của GPIO đã khoảng 20–30 Ω) hấp thụ sóng phản xạ và giảm overshoot, chậm cạnh một chút.</p>
+<p><strong>Đất và nhiễu.</strong> Dòng luôn đi vòng về nguồn; dòng cạnh nhanh về theo đường có điện cảm thấp nhất, tức ngay dưới đường tín hiệu nếu có mặt phẳng đất liên tục. Cắt mặt phẳng đất bằng khe làm vòng dòng lớn → bức xạ nhiễu và bắt nhiễu. Nhiễu digital ghép vào analog qua đất chung là nguyên nhân phổ biến làm ADC kém (Module 04, 12).</p>
+<p><strong>ESD.</strong> Cổng ra ngoài (USB, CAN, RS-485, nút chạm tay) cần diode TVS hoặc điện trở/clamp; mức thử thường ±8 kV tiếp xúc (IEC 61000-4-2). Chip có diode nội chỉ chịu vài kV (HBM) ở khâu sản xuất, không đủ cho môi trường dùng thực.</p>
+<h3 id="44-propagation-delay-và-clock">4.4. Propagation delay và clock</h3>
+<p>Mỗi cổng có trễ ~ns; đường dẫn tổ hợp dài giới hạn tần số clock tối đa. Clock MCU được tạo từ dao động thạch anh (HSE) hoặc RC nội (HSI, sai số ± vài %).</p>
+<p><strong>Giới hạn tần số clock từ trễ.</strong> Giữa hai flip-flop, <code>T_clk ≥ t_cq + t_comb + t_su + t_skew</code>. Ví dụ <code>t_cq = 1 ns</code>, <code>t_su = 0.5 ns</code>, <code>t_comb = 5 ns</code> → <code>T_clk ≥ 6.5 ns</code> → <code>f_max ≈ 150 MHz</code>. Giảm <code>t_comb</code> bằng pipeline (chèn flip-flop giữa chuỗi) tăng f_max nhưng thêm độ trễ vài chu kỳ. MCU đã đóng gói sẵn các giới hạn này thành tần số clock tối đa của bus, flash wait-state (Module 08) và tốc độ ngoại vi.</p>
+<p><strong>Nguồn clock.</strong> <em>HSE</em> (thạch anh 4–26 MHz hoặc tín hiệu ngoài): sai số cỡ vài chục ppm, cần cho UART tốc độ cao, USB, CAN. <em>HSI</em> (RC nội 16 MHz): sai số ~1% sau hiệu chuẩn nhà máy, thay đổi theo nhiệt độ và điện áp; đủ cho nhiều việc nhưng UART &gt; 115200 baud và USB không ổn định. Sai số 1% hai phía UART cộng thành 2%, còn dưới giới hạn khoảng ±3–4% để đọc đúng bit stop (xem lab 03.4).</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Chưa viết driver. Dùng board để quan sát:</p>
+<ul>
+<li>NUCLEO-F446RE: B1 (PC13) kéo lên 0 khi nhấn, LD2 (PA5), cầu hàn SB cấp MCO cho HSE.</li>
+<li>Đọc schematic (UM1724) và khoanh vùng: nguồn, ST-LINK, MCU, đầu nối Arduino/Morpho.</li>
+</ul>
+<p><strong>Đọc schematic NUCLEO (UM1724).</strong> Làm theo thứ tự: (1) tìm các khối chính (MCU, ST-LINK/V2-1, nguồn LD39050 3V3, đầu nối Arduino/Morpho); (2) lần theo từng tín hiệu bạn sẽ dùng: B1 → PC13, LD2 → PA5, USART2 TX/RX (PA2/PA3) nối sang ST-LINK làm cổng COM ảo, SWDIO/SWCLK (PA13/PA14); (3) với mỗi tín hiệu ghi <em>có điện trở/tụ/diode ở đó không</em> (ví dụ B1 có mạch lọc RC hay không, LD2 có điện trở nối tiếp bao nhiêu), vì điều đó quyết định bạn có cần chống dội phần mềm hay không và LED dòng bao nhiêu; (4) đối chiếu cầu hàn (SBxx) ghi trạng thái mặc định. Đừng giả định từ trí nhớ: bản board và phiên bản schematic có thể khác nhau.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Chống dội bằng phần mềm (chạy được trên host, sẽ dùng ở Module 09):</p>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">stable</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">debounce_t</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">debounce_init</span><span class="p">(</span><span class="n">debounce_t</span><span class="w"> </span><span class="o">*</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">initial</span><span class="p">)</span><span class="w">   </span><span class="cm">/* initial = mức đọc lúc khởi động (nút nhả: 1 nếu kéo lên) */</span>
+<span class="p">{</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">stable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">initial</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="cm">/* Gọi mỗi 1 ms với mức đọc thô; đổi mức sau đúng n mẫu liên tiếp (tính cả mẫu đầu). Trả true khi `stable` vừa đổi. */</span>
+<span class="kt">bool</span><span class="w"> </span><span class="nf">debounce_update</span><span class="p">(</span><span class="n">debounce_t</span><span class="w"> </span><span class="o">*</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">need</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">level</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">255</span><span class="p">)</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">count</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">level</span><span class="p">;</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">need</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">stable</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">level</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">stable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">level</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<blockquote>
+<p>Bản trước của hàm này khởi tạo bằng 0 (cạnh giả khi nút idle ở mức 1) và cần <code>n + 1</code> mẫu. Lab: <a href="../../labs/module-03/export/README.html"><code>labs/module-03</code></a>.</p>
+</blockquote>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Chưa áp dụng. Ghi lại cấu hình HAL cho GPIO input pull-up (<code>GPIO_PULLUP</code>) và đối chiếu với thanh ghi PUPDR sẽ học ở Module 09.</p>
+<p><code>HAL_GPIO_Init</code> với <code>Pull = GPIO_PULLUP</code> chỉ ghi hai bit <code>01</code> vào <code>PUPDR</code> tại vị trí <code>pin·2</code> (và <code>10</code> cho pull-down); ghi lại đúng điều này, vì ở Module 09 bạn sẽ tự làm bằng <code>bits_set_field</code>.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>03.1</td>
+<td>Nút nhấn + RC chống dội (R = 10 kΩ, C = 100 nF) trên breadboard</td>
+<td>Đo cạnh bằng oscilloscope: thời gian dội trước/sau</td>
+</tr>
+<tr>
+<td>03.2</td>
+<td>Điều khiển LED bằng transistor (BC547 hoặc MOSFET logic-level)</td>
+<td>Bảng tính R_base/R_gate, đo dòng LED</td>
+</tr>
+<tr>
+<td>03.3</td>
+<td>Mạch logic cơ bản bằng 74HC00/74HC08 (AND/OR/XOR)</td>
+<td>Bảng chân lý khớp, đo propagation delay</td>
+</tr>
+<tr>
+<td>03.4</td>
+<td>Logic analyzer đọc UART 8N1 từ USB-UART adapter</td>
+<td>Giải mã đúng ký tự, đo baud thực tế</td>
+</tr>
+<tr>
+<td>03.5</td>
+<td>Quan sát SPI từ firmware mẫu trên oscilloscope</td>
+<td>Chỉ ra CPOL/CPHA và tần số clock</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab</strong> (phần tính toán và phân tích có test trong <code>labs/module-03</code>):</p>
+<ul>
+<li><em>03.1 Chống dội:</em> đặt oscilloscope chế độ <strong>Single</strong>, trigger cạnh xuống ở khoảng giữa hai mức, thang thời gian 1 ms/div (có thể 200 µs/div cho chi tiết); nhấn nút khoảng 20 lần và ghi <code>thời gian từ cạnh đầu đến cạnh cuối</code>. Bảng nên có: lần, số cạnh, thời gian dội. Lặp lại sau khi thêm RC (R = 10 kΩ, C = 100 nF) hoặc đo trực tiếp ngõ vào chân MCU với Schmitt. Dùng <code>bounce.py</code> để lập histogram, và <code>debounce.c</code> để xác định <code>N</code> với chu kỳ mẫu 1 ms.</li>
+<li><em>03.2 LED/transistor:</em> tính bảng trước (Vf đo thật bằng đồng hồ, R chuẩn, dòng tính được), sau đó đo dòng bằng cách đo điện áp trên R và chia cho R (không cắt dây nối ampe kế nếu dòng nhỏ). Sai số ≤ 10% là bình thường; lệch nhiều hơn thường do Vf khác giả định.</li>
+<li><em>03.3 Cổng logic:</em> 74HC00 dùng trên 3.3 V (không phải loại HCT khi nối với 5 V TTL); nối mọi chân vào không dùng. Đo trễ ở mức 50% của cạnh vào và cạnh ra bằng probe 10×; trễ điển hình cỡ vài đến vài chục ns, nên dùng oscilloscope băng thông đủ lớn.</li>
+<li><em>03.4 UART:</em> ở 9600 baud một bit dài <code>1/9600 = 104.17 µs</code>. Ký tự <code>'A'</code> = <code>0x41</code> = <code>0100_0001</code>, truyền LSB trước nên dây có: start 0, <code>1 0 0 0 0 0 1 0</code>, stop 1. Dùng đó để kiểm tra trình giải mã trước khi tin vào kết quả. Đo baud thực tế bằng độ rộng xung hẹp nhất (1 bit), hoặc <code>logic_decode.estimate_baud</code> trên mẫu thu được; so với danh định để tính sai số %.</li>
+<li><em>03.5 SPI:</em> ghi bảng 4 chế độ: mode 0 (CPOL 0, CPHA 0), mode 1 (0, 1), mode 2 (1, 0), mode 3 (1, 1); CPOL là mức nghỉ của SCK, CPHA = 0 lấy mẫu ở cạnh <em>đầu</em> của chu kỳ, CPHA = 1 ở cạnh <em>sau</em>. Nhận biết bằng: mức SCK khi CS xuống, và dữ liệu đổi trước cạnh nào.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Thiết kế bộ đồng bộ 2 flip-flop cho tín hiệu từ ngoài; ước lượng MTBF với công thức <code>MTBF = e^(t_r/τ) / (T0·f_clk·f_data)</code>.</li>
+<li>Mạch đọc nút 5 V an toàn vào chân 3.3 V (chia áp hoặc dùng chân FT) và tính dòng rò.</li>
+<li>So sánh dội phím của 3 loại nút khác nhau, vẽ histogram thời gian dội.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích pull-up, open-drain, setup/hold, metastability</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tính và dựng mạch LED/transistor/chống dội</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Dùng logic analyzer/oscilloscope tìm lỗi mạch cho sẵn</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Tài liệu mạch (schematic + tính toán + đo) đủ để người khác dựng lại</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>LED xanh Vf = 3.0 V ở 5 mA, nguồn 3.3 V. Dòng sẽ thay đổi bao nhiêu nếu Vf thực là 2.9 V với R = 60 Ω?</em> <code>(3.3 − 2.9)/60 = 6.7 mA</code> (+33%).</li>
+<li><em>Vì sao nhấn nút nối thẳng vào ngắt cạnh xuống thường đếm sai?</em> Dội tạo nhiều cạnh cho một lần nhấn.</li>
+<li><em>Khác biệt push-pull và open-drain khi hai thiết bị cùng nối một dây?</em> Push-pull ngắn mạch nếu một bên cao một bên thấp; open-drain chỉ kéo xuống, mức cao nhờ pull-up (wired-AND).</li>
+<li><em>Một tín hiệu bất đồng bộ cần mấy flip-flop đồng bộ tối thiểu, và vì sao?</em> Hai: tầng đầu có thể metastable, tầng hai lấy mẫu sau đủ thời gian để giải quyết.</li>
+<li><em>Chia áp 5 V → 3.3 V tổng 10 kΩ. R1, R2?</em> <code>R2 = 10k·3.3/5 = 6.6 kΩ</code>, <code>R1 = 3.4 kΩ</code>; dòng tĩnh 0.5 mA; chọn E24 3.3 kΩ + 6.8 kΩ cho 3.37 V (kiểm tra chân FT) hoặc 3.3 kΩ + 6.2 kΩ cho 3.26 V.</li>
+<li><em>Một N-MOSFET 2 V <code>V_GS(th)</code> điều khiển motor 2 A từ GPIO 3.3 V bị nóng. Nguyên nhân thường gặp?</em> Không phải loại logic-level: <code>R_DS(on)</code> chỉ được đảm bảo ở <code>V_GS = 10 V</code>, ở 3.3 V còn cao.</li>
+</ol>
+
+</body>
+</html>

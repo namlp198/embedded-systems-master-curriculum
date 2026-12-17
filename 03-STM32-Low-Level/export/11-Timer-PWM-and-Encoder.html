@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 11. Timer, PWM &amp; Input Capture</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-11-timer-pwm--input-capture">Module 11. Timer, PWM &amp; Input Capture</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~40 giờ · <strong>Tiên quyết:</strong> Module 10</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> Timer/PWM driver register-level; bảng so sánh giá trị đo với giá trị tính; ảnh chụp dead-time trên oscilloscope.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>PWM 20 kHz với độ phân giải ≥ 12 bit, duty chỉnh được 0–100%; tần số đo sai lệch ≤ 0.1%.</li>
+<li>Input capture đo tần số 1 Hz–100 kHz và duty cycle, báo cáo sai số theo tần số.</li>
+<li>Complementary PWM có dead-time 500 ns ± 10% (đo bằng oscilloscope).</li>
+<li>Encoder quadrature đếm đúng 1000/1000 xung khi quay tay có đánh dấu.</li>
+</ul>
+<p>Module này quan trọng cho điều khiển động cơ BLDC/DC và robot.</p>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Phân biệt timer cơ bản, đa dụng, advanced-control.</li>
+<li>Tính và cấu hình PSC, ARR, CCR; chọn counter mode.</li>
+<li>Tạo PWM (edge-aligned, center-aligned), đo bằng input capture.</li>
+<li>Dùng encoder mode, one-pulse mode, timer synchronization.</li>
+<li>Dùng complementary PWM với dead-time và break input an toàn.</li>
+<li>Dùng DMA với timer (chi tiết ở Module 11A).</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 01 (công thức timer), Module 09 (GPIO, clock), Module 10 (ngắt).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-phân-loại-timer-f446">3.1. Phân loại timer F446</h3>
+<table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Timer</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic</td>
+<td>TIM6, TIM7</td>
+<td>16 bit, chỉ đếm lên, dùng tạo tick/trigger DAC</td>
+</tr>
+<tr>
+<td>General-purpose</td>
+<td>TIM2 (32 bit), TIM3, TIM4, TIM5 (32 bit), TIM9–14</td>
+<td>PWM, capture, compare, encoder</td>
+</tr>
+<tr>
+<td>Advanced</td>
+<td>TIM1, TIM8</td>
+<td>Thêm complementary output, dead-time, break, repetition counter</td>
+</tr>
+</tbody>
+</table>
+<p>Clock timer: nếu prescaler APB ≠ 1 thì = 2 × PCLK (F446 cấu hình 180 MHz: TIM1/8–11 = 180 MHz; TIM2–7,12–14 = 90 MHz).</p>
+<p><strong>Chọn loại timer theo việc.</strong> TIM6/7 chỉ cần <em>tick định kỳ</em> (kích DAC, ngắt 1 kHz): đơn giản, không có chân. Timer đa dụng phục vụ PWM nhiều kênh, capture và encoder; <strong>TIM2 và TIM5 là 32 bit</strong> (đếm tới 4.29·10⁹), phù hợp đo khoảng thời gian dài hoặc tần số thấp mà không phải xử lý tràn: ở 90 MHz mất 47.7 s mới tràn (đã tính). TIM1/8 là timer <em>advanced</em> cho điều khiển động cơ ba pha: ngoài PWM còn có ngõ ra bù, dead-time, break và bộ đếm lặp. Khi hết kênh, kiểm bảng chân/AF trong datasheet: mỗi kênh timer có vài chân thay thế, nhưng không phải tổ hợp nào cũng khả dụng đồng thời.</p>
+<p><strong>Clock timer là nơi hay sai nhất.</strong> <code>TIMxCLK = 2 × PCLKx</code> <em>chỉ khi</em> prescaler APB ≠ 1. Với F446 180 MHz (APB1 /4 → 45 MHz; APB2 /2 → 90 MHz): TIM2–7 và TIM12–14 chạy 90 MHz, TIM1/8–11 chạy 180 MHz. Nếu đổi cấu hình (ví dụ chạy 84 MHz với APB1 /2) tần số timer đổi theo; luôn tính từ <code>SystemCoreClock</code> và prescaler thật, không gõ cứng.</p>
+<h3 id="32-time-base">3.2. Time base</h3>
+<pre><code>CK_PSC ──► PSC (prescaler) ──► CNT (đếm) ──so sánh── ARR → Update Event (UEV)
+f_update = f_timer / ((PSC+1)·(ARR+1))
+</code></pre>
+<p>Thanh ghi preload (<code>ARPE</code>, <code>OCxPE</code>) giúp thay đổi ARR/CCR an toàn: giá trị mới chỉ có hiệu lực ở update event kế tiếp, tránh PWM bị lỗi giữa chu kỳ.</p>
+<p><strong>Đọc công thức, ví dụ.</strong> <code>f_update = f_timer / ((PSC + 1)(ARR + 1))</code>. Cần 1 kHz từ 90 MHz: tích <code>(PSC+1)(ARR+1) = 90 000</code>. Với timer 16 bit có nhiều cách: <code>PSC = 0, ARR = 89 999</code> <em>không hợp lệ</em> (ARR &gt; 65535); <code>PSC = 1, ARR = 44 999</code> hợp lệ nhưng <em>độ phân giải PWM</em> cũng chỉ ~15.5 bit; <code>PSC = 89, ARR = 999</code> cho tick 1 µs và 1000 mức, rất tiện cho tính toán nhưng độ phân giải duty chỉ 0.1%. Quy tắc: <strong>dùng PSC nhỏ nhất</strong> miễn <code>ARR ≤ 65535</code> (nhiều mức duty nhất), trừ khi cần tick &quot;tròn&quot; (1 µs) để dễ đọc.</p>
+<p><strong>Preload là gì.</strong> <code>ARR</code> và <code>CCRx</code> có thanh ghi <em>bóng</em> (shadow): khi <code>ARPE</code>/<code>OCxPE</code> = 1, giá trị bạn ghi vào chỉ được nạp sang thanh ghi hoạt động ở UEV tiếp theo. Nếu tắt preload, ghi <code>CCR1</code> giữa chu kỳ có thể làm <em>một</em> chu kỳ có độ rộng bất thường (một xung dài hoặc hai xung); với động cơ đây là gai dòng. Sau cấu hình lần đầu, dùng <code>EGR.UG</code> để nạp ngay giá trị ban đầu (như đoạn code ở Mục 6), kèm lưu ý nó cũng sinh cờ <code>UIF</code>: nếu bật ngắt update thì phải xóa <code>SR.UIF</code> trước khi bật ngắt, nếu không có một ngắt không mong muốn ngay lập tức.</p>
+<h3 id="33-pwm">3.3. PWM</h3>
+<ul>
+<li><strong>PWM mode 1</strong> (edge-aligned, đếm lên): ngõ ra = 1 khi <code>CNT &lt; CCR</code>. <code>duty = CCR/(ARR+1)</code>.</li>
+<li><strong>Center-aligned:</strong> đếm lên rồi xuống; tần số = f_timer/(2·(PSC+1)·ARR); xung đối xứng quanh tâm, giảm nhiễu hài và cho phép lấy mẫu dòng ở giữa chu kỳ (điều khiển động cơ).</li>
+<li>Độ phân giải (bit) ≈ log2(ARR+1). 20 kHz ở 90 MHz: ARR = 4499, ~12.1 bit.</li>
+</ul>
+<p><strong>Edge-aligned: tính chính xác.</strong> Đếm 0 → ARR rồi về 0, nên chu kỳ có <code>ARR + 1</code> tick. Ngõ ra (mode 1, cực tính thường) = 1 khi <code>CNT &lt; CCR</code>, nên có đúng <code>CCR</code> tick ở mức 1: <code>duty = CCR / (ARR + 1)</code>. <code>CCR = 0</code> → 0%; <code>CCR = ARR + 1</code> → 100% (đặt <code>CCR &gt; ARR</code>); <code>CCR = ARR</code> cho <code>ARR/(ARR+1)</code>, <em>không phải</em> 100%: tránh lỗi khi viết <code>duty_percent * ARR / 100</code>. Đã tính: 20 kHz từ 90 MHz → <code>ARR = 4499</code>, 4500 mức, bước duty 0.022% (≈ 12.1 bit).</p>
+<p><strong>Độ phân giải thay đổi mạnh theo tần số.</strong> Ở 90 MHz: PWM 1 kHz ~16.5 bit, 20 kHz ~12.1 bit, 100 kHz ~9.8 bit, 1 MHz chỉ ~6.5 bit (90 mức). Muốn PWM nhanh <em>và</em> mịn, cần timer clock cao hơn (TIM1/8 ở 180 MHz thêm 1 bit) hoặc kỹ thuật dithering.</p>
+<p><strong>Chọn tần số PWM.</strong> Quá thấp (&lt; 1 kHz): động cơ rung/ù, LED nhấp nháy thấy được (cần ≥ 200 Hz cho mắt, &gt; 20 kHz để vượt ngưỡng nghe với động cơ). Quá cao: tổn hao chuyển mạch MOSFET (<code>P_sw ∝ f</code>), nhiễu EMI, độ phân giải thấp. Giá trị điển hình: DC motor 20 kHz; LED dimming 1–5 kHz; servo 50 Hz (đặc biệt: độ rộng xung mang thông tin, xem Mục 4.3).</p>
+<p><strong>Center-aligned.</strong> Đếm lên đến <code>ARR</code> rồi xuống 0: chu kỳ = <code>2·ARR</code> tick. Ưu điểm: xung đối xứng quanh tâm, nên <em>trung bình dòng</em> trong nửa chu kỳ trùng với dòng ở giữa xung, cho phép lấy mẫu dòng ở đỉnh bộ đếm (UEV) mà không bị nhiễu chuyển mạch; hài bậc chẵn giảm. Với cùng tần số 20 kHz ở 90 MHz cần <code>ARR = 2250</code> (đã tính), tức độ phân giải thấp hơn một nửa so với edge-aligned.</p>
+<h3 id="34-input-capture">3.4. Input capture</h3>
+<p>Khi có cạnh ở chân, <code>CNT</code> được chốt vào <code>CCRx</code>. Đo chu kỳ = hiệu hai lần capture liên tiếp (mod 2^N); đo duty bằng hai kênh (PWM input mode: một kênh bắt cạnh lên, kênh kia cạnh xuống, reset bằng slave mode). Sai số lượng tử ±1 tick; ở tần số cao đo chu kỳ kém chính xác, ở tần số thấp tràn bộ đếm → dùng timer 32 bit hoặc đếm overflow.</p>
+<p><strong>Đo bằng capture, sai số theo tần số (90 MHz, bước 11.1 ns, sai số ±1 tick):</strong></p>
+<table>
+<thead>
+<tr>
+<th>f tín hiệu</th>
+<th>Số tick/chu kỳ</th>
+<th>Sai số ±1 tick</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 Hz</td>
+<td>900 000</td>
+<td>0.0001% (cần timer 32 bit)</td>
+</tr>
+<tr>
+<td>1 kHz</td>
+<td>90 000</td>
+<td>0.001% (32 bit hoặc đếm tràn)</td>
+</tr>
+<tr>
+<td>10 kHz</td>
+<td>9 000</td>
+<td>0.011%</td>
+</tr>
+<tr>
+<td>100 kHz</td>
+<td>900</td>
+<td>0.11%</td>
+</tr>
+<tr>
+<td>1 MHz</td>
+<td>90</td>
+<td>1.1%</td>
+</tr>
+<tr>
+<td>10 MHz</td>
+<td>9</td>
+<td>11% (không dùng)</td>
+</tr>
+</tbody>
+</table>
+<p>Kết luận: <em>đo chu kỳ</em> chính xác ở tần số thấp; ở tần số cao hơn nên <em>đếm số xung trong một cửa sổ cố định</em> (frequency measurement) hoặc dùng bộ lọc/prescaler đầu vào <code>ICPSC</code> (bắt mỗi 2/4/8 cạnh). Dùng bộ lọc số <code>ICxF</code> để loại gai nhiễu: đặt <code>ICxF</code> đủ để cạnh hợp lệ vẫn qua nhưng gai ngắn bị bỏ.</p>
+<p><strong>Tính chu kỳ khi tràn.</strong> Với timer 16 bit chạy 1 µs/tick, tràn sau 65.5 ms. Giải thuật: <code>period = (uint16_t)(now − last)</code> đúng nếu khoảng thời gian &lt; 65.5 ms (nhờ số học không dấu 16 bit); nếu có thể dài hơn, đếm số lần tràn (ISR update) hoặc dùng timer 32 bit. Đây là cùng nguyên lý với <code>tick</code> (Module 01).</p>
+<h3 id="35-encoder-mode">3.5. Encoder mode</h3>
+<p>Quadrature A/B → <code>SMCR.SMS = 011</code> đếm cả hai cạnh của cả hai kênh (×4). <code>CNT</code> tăng/giảm theo hướng. Tốc độ = Δ<code>CNT</code> theo chu kỳ lấy mẫu cố định; vị trí = <code>CNT</code> mở rộng bằng cách bắt overflow/underflow.</p>
+<p><strong>Ví dụ số cho encoder.</strong> Encoder 600 xung/vòng, đếm ×4 → 2400 đếm/vòng. Động cơ 3000 vòng/phút → 120 000 đếm/s; timer 16 bit tràn sau 0.546 s, nên <strong>phải đọc <code>CNT</code> ít nhất mỗi vài trăm ms</strong> (và cách dùng <code>int16_t delta = (int16_t)(CNT − last)</code> đúng khi |delta| &lt; 32768 giữa hai lần đọc). Tốc độ tính bằng <code>delta / (cpr · Ts)</code>; ở <code>Ts = 10 ms</code> mỗi đếm tương ứng 2.5 vòng/phút: <em>độ phân giải tốc độ thô</em>. Tốc độ thấp thì dùng cách đo chu kỳ giữa hai cạnh (kết hợp capture), cao thì đếm trong cửa sổ (Thử thách 2). Dùng bộ lọc số <code>IC1F/IC2F</code> cho encoder (cạnh dội, cáp dài) và bắt đầu với giá trị nhỏ.</p>
+<p><strong>Chế độ SMS.</strong> <code>SMS = 001</code> đếm trên cạnh TI2 (×2), <code>010</code> trên cạnh TI1 (×2), <code>011</code> trên cả hai (×4, thường dùng). Mất xung ở tốc độ cao thường do: lọc quá mạnh, dây dài không chống nhiễu, hoặc mức logic (open-collector kéo lên 5 V: xem Module 04 Mục 4.4). Chân PA6/PA7 là TIM3_CH1/CH2 (AF2); PA7 cũng là TIM1_CH1N (AF1) nên <em>không dùng đồng thời</em> trong một thiết kế.</p>
+<p><strong>Vị trí tuyệt đối.</strong> Cộng dồn <code>delta</code> vào biến <code>int32_t position</code> mỗi lần đọc; nếu cần vị trí không mất chính xác, dùng timer 32 bit (TIM2/5) cho encoder với <code>ARR = 0xFFFFFFFF</code>. Xung chỉ mục Z (nếu có) dùng để chuẩn gốc.</p>
+<h3 id="36-dead-time-và-break">3.6. Dead-time và break</h3>
+<p>Hai MOSFET cầu H/nửa cầu không được dẫn cùng lúc (shoot-through). Timer advanced chèn dead-time giữa cạnh tắt của ngõ ra này và cạnh bật của ngõ bổ sung. <code>BDTR.DTG[7:0]</code> mã hóa dead-time theo <code>t_DTS</code>:</p>
+<table>
+<thead>
+<tr>
+<th>DTG[7:5]</th>
+<th>Dead-time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0xx</td>
+<td>DTG[7:0] × t_DTS</td>
+</tr>
+<tr>
+<td>10x</td>
+<td>(64 + DTG[5:0]) × 2 × t_DTS</td>
+</tr>
+<tr>
+<td>110</td>
+<td>(32 + DTG[4:0]) × 8 × t_DTS</td>
+</tr>
+<tr>
+<td>111</td>
+<td>(32 + DTG[4:0]) × 16 × t_DTS</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Break input</strong> (<code>BKIN</code>, hoặc CSS) đưa ngõ ra về trạng thái an toàn ngay bằng phần cứng — dùng cho quá dòng/E-stop; <code>MOE</code> (Main Output Enable) phải bật mới có ngõ ra.</p>
+<p><strong>Dead-time: bảng các dải.</strong> Ở <code>t_DTS = 5.56 ns</code> (180 MHz, CKD = 0): <code>0xx</code> cho 0–706 ns bước 5.56 ns; <code>10x</code> cho 0.71–1.41 µs bước 11.1 ns; <code>110</code> cho 1.42–2.8 µs bước 44.4 ns; <code>111</code> cho 2.8–5.6 µs bước 88.9 ns. Giá trị cần: dead-time ≥ thời gian tắt của MOSFET + sai lệch driver + biên an toàn (thường 200 ns–1 µs, tra datasheet MOSFET/driver). Dead-time quá dài làm méo dòng và giảm điện áp hiệu dụng; quá ngắn gây <em>shoot-through</em> (hai MOSFET dẫn chung → ngắn mạch nguồn, nóng và nổ). Đã kiểm: <code>DTG = 90</code> cho đúng <code>90 × 5.556 ns = 500 ns</code>.</p>
+<p><strong>Break và an toàn.</strong> <code>BKE</code> (break enable) + chân <code>BKIN</code> đưa ngõ ra về mức <code>OSSI/OSSR</code> định trước trong vài chu kỳ clock timer, <em>không qua phần mềm</em>; kết hợp với tín hiệu quá dòng (comparator) tạo bảo vệ phần cứng nhanh hơn ISR. <code>MOE</code> tự xóa khi break; muốn chạy lại phải xóa cờ <code>BIF</code> và đặt <code>MOE</code> (hoặc <code>AOE</code> đặt lại ở UEV kế). Bật bảo vệ <em>trước khi</em> cấp nguồn công suất, và kiểm thử break trên mạch chưa có tải. Đây là phần mà lỗi phần mềm trực tiếp phá hỏng phần cứng nên nên có hai lớp bảo vệ (break + giới hạn dòng của driver).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-chọn-pscarr">4.1. Chọn PSC/ARR</h3>
+<p>Ưu tiên ARR lớn (độ phân giải cao) với tần số cần: PSC nhỏ nhất thỏa ARR ≤ 65535 (timer 16 bit). Dùng script Module 01.4.</p>
+<h3 id="42-trigger-và-đồng-bộ-nhiều-timer">4.2. Trigger và đồng bộ nhiều timer</h3>
+<p>TRGO (master): UEV, enable, compare... → TRGI (slave) của timer khác: reset, gated, trigger, external clock. Dùng để khởi động nhiều timer đồng thời, hoặc timer chính trigger ADC (Module 12).</p>
+<p><strong>Cách dùng TRGO trong thực tế.</strong> Ví dụ trigger ADC lấy mẫu đều: cấu hình TIM3 <code>CR2.MMS = 010</code> (TRGO = update event), ADC chọn nguồn trigger ngoài là TIM3 TRGO với cạnh lên; ADC lấy mẫu mỗi update event với <em>jitter bằng 0</em> so với ngắt phần mềm. Với PWM center-aligned, dùng <code>OC4REF</code> hoặc <code>UEV</code> làm TRGO để lấy mẫu dòng đúng giữa xung (Thử thách 3). Tên chính xác của các lựa chọn <code>TS</code>/<code>MMS</code> và bảng &quot;TIMx internal trigger connection&quot; nằm trong RM0390: kiểm tra <em>đúng timer</em> vì kết nối ITR khác nhau giữa các timer.</p>
+<h3 id="43-jitter-và-độ-chính-xác">4.3. Jitter và độ chính xác</h3>
+<p>Tần số PWM chính xác bằng clock; nếu dùng HSI sai số ± vài %. PWM cho servo (50 Hz, xung 1–2 ms): ARR đủ lớn để độ phân giải ≤ 1 µs.</p>
+<p><strong>Servo 50 Hz.</strong> Chu kỳ 20 ms. Ở 90 MHz chọn <code>PSC = 89</code> (tick 1 µs), <code>ARR = 19 999</code> (đã tính), <code>CCR</code> = độ rộng xung theo µs (1000–2000 ↔ 1–2 ms; thực tế nhiều servo hiểu 500–2500 µs). Độ phân giải 1 µs cho 1000 bước trong dải 1–2 ms; jitter ≤ 5 µs đạt được nhờ phần cứng PWM, không phụ thuộc phần mềm. Cấp nguồn servo riêng (dòng đột biến lớn) và chung GND với MCU; không lấy nguồn servo từ chân 3.3 V của board.</p>
+<h3 id="44-cập-nhật-duty-không-lỗi">4.4. Cập nhật duty không lỗi</h3>
+<p>Ghi CCR khi preload bật; giá trị mới hiệu lực ở UEV kế. Với center-aligned có thể cập nhật 2 lần/chu kỳ. Với điều khiển động cơ nên cập nhật trong ISR của update event hoặc bằng DMA burst.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li><strong>PWM:</strong> TIM2_CH1 trên PA0 (AF1), clock 90 MHz.</li>
+<li><strong>Input capture:</strong> TIM5 hoặc TIM2_CH2 trên PA1 (AF1).</li>
+<li><strong>Encoder:</strong> TIM3 CH1/CH2 trên PA6/PA7 (AF2).</li>
+<li><strong>Complementary:</strong> TIM1_CH1 (PA8, AF1) và TIM1_CH1N (PA7 hoặc PB13, AF1).</li>
+</ul>
+<p>Lưu ý xung đột: PA5 là LED LD2 trên Nucleo; PA2/PA3 dùng UART2 cho ST-LINK VCP.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>PWM 20 kHz trên TIM2_CH1:</p>
+<pre><code><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">APB1ENR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">RCC_APB1ENR_TIM2EN</span><span class="p">;</span>
+<span class="n">gpio_init_pin</span><span class="p">(</span><span class="n">GPIOA</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_AF</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PUSH_PULL</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PULL_NONE</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_SPEED_HIGH</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">PSC</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">ARR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">4499</span><span class="p">;</span><span class="w">                                  </span><span class="c1">// 90 MHz / 4500 = 20 kHz</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CCR1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1125</span><span class="p">;</span><span class="w">                                  </span><span class="c1">// 25%</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CCMR1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">6u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_CCMR1_OC1M_Pos</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">TIM_CCMR1_OC1PE</span><span class="p">;</span><span class="w">   </span><span class="c1">// PWM mode 1, preload</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CCER</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">TIM_CCER_CC1E</span><span class="p">;</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CR1</span><span class="w">  </span><span class="o">|=</span><span class="w"> </span><span class="n">TIM_CR1_ARPE</span><span class="p">;</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">EGR</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">TIM_EGR_UG</span><span class="p">;</span><span class="w">                           </span><span class="c1">// nạp thanh ghi preload</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CR1</span><span class="w">  </span><span class="o">|=</span><span class="w"> </span><span class="n">TIM_CR1_CEN</span><span class="p">;</span>
+</code></pre>
+<p>Input capture PWM-input mode (đo chu kỳ và duty):</p>
+<pre><code><span class="cm">/* CH1 bắt cạnh lên (period), CH2 gián tiếp bắt cạnh xuống (duty); reset CNT mỗi cạnh lên */</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CCMR1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_CCMR1_CC1S_Pos</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">2u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_CCMR1_CC2S_Pos</span><span class="p">);</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CCER</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">TIM_CCER_CC1E</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">TIM_CCER_CC2E</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">TIM_CCER_CC2P</span><span class="p">;</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">SMCR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">5u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_SMCR_TS_Pos</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">4u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_SMCR_SMS_Pos</span><span class="p">);</span><span class="w">   </span><span class="c1">// TI1FP1, reset mode</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">DIER</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">TIM_DIER_CC1IE</span><span class="p">;</span>
+<span class="cm">/* ISR: period = CCR1 + 1 ticks; high = CCR2 + 1 ticks */</span>
+</code></pre>
+<p>Encoder:</p>
+<pre><code><span class="n">TIM3</span><span class="o">-&gt;</span><span class="n">CCMR1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_CCMR1_CC1S_Pos</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_CCMR1_CC2S_Pos</span><span class="p">);</span>
+<span class="n">TIM3</span><span class="o">-&gt;</span><span class="n">SMCR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">3u</span><span class="p">;</span><span class="w">               </span><span class="c1">// SMS=011: encoder mode 3 (đếm cả 2 kênh, 2 cạnh)</span>
+<span class="n">TIM3</span><span class="o">-&gt;</span><span class="n">ARR</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mh">0xFFFF</span><span class="p">;</span>
+<span class="n">TIM3</span><span class="o">-&gt;</span><span class="n">CR1</span><span class="w">  </span><span class="o">|=</span><span class="w"> </span><span class="n">TIM_CR1_CEN</span><span class="p">;</span>
+<span class="kt">int16_t</span><span class="w"> </span><span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int16_t</span><span class="p">)(</span><span class="n">TIM3</span><span class="o">-&gt;</span><span class="n">CNT</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">last</span><span class="p">);</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIM3</span><span class="o">-&gt;</span><span class="n">CNT</span><span class="p">;</span><span class="w">      </span><span class="c1">// an toàn khi quay vòng</span>
+</code></pre>
+<p>Complementary + dead-time: ở 180 MHz (CKD = 0) t_DTS = 5.56 ns; DTG = 90 (0b010_11010, nhóm 0xx) cho dead-time = 90 × 5.56 ns ≈ 500 ns:</p>
+<pre><code><span class="n">TIM1</span><span class="o">-&gt;</span><span class="n">CCMR1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">6u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_CCMR1_OC1M_Pos</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">TIM_CCMR1_OC1PE</span><span class="p">;</span>
+<span class="n">TIM1</span><span class="o">-&gt;</span><span class="n">CCER</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">TIM_CCER_CC1E</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">TIM_CCER_CC1NE</span><span class="p">;</span>
+<span class="n">TIM1</span><span class="o">-&gt;</span><span class="n">BDTR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">90u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_BDTR_DTG_Pos</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">TIM_BDTR_MOE</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">TIM_BDTR_AOE</span><span class="p">;</span><span class="w">   </span><span class="c1">// bật BKE nếu dùng break</span>
+</code></pre>
+<p>Đặt <code>OSSR/OSSI</code> và polarity BKIN theo phần cứng; kiểm tra bằng oscilloscope <strong>không có tải công suất</strong> trước.</p>
+<p><strong>Giải thích đoạn code PWM.</strong> <code>OC1M = 6</code> (0b110) là PWM mode 1; <code>OC1PE</code> bật preload cho CCR1; <code>CC1E</code> mở ngõ ra; <code>ARPE</code> bật preload cho ARR; <code>EGR.UG</code> buộc nạp thanh ghi bóng và đặt lại <code>CNT</code>; cuối cùng <code>CEN</code> khởi động. Thứ tự này bảo đảm không có chu kỳ đầu sai. Điều không có trong đoạn: với <em>advanced timer</em> (TIM1/8) phải đặt thêm <code>BDTR.MOE</code> thì ngõ ra mới hoạt động; với timer thường thì không cần. Nếu PWM không ra: kiểm clock TIM2 (<code>APB1ENR</code>), clock GPIOA, chân AF1, <code>CC1E</code>, <code>CEN</code>, và <code>CCR1 ≤ ARR</code>.</p>
+<p><strong>Lưu ý đoạn PWM-input.</strong> Ở chế độ này tín hiệu đi vào <strong>TI1 (PA0 trên TIM2)</strong>: cả hai kênh đều lấy từ TI1 (kênh 1 trực tiếp, kênh 2 gián tiếp ở cạnh ngược), nên đừng nối vào PA1 như gợi ý ở Mục 5 nếu dùng đúng đoạn code này; nếu muốn dùng PA1 (TI2) hãy đổi vai trò kênh (<code>TS = TI2FP2</code>). Kết quả: <code>period_ticks = CCR1 + 1</code>, <code>high_ticks = CCR2 + 1</code> (cạnh bắt đầu nối với reset của <code>CNT</code>), <code>duty = high/period</code>. Phép đo duty sai nếu tần số &lt; 1 chu kỳ tràn của timer: dùng 32 bit khi tần số thấp.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<ul>
+<li>HAL: <code>HAL_TIM_PWM_Start</code>, <code>__HAL_TIM_SET_COMPARE</code>, <code>HAL_TIM_IC_Start_IT</code>, <code>HAL_TIM_Encoder_Start</code>, <code>HAL_TIMEx_ConfigDeadTime</code>.</li>
+<li>So sánh: độ trễ cập nhật CCR, kích thước code, cách HAL xử lý preload. Điền vào bảng so sánh của repo.</li>
+</ul>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11.1</td>
+<td>PWM điều khiển DC motor (qua cầu H/MOSFET)</td>
+<td>20 kHz, duty 0–100%, đo sóng và dòng</td>
+</tr>
+<tr>
+<td>11.2</td>
+<td>Đo tần số và duty bằng input capture</td>
+<td>Đo tín hiệu từ máy phát hàm hoặc board thứ hai; báo cáo sai số theo tần số</td>
+</tr>
+<tr>
+<td>11.3</td>
+<td>Đọc encoder quadrature</td>
+<td>Không mất xung ở tốc độ tối đa của motor; hiển thị vị trí/tốc độ</td>
+</tr>
+<tr>
+<td>11.4</td>
+<td>Đo khoảng thời gian giữa hai sự kiện bằng capture</td>
+<td>Độ phân giải ≤ 100 ns, sai số ≤ 1 tick</td>
+</tr>
+<tr>
+<td>11.5</td>
+<td>Điều khiển servo 50 Hz (1–2 ms)</td>
+<td>Góc lặp lại, jitter ≤ 5 µs</td>
+</tr>
+<tr>
+<td>11.6</td>
+<td>PWM đồng bộ nhiều kênh (cùng pha, lệch pha)</td>
+<td>Đo lệch pha bằng logic analyzer</td>
+</tr>
+<tr>
+<td>11.7</td>
+<td>Complementary PWM + dead-time</td>
+<td>Dead-time đo được 500 ns ±10%; break đưa ngõ ra về 0 trong &lt; 1 µs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>11.1:</em> <em>không</em> nối động cơ thẳng vào GPIO: dùng cầu H hoặc MOSFET có driver, diode flyback, nguồn động cơ riêng. Bắt đầu với duty thấp, kiểm sóng bằng oscilloscope trước khi nối tải; đo dòng bằng shunt (Module 04).</li>
+<li><em>11.2:</em> tạo tín hiệu thử từ board thứ hai hoặc máy phát hàm; sweep 100 Hz–1 MHz và lập bảng sai số so với bảng ở Mục 3.4.</li>
+<li><em>11.3:</em> dùng một encoder động cơ hoặc mô phỏng bằng hai chân PWM lệch 90° (TIM4 + TIM3) để kiểm thử mà không cần phần cứng thật; quay thuận và nghịch, so với giá trị kỳ vọng. Kiểm chạy ở tốc độ tối đa: mất xung nếu <code>delta</code> ngược hoặc nhảy.</li>
+<li><em>11.4:</em> hai capture trên cùng timer 32 bit; hiệu mod 2³² là khoảng thời gian; kiểm trên xung chuẩn từ máy phát hàm.</li>
+<li><em>11.5:</em> đo jitter bằng logic analyzer ở chế độ đo độ rộng xung nhiều mẫu.</li>
+<li><em>11.6:</em> TIM2/TIM3 đồng bộ bằng TRGO/slave; lệch pha tạo bằng <code>CCR</code> khác nhau hoặc offset <code>CNT</code> ban đầu (ghi <code>CNT</code> trước khi cho phép).</li>
+<li><em>11.7:</em> <em>không có tải công suất</em>; đo cả hai kênh bù trên oscilloscope hai kênh; đo khoảng giữa cạnh xuống của một kênh và cạnh lên của kênh kia (dead-time). Cho tín hiệu <code>BKIN</code> giả bằng nút và đo đáp ứng break.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Cập nhật duty cycle bằng DMA burst mà không dùng ngắt (nối với Module 11A).</li>
+<li>Đo vận tốc ở tốc độ rất thấp bằng chu kỳ (period measurement) và tốc độ cao bằng đếm xung (frequency measurement); tự chuyển phương pháp theo tốc độ.</li>
+<li>Thiết kế PWM center-aligned và trigger ADC ở giữa chu kỳ (Module 12).</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích PSC/ARR/CCR, preload, dead-time, break</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự cấu hình PWM, capture, encoder ở mức register</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm nguyên nhân PWM sai tần số/duty, mất xung encoder, shoot-through</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Driver timer có API và test, dùng được trong Project 04</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>TIM3 (16 bit) từ 90 MHz, cần ngắt 1 kHz. Một cặp PSC/ARR hợp lệ?</em> <code>PSC = 8999, ARR = 9</code> (hoặc <code>PSC = 89, ARR = 999</code>).</li>
+<li><em>PWM 20 kHz, 90 MHz, ARR = 4499, CCR = 1125: duty và số mức duty?</em> 25%; 4500 mức.</li>
+<li><em>Vì sao dùng <code>ARPE</code>/<code>OC1PE</code> khi đổi duty khi đang chạy?</em> Giá trị mới chỉ có hiệu lực ở UEV, tránh chu kỳ lỗi.</li>
+<li><em>Dead-time 1 µs ở 180 MHz (CKD = 0): chọn nhóm DTG nào?</em> Cần &gt; 706 ns nên nhóm <code>10x</code>: <code>(64 + DTG[5:0])·2·5.556 ns = 1 µs</code> → <code>DTG[5:0] ≈ 26</code> (→ 1.0 µs, mã <code>0b10011010 = 154</code>).</li>
+<li><em>Encoder 1000 xung/vòng ×4, 6000 vòng/phút. Tần số đếm và thời gian tràn 16 bit?</em> 400 kHz; 0.164 s.</li>
+<li><em>Vì sao <code>duty = CCR/ARR</code> là sai?</em> Phải chia cho <code>ARR + 1</code>.</li>
+</ol>
+
+</body>
+</html>

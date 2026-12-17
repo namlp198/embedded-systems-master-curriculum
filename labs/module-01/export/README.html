@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labs Module 01 – Số học, biểu diễn dữ liệu, thời gian</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="labs-module-01--số-học-biểu-diễn-dữ-liệu-thời-gian">Labs Module 01 – Số học, biểu diễn dữ liệu, thời gian</h1>
+<p>Học viên viết phần triển khai; <strong>spec</strong> (header + test) là cố định, <strong>reference</strong> là lời giải tham khảo đã kiểm chứng.</p>
+<pre><code><span class="n">cmake</span> <span class="n">-S</span> <span class="n">labs</span> <span class="n">-B</span> <span class="n">build</span><span class="p">/</span><span class="n">labs</span> <span class="n">-G</span> <span class="n">Ninja</span> <span class="n">-DCMAKE_C_COMPILER</span><span class="p">=</span><span class="n">gcc</span>
+<span class="n">cmake</span> <span class="p">-</span><span class="n">-build</span> <span class="n">build</span><span class="p">/</span><span class="n">labs</span>
+<span class="n">ctest</span> <span class="p">-</span><span class="n">-test-dir</span> <span class="n">build</span><span class="p">/</span><span class="n">labs</span> <span class="p">-</span><span class="n">-output-on-failure</span>
+</code></pre>
+<p>Mặc định test chạy với <code>reference/src</code>. Để chấm bài của bạn: <code>-DM01_IMPL_DIR=&lt;thư-mục-chứa-.c-của-bạn&gt;</code> (test nào thiếu file sẽ bị bỏ qua).</p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Bạn viết</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01.1</td>
+<td>Chuyển đổi số</td>
+<td><code>numconv.c</code> (<code>nc_parse</code>, <code>nc_format</code>; 42 vector, kể cả biên và lỗi cú pháp) và CLI <code>numconv_main.c</code></td>
+<td><code>m01_numconv</code>, <code>m01_numconv_cli</code></td>
+</tr>
+<tr>
+<td>01.2</td>
+<td>Số cố định Q15/Q16</td>
+<td><code>fixed.c</code> (cộng/trừ/nhân/chia bão hòa, làm tròn)</td>
+<td><code>m01_fixed</code></td>
+</tr>
+<tr>
+<td>01.3</td>
+<td>Cấu hình timer</td>
+<td><code>timer_cfg.py</code> (PSC/ARR chính xác cho 3 tần số × 3 chu kỳ)</td>
+<td><code>spec/python/test_timer_cfg.py</code></td>
+</tr>
+<tr>
+<td>01.4</td>
+<td>Aliasing và ENOB</td>
+<td><code>alias_demo.py</code>, <code>enob_demo.py</code></td>
+<td><code>spec/python/test_alias_enob.py</code></td>
+</tr>
+<tr>
+<td>01.5</td>
+<td>Đếm tick tràn</td>
+<td><code>ticks.c</code> (<code>tick_elapsed</code>, <code>tick_reached</code> an toàn khi tràn 2^32)</td>
+<td><code>m01_ticks</code></td>
+</tr>
+</tbody>
+</table>
+<p>Challenge 3: CRC-8 (poly 0x07): bản bit-wise và bản bảng 256 phần tử, test <code>m01_crc8</code> (check value <code>0xF4</code> cho <code>&quot;123456789&quot;</code>).</p>
+<p>Python spec cần <code>M01_TOOLS_DIR</code> trỏ tới thư mục chứa code của bạn (<code>python labs/module-01/spec/python/test_timer_cfg.py</code>).</p>
+<h2 id="điều-cần-nhớ">Điều cần nhớ</h2>
+<ul>
+<li><code>f_timer</code> là <strong>xung nhịp kernel của timer</strong>, không phải SYSCLK: với SYSCLK 180 MHz, timer APB1 chạy 90 MHz và APB2 chạy 180 MHz.</li>
+<li><code>q15_from_double</code> trong tài liệu cắt bớt; bản reference làm tròn về giá trị gần nhất (sai số ≤ 0.5 LSB).</li>
+<li>Lab 01.1 dùng lại thư viện bit của <code>starter</code> và lab 00.4.</li>
+</ul>
+<h2 id="đã-kiểm-chứng-gì-máy-này">Đã kiểm chứng gì (máy này)</h2>
+<p>Toàn bộ test host qua với <code>-Wall -Wextra -Wconversion -Wshadow -Wpedantic -Werror</code>, kể cả <code>-fanalyzer</code>. ENOB: lấy trung bình 4 mẫu
+tăng 2.03 bit (9.19 → 11.22), khớp lý thuyết 1 bit mỗi 4× oversampling. Không có phần nào cần board.</p>
+
+</body>
+</html>

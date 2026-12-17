@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 05. Computer Architecture</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-05-computer-architecture">Module 05. Computer Architecture</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~25 giờ · <strong>Tiên quyết:</strong> Module 00, 02</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> báo cáo phân tích assembly của 5 hàm C ở <code>-O0</code> và <code>-O2</code>, giải thích khác biệt, kèm một bản đồ bộ nhớ (memory map) của STM32F446 do bạn tự vẽ.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Dự đoán đúng giá trị <code>pc</code>, <code>sp</code>, một register sau khi step N lệnh (kiểm chứng bằng GDB) trong 5/5 bài.</li>
+<li>Chỉ ra trong assembly: prologue/epilogue, truyền đối số (R0–R3), giá trị trả về (R0), vòng lặp, rẽ nhánh có điều kiện.</li>
+<li>Giải thích tại sao <code>*(volatile uint32_t*)0x40020014 = 0x20;</code> thành một lệnh <code>STR</code>.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Mô tả chu trình fetch – decode – execute và các thành phần CPU (ALU, control unit, register).</li>
+<li>Phân biệt Von Neumann và Harvard; hiểu Cortex-M dùng Harvard ở mức bus nhưng không gian địa chỉ thống nhất.</li>
+<li>Giải thích phân cấp bộ nhớ, bus, memory-mapped I/O.</li>
+<li>So sánh polling với interrupt-driven I/O.</li>
+<li>Đọc assembly do compiler sinh ra cho các cấu trúc C cơ bản.</li>
+<li>Dùng debugger xem register và disassembly.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 00 (GDB, objdump), Module 02 (con trỏ, volatile, memory layout).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-kiến-trúc-máy-tính">3.1. Kiến trúc máy tính</h3>
+<ul>
+<li><strong>Von Neumann:</strong> lệnh và dữ liệu chung một bộ nhớ và một bus → nghẽn cổ chai.</li>
+<li><strong>Harvard:</strong> bus lệnh và bus dữ liệu tách biệt → fetch lệnh song song với truy cập dữ liệu.</li>
+<li>Cortex-M3/M4: Harvard modified: bus <strong>I-Code</strong>, <strong>D-Code</strong>, <strong>System</strong> riêng, nhưng một không gian địa chỉ 4 GiB.</li>
+</ul>
+<p><strong>Vì sao phân biệt Von Neumann và Harvard.</strong> Với Von Neumann thuần, mỗi chu kỳ chỉ một truy cập (hoặc lấy lệnh, hoặc đọc/ghi dữ liệu), nên lệnh <code>LDR</code> phải chờ lấy lệnh kế. Harvard tách hai đường, cho phép <em>vừa lấy lệnh vừa đọc dữ liệu</em>. Cortex-M3/M4 đi giữa: ba bus chính trong lõi: <strong>I-Code</strong> (lấy lệnh từ vùng code, 0x0000_0000–0x1FFF_FFFF, tức flash), <strong>D-Code</strong> (đọc dữ liệu hằng, literal pool, từ vùng code), <strong>System</strong> (SRAM, ngoại vi, mọi vùng còn lại). Tất cả vẫn thuộc <em>một</em> không gian địa chỉ 4 GiB; con trỏ trong C không phân biệt. Hệ quả thực tế: code chạy từ flash có thể lấy lệnh qua I-Code trong khi <code>LDR</code> đọc biến từ SRAM qua System bus ở cùng chu kỳ; còn code chạy từ SRAM (qua System bus) cạnh tranh với dữ liệu trên cùng bus nên không chắc nhanh hơn.</p>
+<p>Lưu ý: <em>literal pool</em>: hằng 32 bit (địa chỉ ngoại vi, hằng lớn) nằm ngay sau hàm trong flash và được <code>LDR r3, [pc, #offset]</code> đọc qua D-Code, như ví dụ <code>.word 0x40020000</code> ở Mục 6.</p>
+<h3 id="32-cpu">3.2. CPU</h3>
+<pre><code>        ┌──────────────── Control Unit (decode, sequencing) ───────────────┐
+ PC ──► │ Fetch ──► Decode ──► Execute ──► (Memory) ──► Write-back        │
+        └───────────────┬───────────────┬──────────────────────────────────┘
+                        │               │
+                 Register file ◄──► ALU (cộng, logic, dịch, nhân)
+</code></pre>
+<ul>
+<li><strong>Register:</strong> bộ nhớ nhanh nhất trong CPU (Cortex-M có R0–R12, SP, LR, PC, xPSR).</li>
+<li><strong>ALU:</strong> thực hiện phép toán số học/logic, cập nhật cờ N, Z, C, V.</li>
+<li><strong>Instruction cycle:</strong> mỗi lệnh đi qua fetch, decode, execute; pipeline chồng các giai đoạn lên nhau (Cortex-M3/M4 3 tầng, M7 6 tầng).</li>
+</ul>
+<p><strong>Kiến trúc nạp-lưu (load/store).</strong> Cortex-M (như mọi ARM) chỉ cho phép phép toán trên <em>thanh ghi</em>; muốn cộng hai giá trị trong bộ nhớ phải <code>LDR</code> hai lần, <code>ADD</code>, rồi <code>STR</code> kết quả. x86 thì có lệnh cộng trực tiếp với toán hạng bộ nhớ. Vì thế assembly ARM có hình dạng đều: nạp → tính → lưu.</p>
+<p><strong>Một lệnh làm gì với cờ.</strong> <code>ADDS r0, r1, r2</code> (hậu tố <code>S</code>) cộng và cập nhật cờ APSR: <strong>N</strong> (kết quả âm), <strong>Z</strong> (bằng 0), <strong>C</strong> (có nhớ ra/không mượn), <strong>V</strong> (tràn có dấu), như bảng ở Module 01. <code>CMP r0, r1</code> là phép trừ chỉ đặt cờ. Lệnh có điều kiện dùng cờ: <code>BEQ</code> (Z = 1), <code>BNE</code> (Z = 0), <code>BCC/BLO</code> (C = 0, nhỏ hơn không dấu), <code>BGE/BLT</code> (so có dấu dựa N, V), <code>BHI/BLS</code> (không dấu cao hơn/thấp hơn hoặc bằng). Lỗi hay gặp: so sánh có dấu với biến không dấu hoặc ngược lại; compiler chọn điều kiện khác nhau (<code>BCC</code> vs <code>BLT</code>).</p>
+<p><strong>Quy ước gọi hàm (AAPCS).</strong> Bốn tham số đầu vào <code>R0–R3</code> (còn lại lên stack), kết quả trả ở <code>R0</code> (<code>R0:R1</code> nếu 64 bit). <code>R0–R3</code>, <code>R12</code> là <em>scratch</em>: hàm được tự do làm hỏng. <code>R4–R11</code> là <em>callee-saved</em>: hàm nào dùng phải <code>PUSH</code> ở đầu và <code>POP</code> ở cuối. <code>LR</code> giữ địa chỉ trả về (<code>BL</code> ghi vào LR, hàm lá thoát bằng <code>BX LR</code>); <code>SP</code> luôn căn 8 byte tại biên giới hàm. Đây là lý do <code>fib</code> biên dịch ở -O2 mở đầu bằng <code>stmdb sp!, {r4–r9, sl, fp, lr}</code>: dùng nhiều thanh ghi callee-saved.</p>
+<p><strong>Pipeline 3 tầng và chi phí lệnh (Cortex-M4, theo Technical Reference Manual):</strong> <code>ADD/AND/MOV...</code> 1 chu kỳ; <code>LDR/STR</code> 2 chu kỳ (1 nếu các lệnh nạp/lưu liền kề được pipeline); <code>MUL</code> 1; <code>SDIV/UDIV</code> 2–12 chu kỳ tùy giá trị; nhánh <em>không</em> rẽ 1 chu kỳ, nhánh <em>rẽ</em> <code>1 + P</code> với P (1–3) là phí nạp lại pipeline. Các con số này chỉ cho biết bậc độ lớn; thời gian thật còn phụ thuộc wait state flash và cache (Mục 3.3). Cách đúng để biết là <em>đo</em> bằng DWT.</p>
+<h3 id="33-phân-cấp-bộ-nhớ">3.3. Phân cấp bộ nhớ</h3>
+<table>
+<thead>
+<tr>
+<th>Cấp</th>
+<th>Tốc độ</th>
+<th>Dung lượng</th>
+<th>Ví dụ STM32F446</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register</td>
+<td>1 chu kỳ</td>
+<td>~16 từ</td>
+<td>R0–R12</td>
+</tr>
+<tr>
+<td>Cache / TCM</td>
+<td>1–2 chu kỳ</td>
+<td>KB</td>
+<td>M7 có I/D-cache, TCM; F446 (M4) không có cache trong lõi nhưng có ART Accelerator (prefetch + bộ đệm lệnh/dữ liệu nhỏ cho flash)</td>
+</tr>
+<tr>
+<td>SRAM</td>
+<td>1+ chu kỳ</td>
+<td>128 KB</td>
+<td>SRAM1/SRAM2</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>nhiều wait state</td>
+<td>512 KB</td>
+<td>Có ART + wait state theo tần số</td>
+</tr>
+<tr>
+<td>Ngoài (QSPI, FMC)</td>
+<td>chậm</td>
+<td>MB–GB</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Chi phí truy cập bộ nhớ thực tế trên F446.</strong> CPU có thể chạy tới 180 MHz nhưng flash chỉ đọc nhanh hơn 30 MHz mỗi bước nếu thêm <strong>wait state</strong>: ở 2.7–3.6 V, 0 WS tới 30 MHz, 1 WS tới 60 MHz, 2 WS tới 90 MHz, 3 WS tới 120 MHz, 4 WS tới 150 MHz, 5 WS tới 180 MHz (đọc bảng chính xác trong RM0390). Nghĩa là ở 180 MHz mỗi lần đọc flash tốn 6 chu kỳ nếu không có gì bù. <strong>ART Accelerator</strong> (Adaptive Real-Time) bù lại: <em>prefetch</em> lệnh kế, <em>bộ đệm lệnh</em> (~1 KB) giữ các vòng lặp, và bộ đệm dữ liệu rất nhỏ cho hằng. Nhờ đó vòng lặp nhỏ chạy gần 0 WS. Bật/tắt qua <code>FLASH-&gt;ACR</code> (<code>PRFTEN</code>, <code>ICEN</code>, <code>DCEN</code>); quên bật là một nguyên nhân làm firmware chạy chậm hơn 3–6 lần mà không báo lỗi.</p>
+<p>Do đó <strong>thời gian chạy một đoạn code F4 không cố định</strong>: khác nhau tùy code ở đâu trong flash (trúng/trượt ART), vòng lặp có nằm trọn trong cache hay không, và DMA có tranh bus hay không. Với yêu cầu tất định (vòng điều khiển), người ta chạy hàm quan trọng từ SRAM hoặc dùng TCM (chip M7), và luôn đo ở trường hợp xấu nhất (Module 16).</p>
+<p><strong>Bộ nhớ F446:</strong> Flash 512 KiB ở 0x0800_0000; SRAM 128 KiB: SRAM1 112 KiB ở 0x2000_0000 và SRAM2 16 KiB ở 0x2001_C000 (liền nhau). Không có CCM RAM (khác F405/407) nên không có vùng riêng cho core.</p>
+<h3 id="34-bus-và-memory-mapped-io">3.4. Bus và memory-mapped I/O</h3>
+<ul>
+<li><strong>Address bus</strong> chọn ô nhớ; <strong>data bus</strong> mang dữ liệu; <strong>control bus</strong> (đọc/ghi, clock).</li>
+<li><strong>Memory-mapped I/O:</strong> thanh ghi ngoại vi nằm trong cùng không gian địa chỉ với RAM; đọc/ghi địa chỉ đó là điều khiển phần cứng. Cortex-M không có lệnh I/O riêng như x86 (<code>IN/OUT</code>).</li>
+</ul>
+<p><strong>Bản đồ bộ nhớ F446 (rút gọn).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Địa chỉ</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code/alias boot</td>
+<td>0x0000_0000</td>
+<td>tùy chân BOOT: gương của flash, system memory hoặc SRAM</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>0x0800_0000 – 0x0807_FFFF</td>
+<td>512 KiB</td>
+</tr>
+<tr>
+<td>SRAM1 / SRAM2</td>
+<td>0x2000_0000 / 0x2001_C000</td>
+<td>112 + 16 KiB</td>
+</tr>
+<tr>
+<td>APB1</td>
+<td>0x4000_0000</td>
+<td>TIM2–7, USART2/3, I2C, SPI2/3...</td>
+</tr>
+<tr>
+<td>APB2</td>
+<td>0x4001_0000</td>
+<td>TIM1/8, USART1/6, ADC, SPI1...</td>
+</tr>
+<tr>
+<td>AHB1</td>
+<td>0x4002_0000</td>
+<td>GPIOA = 0x4002_0000, RCC = 0x4002_3800, DMA1/2</td>
+</tr>
+<tr>
+<td>AHB2</td>
+<td>0x5000_0000</td>
+<td>USB OTG FS</td>
+</tr>
+<tr>
+<td>Cortex-M4 private</td>
+<td>0xE000_0000</td>
+<td>SysTick 0xE000_E010, NVIC 0xE000_E100, SCB 0xE000_ED00, DWT 0xE000_1000</td>
+</tr>
+</tbody>
+</table>
+<p>Địa chỉ có thể lấy từ <code>stm32f446xx.h</code> (ví dụ <code>GPIOA_BASE</code>). Tính nhanh địa chỉ thanh ghi: <code>base + offset</code> (ODR = 0x4002_0000 + 0x14 = 0x4002_0014).</p>
+<p><strong>Khác với RAM, thanh ghi có tác dụng phụ.</strong> Đọc thanh ghi trạng thái có thể <em>xóa cờ</em> (ví dụ đọc <code>USART-&gt;SR</code> rồi <code>DR</code> xóa cờ lỗi); ghi <code>1</code> vào vài bit để <em>xóa</em> (write-1-to-clear), ghi <code>0</code> không làm gì; một số bit chỉ đọc, một số ghi một lần. Hệ quả: (1) debugger &quot;đọc thử&quot; thanh ghi trong lúc debug có thể làm mất cờ và đổi hành vi chương trình; (2) <code>reg |= bit</code> (đọc-sửa-ghi) có thể vô tình ghi <code>1</code> vào các bit w1c khác đang bật và xóa chúng; (3) không dùng thanh ghi như biến nhớ thông thường.</p>
+<p><strong>Bit-banding</strong> (Cortex-M3/M4): vùng 0x2200_0000 (SRAM) và 0x4200_0000 (ngoại vi) ánh xạ <em>từng bit</em> sang một từ 32 bit; ghi 0/1 vào địa chỉ alias thay đổi đúng một bit một cách nguyên tử. Hữu ích để tránh đọc-sửa-ghi, nhưng không có trên M7 và M0, nên code portable dùng BSRR (Module 09) hoặc lệnh nguyên tử.</p>
+<h3 id="35-polling-và-interrupt">3.5. Polling và interrupt</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Polling</th>
+<th>Interrupt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cách làm</td>
+<td>CPU liên tục hỏi cờ trạng thái</td>
+<td>Phần cứng báo CPU khi có sự kiện</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>Phụ thuộc chu kỳ hỏi</td>
+<td>Vài chục chu kỳ (Module 10)</td>
+</tr>
+<tr>
+<td>CPU load</td>
+<td>Cao, lãng phí</td>
+<td>Chỉ khi có sự kiện</td>
+</tr>
+<tr>
+<td>Độ phức tạp</td>
+<td>Đơn giản</td>
+<td>Phải xử lý race, shared data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Con số cho thấy vì sao polling thường quá đắt.</strong> UART 115200 baud, 10 bit/byte: một byte mỗi 86.8 µs; CPU 180 MHz có 15 600 chu kỳ giữa hai byte. Polling bận chiếm 100% CPU chỉ để đợi; ngắt tốn chừng 12–16 chu kỳ vào và ra cộng thân hàm (vài trăm chu kỳ mỗi byte → vài % CPU); DMA (Module 11A) xử lý không cần CPU cho từng byte. Ở 3 Mbaud, ngắt mỗi byte đã tiêu hơn nửa CPU, nên phải dùng DMA.</p>
+<p><strong>Polling không xấu.</strong> Ví dụ chờ cờ sẵn sàng sau khi ghi một thanh ghi (vài chu kỳ), đọc ADC một mẫu duy nhất, hoặc khởi động khi chưa bật ngắt, đều dùng polling hợp lý; luôn kèm <strong>timeout</strong> để không treo mãi. Mô hình phổ biến nhất: ISR ngắn gom dữ liệu vào buffer và đặt cờ, vòng lặp chính/task xử lý (Module 10, 14). Khi rảnh, CPU vào <code>WFI</code> (chờ ngắt) để tiết kiệm điện (Module 18).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-pipeline-và-hazard">4.1. Pipeline và hazard</h3>
+<p>Khi lệnh sau cần kết quả của lệnh trước (data hazard) hoặc rẽ nhánh đổi PC (control hazard) pipeline phải đợi hoặc xả. Cortex-M có dự đoán nhánh đơn giản; M7 có dự đoán nhánh động. Hệ quả cho firmware: thời gian chạy của đoạn code phụ thuộc vào flash wait state, cache, nhánh; đo bằng chu kỳ thật (DWT, Module 16).</p>
+<p><strong>Ví dụ hazard.</strong> <code>LDR r1,[r0]</code> rồi ngay sau là <code>ADD r2,r1,r1</code>: lệnh cộng cần <code>r1</code> mà dữ liệu chưa về. Với pipeline đơn giản của M4, <code>LDR</code> mất thêm chu kỳ nên <code>ADD</code> phải đợi (stall); xếp lệnh độc lập chen vào giữa (compiler làm tự động ở <code>-O2</code>) che được độ trễ. <em>Rẽ nhánh:</em> khi <code>BNE</code> rẽ, các lệnh đã nạp sẵn phía sau bị bỏ, pipeline nạp lại từ địa chỉ mới, mất 1–3 chu kỳ. Vòng lặp càng ngắn thì phí nhánh càng chiếm tỉ lệ lớn: vòng 4 lệnh có phí nhánh vào cỡ 1/3 thời gian. Giải pháp: <em>unroll</em> (mở vòng lặp, tốn code) hoặc dùng lệnh điều kiện <code>IT</code> thay nhánh ngắn.</p>
+<p><strong>Hệ quả với firmware:</strong> bài toán &quot;chu kỳ mỗi vòng lặp&quot; không có đáp án một số; luôn là khoảng, phụ thuộc vào wait state, cache và nhánh. Vì vậy so sánh hiệu năng phải đo trên cùng điều kiện và lặp nhiều lần (lab 05.5).</p>
+<h3 id="42-bus-matrix-và-tranh-chấp">4.2. Bus matrix và tranh chấp</h3>
+<p>CPU và DMA cùng truy cập RAM/ngoại vi qua bus matrix; arbitration (round-robin theo master) làm chậm CPU khi DMA hoạt động mạnh (Module 18).</p>
+<p><strong>Cấu trúc bus matrix và cách tranh chấp.</strong> Trên F446 có nhiều <em>master</em> (CPU qua I-Code/D-Code/System, DMA1, DMA2, ...) và nhiều <em>slave</em> (flash, SRAM1, SRAM2, AHB/APB bridges). Matrix cho phép các cặp master–slave <em>khác nhau</em> chạy song song (CPU lấy lệnh từ flash trong khi DMA chép vào SRAM); khi hai master cùng đến một slave thì <strong>trọng tài (round-robin)</strong> luân phiên, nên CPU chậm đi vài chu kỳ mỗi lần. Hệ quả thực tế: đặt buffer DMA ở SRAM2 và biến CPU hay dùng ở SRAM1 giúp giảm xung đột.</p>
+<p><strong>Cầu APB.</strong> Ngoại vi nằm sau cầu AHB→APB với xung chậm hơn (APB1 ≤ 45 MHz, APB2 ≤ 90 MHz trên F446). Một lệnh <code>STR</code> vào thanh ghi ngoại vi tốn nhiều chu kỳ hơn ghi SRAM, và lệnh ghi có thể được <em>đưa vào bộ đệm ghi</em> (posted write): CPU chạy tiếp trước khi giá trị thật sự tới ngoại vi. Bẫy kinh điển: trong ISR, xóa cờ ngắt của ngoại vi rồi thoát ngay; vì ghi chưa xong, CPU thấy cờ vẫn còn và vào lại ISR một lần nữa. Cách khắc phục: đọc lại thanh ghi sau khi xóa, hoặc thêm <code>__DSB()</code> (Module 06, 10).</p>
+<h3 id="43-bảo-vệ-bộ-nhớ">4.3. Bảo vệ bộ nhớ</h3>
+<p>MPU cho phép chia vùng với quyền (read/write/execute, privileged/unprivileged); lỗi truy cập sinh MemManage fault (Module 06, 10).</p>
+<p><strong>MPU ở mức khái niệm.</strong> MPU của Cortex-M4 chia bộ nhớ thành tối đa 8 vùng, mỗi vùng có địa chỉ cơ sở, kích thước (lũy thừa của 2), quyền (đọc/ghi/thực thi; privileged/unprivileged) và thuộc tính. Truy cập vi phạm gây <em>MemManage fault</em>. Công dụng: chặn ghi vào flash/code, chặn thực thi từ SRAM (an toàn), phát hiện tràn stack bằng một &quot;vùng cấm&quot; ở đáy stack, cô lập task trong RTOS. MPU không có sẵn ở mọi chip (M0 thường không có), và mặc định tắt.</p>
+<h3 id="44-đọc-assembly-ví-dụ">4.4. Đọc assembly: ví dụ</h3>
+<p>C:</p>
+<pre><code><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">];</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre>
+<p><code>-O0</code> (rút gọn): lưu tham số vào stack, mỗi vòng nạp lại <code>i</code>, <code>n</code> từ stack. <code>-O2</code>: giữ trong register, vòng lặp ~4 lệnh (<code>LDRB</code>, <code>ADD</code>, <code>CMP</code>, <code>BNE</code>) và có thể unroll. Dùng <code>arm-none-eabi-objdump -d -S</code> để xem.</p>
+<p><strong>Bản dịch thực tế (arm-none-eabi-gcc 13, <code>-mcpu=cortex-m4 -mthumb</code>).</strong> <code>-O0</code>: vòng lặp bên trong gồm 15 lệnh, trong đó 8 lệnh <code>ldr/str</code> truy cập stack (cho <code>a</code>, <code>i</code>, <code>s</code>, <code>n</code>) cộng 1 lệnh đọc <code>a[i]</code>, vì mỗi biến sống trong bộ nhớ.</p>
+<pre><code><span class="nl">sum:</span><span class="w">                           </span><span class="c1">; -O0 (đoạn thân vòng lặp)</span>
+<span class="w">  </span><span class="err">14:</span><span class="w"> </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#4</span><span class="p">]</span><span class="w">        </span><span class="c1">; nạp con trỏ a</span>
+<span class="w">  </span><span class="err">16:</span><span class="w"> </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#8</span><span class="p">]</span><span class="w">        </span><span class="c1">; nạp i</span>
+<span class="w">  </span><span class="err">18:</span><span class="w"> </span><span class="nf">add</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">r2</span><span class="w">              </span><span class="c1">; a + i</span>
+<span class="w">  </span><span class="err">1</span><span class="nl">a:</span><span class="w"> </span><span class="nf">ldrb</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="mi">#0</span><span class="p">]</span><span class="w">        </span><span class="c1">; a[i]</span>
+<span class="w">  </span><span class="err">1</span><span class="nl">c:</span><span class="w"> </span><span class="nf">mov</span><span class="w">  </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="no">r3</span>
+<span class="w">  </span><span class="err">1</span><span class="nl">e:</span><span class="w"> </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#12</span><span class="p">]</span><span class="w">       </span><span class="c1">; nạp s</span>
+<span class="w">  </span><span class="err">20:</span><span class="w"> </span><span class="nf">add</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">r2</span><span class="w">              </span><span class="c1">; s + a[i]</span>
+<span class="w">  </span><span class="err">22:</span><span class="w"> </span><span class="nf">str</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#12</span><span class="p">]</span><span class="w">       </span><span class="c1">; lưu s</span>
+<span class="w">  </span><span class="err">24:</span><span class="w"> </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#8</span><span class="p">]</span>
+<span class="w">  </span><span class="err">26:</span><span class="w"> </span><span class="nf">adds</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="mi">#1</span><span class="w">              </span><span class="c1">; i++</span>
+<span class="w">  </span><span class="err">28:</span><span class="w"> </span><span class="nf">str</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#8</span><span class="p">]</span>
+<span class="w">  </span><span class="err">2</span><span class="nl">a:</span><span class="w"> </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#8</span><span class="p">]</span><span class="w">        </span><span class="c1">; điều kiện: i &lt; n</span>
+<span class="w">  </span><span class="err">2</span><span class="nl">c:</span><span class="w"> </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r7</span><span class="p">,</span><span class="w"> </span><span class="mi">#0</span><span class="p">]</span>
+<span class="w">  </span><span class="err">2</span><span class="nl">e:</span><span class="w"> </span><span class="nf">cmp</span><span class="w">  </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="no">r3</span>
+<span class="w">  </span><span class="err">30:</span><span class="w"> </span><span class="nf">bcc.n</span><span class="w"> </span><span class="mi">14</span>
+</code></pre>
+<p><code>-O2</code>: thân vòng lặp còn đúng 4 lệnh, mọi biến nằm trong thanh ghi, con trỏ tự tăng (<code>ldrb.w r2, [r3, #1]!</code>: nạp byte <em>và</em> tăng địa chỉ):</p>
+<pre><code><span class="nl">sum:</span><span class="w">                           </span><span class="c1">; -O2</span>
+<span class="w">   </span><span class="err">0:</span><span class="w"> </span><span class="nf">cbz</span><span class="w">  </span><span class="no">r1</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="w">              </span><span class="c1">; n == 0 → trả 0</span>
+<span class="w">   </span><span class="err">2:</span><span class="w"> </span><span class="nf">subs</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="mi">#1</span><span class="w">          </span><span class="c1">; r3 = a - 1 (bù cho tăng trước)</span>
+<span class="w">   </span><span class="err">4:</span><span class="w"> </span><span class="nf">add</span><span class="w">  </span><span class="no">r1</span><span class="p">,</span><span class="w"> </span><span class="no">r3</span><span class="w">              </span><span class="c1">; r1 = địa chỉ kết thúc</span>
+<span class="w">   </span><span class="err">6:</span><span class="w"> </span><span class="nf">movs</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="mi">#0</span><span class="w">              </span><span class="c1">; s = 0</span>
+<span class="w">   </span><span class="err">8:</span><span class="w"> </span><span class="nf">ldrb.w</span><span class="w"> </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="mi">#1</span><span class="p">]!</span><span class="w">     </span><span class="c1">; r2 = *++p</span>
+<span class="w">   </span><span class="nl">c:</span><span class="w"> </span><span class="nf">cmp</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">r1</span>
+<span class="w">   </span><span class="nl">e:</span><span class="w"> </span><span class="nf">add</span><span class="w">  </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r2</span><span class="w">              </span><span class="c1">; s += r2</span>
+<span class="w">  </span><span class="err">10:</span><span class="w"> </span><span class="nf">bne.n</span><span class="w"> </span><span class="mi">8</span>
+<span class="w">  </span><span class="err">12:</span><span class="w"> </span><span class="nf">bx</span><span class="w">   </span><span class="no">lr</span>
+</code></pre>
+<p>Ước lượng thô: <code>-O0</code> mất khoảng 9 truy cập bộ nhớ và ~20 chu kỳ mỗi phần tử; <code>-O2</code> chỉ ~5–6 chu kỳ mỗi phần tử (1 <code>LDRB</code> 2 chu kỳ + 3 lệnh + phí nhánh). Giải thích &quot;vì sao -O2 nhanh hơn&quot; trong lab 05.1 nên dựa vào hai bảng này: ít truy cập bộ nhớ, giữ biến trong thanh ghi, bỏ prologue/epilogue (hàm lá không cần <code>push r7</code>/<code>mov r7, sp</code>).</p>
+<p><strong>Prologue/epilogue.</strong> <code>-O0</code>: <code>push {r7}; sub sp, #20; add r7, sp, #0</code> mở khung stack, <code>r7</code> làm frame pointer, rồi <code>adds r7, #20; mov sp, r7; pop {r7}; bx lr</code> dọn dẹp. <code>-O2</code> bỏ hết vì hàm không cần stack. Hàm lớn hơn như <code>fib</code> ở <code>-O2</code> đẩy 9 thanh ghi (<code>stmdb sp!, {r4-r9, sl, fp, lr}</code>) và có thể <em>lớn hơn</em> bản <code>-O0</code> (compiler mở rộng đệ quy); nên <code>-O2</code> không chắc nhỏ hơn: dùng <code>-Os</code> khi quan tâm kích thước.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Chạy trên F446 qua GDB:</p>
+<pre><code>(gdb) monitor reset halt
+(gdb) layout asm            # hoặc: disassemble /s main
+(gdb) stepi                 # đi từng lệnh máy
+(gdb) info registers r0 r1 sp lr pc xpsr
+(gdb) x/8i $pc
+</code></pre>
+<p><strong>Cách đọc phiên GDB:</strong> <code>stepi</code> chạy đúng một lệnh máy; sau mỗi bước <code>info registers</code> cho thấy <code>pc</code> tăng 2 hoặc 4 (lệnh Thumb 16 hoặc 32 bit), <code>lr</code> đổi sau <code>bl</code>, <code>sp</code> giảm sau <code>push</code>/<code>sub sp</code>. Bit 0 của <code>pc</code>/<code>lr</code> luôn là 1 trong địa chỉ hàm (cờ Thumb); GDB hiển thị địa chỉ đã bỏ bit này nhưng <code>bx</code> cần bit đó. Nếu <code>xpsr</code> bit 24 (T) bằng 0, CPU đang cố vào chế độ ARM và sẽ HardFault (Module 06, 10).</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Ghi thanh ghi ngoại vi bằng con trỏ volatile và xem lệnh sinh ra:</p>
+<pre><code><span class="cp">#define GPIOA_ODR (*(volatile uint32_t *)0x40020014u)</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">led_on</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">GPIOA_ODR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</code></pre>
+<p>Assembly (xấp xỉ): <code>LDR r3,=0x40020014; LDR r2,[r3]; ORR r2,r2,#32; STR r2,[r3]</code> — đọc-sửa-ghi, <strong>không atomic</strong>. Dùng BSRR để ghi atomic (Module 09).</p>
+<p>Biên dịch đoạn trên ở <code>-O2</code> cho đúng ba lệnh đọc-sửa-ghi như đã nêu, trong khi dùng BSRR chỉ cần một lệnh ghi:</p>
+<pre><code><span class="nl">led_on:</span><span class="w">        </span><span class="c1">; GPIOA_ODR |= (1u &lt;&lt; 5)         led_on_bsrr:   ; GPIOA_BSRR = (1u &lt;&lt; 5)</span>
+<span class="w">  </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="err">=</span><span class="mi">0x40020000</span><span class="w">                          </span><span class="no">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="err">=</span><span class="mi">0x40020000</span>
+<span class="w">  </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="mi">#20</span><span class="p">]</span><span class="w">   </span><span class="c1">; đọc ODR                movs r2, #32</span>
+<span class="w">  </span><span class="nf">orr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="mi">#32</span><span class="w">     </span><span class="c1">; sửa                    str  r2, [r3, #24]   ; ghi BSRR</span>
+<span class="w">  </span><span class="nf">str</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="mi">#20</span><span class="p">]</span><span class="w">   </span><span class="c1">; ghi ODR                bx   lr</span>
+<span class="w">  </span><span class="nf">bx</span><span class="w">   </span><span class="no">lr</span>
+</code></pre>
+<p>Nếu ngắt chen giữa <code>ldr</code> và <code>str</code> và ISR đổi một chân khác trên cùng GPIO, thay đổi đó bị ghi đè khi <code>str</code> hoàn tất. <code>BSRR</code> là thanh ghi chỉ ghi, mỗi bit 1 tác động đúng một chân (bit 0–15 set, 16–31 reset) nên <em>không có đọc-sửa-ghi</em> và an toàn với ngắt.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Không áp dụng. Đối chiếu: số lệnh máy của <code>HAL_GPIO_WritePin</code> so với ghi trực tiếp BSRR ở <code>-Os</code> (xem bằng <code>objdump</code>).</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>05.1</td>
+<td>Biên dịch 5 hàm C (<code>sum</code>, <code>max</code>, <code>fib</code>, <code>bubble</code>, <code>strlen</code>), phân tích assembly <code>-O0</code> vs <code>-O2</code></td>
+<td>Giải thích prologue/epilogue, số lệnh, vì sao <code>-O2</code> nhanh hơn</td>
+</tr>
+<tr>
+<td>05.2</td>
+<td>Dùng GDB xem R0–R12, SP, LR, PC khi step vào/ra hàm</td>
+<td>Dự đoán đúng giá trị trước khi step</td>
+</tr>
+<tr>
+<td>05.3</td>
+<td>Phân tích memory map STM32F446 (Flash, SRAM, APB1/2, AHB1/2)</td>
+<td>Bản đồ có địa chỉ base, kích thước</td>
+</tr>
+<tr>
+<td>05.4</td>
+<td>Đọc/ghi vùng nhớ giả lập thanh ghi trên host và trên MCU (GPIOA.ODR)</td>
+<td>Ghi 0x20 vào ODR làm LED đổi trạng thái, xem trong GDB</td>
+</tr>
+<tr>
+<td>05.5</td>
+<td>Đo thời gian vòng lặp bằng DWT CYCCNT ở <code>-O0</code>/<code>-O2</code></td>
+<td>Bảng chu kỳ/lần lặp</td>
+</tr>
+</tbody>
+</table>
+<p>Đoạn đo chu kỳ:</p>
+<pre><code><span class="n">CoreDebug</span><span class="o">-&gt;</span><span class="n">DEMCR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">CoreDebug_DEMCR_TRCENA_Msk</span><span class="p">;</span>
+<span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CYCCNT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CTRL</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">DWT_CTRL_CYCCNTENA_Msk</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">t0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CYCCNT</span><span class="p">;</span><span class="w"> </span><span class="n">work</span><span class="p">();</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">cycles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CYCCNT</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="p">;</span>
+</code></pre>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>05.1:</em> biên dịch với <code>arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -O0 -c</code> rồi <code>-O2</code>, xem bằng <code>arm-none-eabi-objdump -d</code>. Đếm: số lệnh, số truy cập bộ nhớ, kích thước (<code>size</code>). Ví dụ <code>sum</code>: 15 lệnh trong vòng lặp ở <code>-O0</code>, 4 ở <code>-O2</code>.</li>
+<li><em>05.2:</em> trước mỗi <code>stepi</code>, viết dự đoán <code>r0</code>, <code>sp</code>, <code>lr</code>, <code>pc</code>; sau đó so với <code>info registers</code>. Chú ý <code>bl</code> ghi <code>lr = địa chỉ lệnh kế | 1</code>, <code>push</code> giảm <code>sp</code> 4 byte mỗi thanh ghi.</li>
+<li><em>05.3:</em> điền bảng bản đồ bộ nhớ từ RM0390 (mục Memory map) và đối chiếu với <code>stm32f446xx.h</code>; kiểm bằng <code>x/wx</code> địa chỉ GPIOA-&gt;ODR.</li>
+<li><em>05.4:</em> trên host dùng <code>fake_gpioa</code> (Module 02); trên board <code>monitor mww 0x40020014 0x20</code> hoặc <code>set *(uint32_t*)0x40020014 = 0x20</code> rồi xem LED. Bật clock GPIOA (<code>RCC-&gt;AHB1ENR</code>) và đặt PA5 là output <em>trước</em>, nếu không ghi ODR không có tác dụng.</li>
+<li><em>05.5:</em> mỗi cấu hình đo ≥ 10 lần, ghi min/max; so sánh <code>-O0</code> với <code>-O2</code> và bật/tắt ART (<code>FLASH-&gt;ACR</code>). Số chu kỳ tất định trên bản chạy từ SRAM; chênh lệch giữa các lần đo trên flash cho thấy ảnh hưởng của cache và nhánh.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Viết hàm C có <code>volatile</code> và không có <code>volatile</code>, chứng minh khác biệt assembly.</li>
+<li>Giải thích vì sao đọc 32 bit không căn hàng có thể fault trên Cortex-M0 nhưng chạy được (chậm hơn) trên M4.</li>
+<li>Đo ảnh hưởng của flash wait state và ART (bật/tắt prefetch, I-cache, D-cache của F446) lên thời gian chạy vòng lặp.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích fetch–decode–execute, Harvard, memory-mapped I/O</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Đọc assembly, dự đoán chạy của đoạn code ngắn</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Dùng GDB lần ra nguyên nhân kết quả bất ngờ từ assembly</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Báo cáo hiệu năng có đo (chu kỳ), tái lập được</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Vì sao <code>ADDS r0, r1, r2</code> khác <code>ADD r0, r1, r2</code> ở Cortex-M?</em> <code>ADDS</code> cập nhật cờ N,Z,C,V; <code>ADD</code> (bản 32 bit Thumb-2) không.</li>
+<li><em>Hàm nhận bốn tham số <code>a, b, c, d</code> và trả <code>uint32_t</code>. Chúng nằm ở đâu?</em> <code>a</code>–<code>d</code> ở <code>R0</code>–<code>R3</code>; trả ở <code>R0</code>.</li>
+<li><em>F446 chạy 180 MHz. Đọc flash không ART mỗi lần mất bao nhiêu chu kỳ?</em> 6 (5 wait state + 1).</li>
+<li><em>Địa chỉ <code>GPIOA-&gt;BSRR</code>?</em> <code>0x4002_0000 + 0x18 = 0x4002_0018</code>.</li>
+<li><em>Vì sao <code>PORT |= bit</code> không an toàn nếu ISR cũng ghi PORT?</em> Đọc-sửa-ghi 3 lệnh; ngắt xen giữa làm mất thay đổi của ISR.</li>
+<li><em>ISR xóa cờ ngắt rồi thoát, nhưng ISR bị gọi lại ngay. Nghi ngờ gì?</em> Ghi vào ngoại vi (qua APB) đến trễ nên cờ chưa xóa khi thoát; thêm <code>__DSB()</code> hoặc đọc lại thanh ghi.</li>
+</ol>
+
+</body>
+</html>

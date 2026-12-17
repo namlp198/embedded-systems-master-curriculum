@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 11A. DMA Fundamentals</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-11a-dma-fundamentals">Module 11A. DMA Fundamentals</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~25 giờ · <strong>Tiên quyết:</strong> Module 10, 11</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> DMA driver register-level có API start/stop/callback; báo cáo đo throughput DMA so với <code>memcpy</code>; circular buffer không mất dữ liệu.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Memory-to-memory 4 KB bằng DMA2 hoàn tất đúng; so sánh thời gian với <code>memcpy</code> bằng DWT (có số liệu).</li>
+<li>Timer-triggered DMA ghi bảng 64 giá trị ra GPIO BSRR tạo waveform ổn định (đo bằng logic analyzer).</li>
+<li>Circular buffer với half/full-transfer interrupt, chạy 10 phút, mẫu đếm tăng không mất/trùng.</li>
+</ul>
+<p>Module này đặt trước ADC (Module 12) và giao tiếp (Module 13), vì cả hai cần DMA. Phần hiệu năng cao, cache và STM32H7 ở Module 18.</p>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Giải thích DMA giải phóng CPU như thế nào và khi nào không có lợi.</li>
+<li>Cấu hình stream/channel DMA trên F4 ở mức register.</li>
+<li>Dùng normal, circular mode, half-transfer/transfer-complete interrupt.</li>
+<li>Xử lý lỗi transfer; hiểu quyền sở hữu buffer giữa CPU và DMA.</li>
+<li>So sánh DMA F4 (stream/channel) với DMAMUX của G4/H7.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 10 (ngắt), Module 11 (timer; DMA request từ timer), Module 02 (ring buffer).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-vì-sao-dma">3.1. Vì sao DMA</h3>
+<p>Không có DMA: CPU đọc <code>DR</code> mỗi lần ngoại vi có dữ liệu → tốn chu kỳ + latency ngắt. Có DMA: bộ điều khiển DMA là một bus master khác tự chuyển dữ liệu giữa ngoại vi và RAM; CPU chỉ cấu hình và nhận ngắt khi xong (hoặc nửa chừng).</p>
+<p><strong>Con số cho thấy khi nào cần DMA.</strong> UART 115200 baud = 11.5 kB/s: ngắt từng byte tốn khoảng vài trăm chu kỳ mỗi byte nên vẫn ổn ở CPU 180 MHz, nhưng ở 3 Mbaud (300 kB/s) CPU gần như bị chiếm. ADC 1 MSPS × 2 byte = 2 MB/s: ngắt mỗi mẫu <em>không khả thi</em>; DMA vào buffer rồi ngắt mỗi nửa buffer là cách đúng. Quy tắc: DMA có lợi khi <em>tốc độ dữ liệu cao</em>, <em>khối lớn</em> hoặc <em>cần thời gian tất định</em> (không bị ngắt khác làm chậm). Không có lợi khi dữ liệu ít, ngắn (chi phí cấu hình DMA vài chục chu kỳ), hoặc cấu trúc chuyển phức tạp khó cấu hình.</p>
+<p><strong>DMA không phải phép màu về băng thông bus.</strong> DMA chia sẻ bus với CPU (Mục 4.4); khi DMA chạy mạnh CPU có thể chậm vài %–vài chục %. Nó cũng không <em>xử lý</em> dữ liệu: chỉ chép. Muốn lọc/biến đổi phải có CPU (hoặc ngoại vi như CRC, DMA2D trên chip khác).</p>
+<h3 id="32-dma-f446">3.2. DMA F446</h3>
+<ul>
+<li>2 controller: <strong>DMA1</strong> (APB1 peripherals) và <strong>DMA2</strong> (APB2 + memory-to-memory), mỗi cái 8 stream; mỗi stream chọn 1 trong 8 <strong>channel</strong> (request) bằng <code>CHSEL</code>.</li>
+<li>Bảng request cố định (RM0390 mục DMA request mapping). Ví dụ: USART2_RX = DMA1 Stream5 Channel4; USART2_TX = DMA1 Stream6 Channel4; TIM2_UP = DMA1 Stream1 Channel3; ADC1 = DMA2 Stream0 Channel0 hoặc Stream4 Channel0.</li>
+<li>Mỗi stream có FIFO 4 từ; có thể dùng direct mode (không FIFO).</li>
+<li>Chiều: peripheral→memory, memory→peripheral, memory→memory (chỉ DMA2).</li>
+</ul>
+<p><strong>Đọc bảng request.</strong> Mỗi <em>ngoại vi + sự kiện</em> chỉ nối được với <em>một số stream/channel cố định</em>. Ví dụ USART2_RX = DMA1 Stream5 Channel4; USART2_TX = DMA1 Stream6 Channel4; TIM2_UP = DMA1 Stream1 <em>hoặc</em> Stream7 Channel3. Ràng buộc quan trọng khi thiết kế: hai ngoại vi cần cùng một stream không chạy đồng thời. Nên <em>lập bảng phân bổ stream</em> ngay từ đầu dự án (kiểu bảng ngoại vi ở Module 08), tránh phát hiện xung đột lúc đang tích hợp. Ngoài ra, <strong>DMA1 chỉ nối APB1/bộ nhớ; DMA2 nối được cả APB2/AHB và có mem→mem</strong>; ADC (APB2) vì vậy dùng DMA2.</p>
+<p><strong>Điều kiện để một request tới DMA.</strong> Ngoài bật stream DMA, <em>ngoại vi cũng phải bật yêu cầu DMA</em>: USART <code>CR3.DMAR/DMAT</code>, ADC <code>CR2.DMA</code> (+ <code>DDS</code> để liên tục), TIMx <code>DIER.UDE/CCxDE</code>, SPI <code>CR2.RXDMAEN/TXDMAEN</code>. Quên bit này là lỗi hàng đầu khi &quot;DMA không chạy&quot;. Thứ tự khuyến nghị: cấu hình stream (chưa EN) → bật ngoại vi cấp request → bật stream (<code>EN</code>) → bật ngoại vi hoạt động (ví dụ <code>CEN</code>, <code>ADON</code>) để không bỏ sót request đầu.</p>
+<h3 id="33-thanh-ghi-stream-x">3.3. Thanh ghi stream x</h3>
+<table>
+<thead>
+<tr>
+<th>Thanh ghi</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SxCR</code></td>
+<td>EN, DIR, CIRC, PINC, MINC, PSIZE, MSIZE, PL, CHSEL, TCIE/HTIE/TEIE</td>
+</tr>
+<tr>
+<td><code>SxNDTR</code></td>
+<td>Số phần tử còn lại (giảm dần)</td>
+</tr>
+<tr>
+<td><code>SxPAR</code></td>
+<td>Địa chỉ ngoại vi (hoặc nguồn khi mem→mem)</td>
+</tr>
+<tr>
+<td><code>SxM0AR</code>, <code>SxM1AR</code></td>
+<td>Địa chỉ bộ nhớ (M1 dùng cho double buffer)</td>
+</tr>
+<tr>
+<td><code>SxFCR</code></td>
+<td>FIFO control</td>
+</tr>
+<tr>
+<td><code>LISR/HISR</code>, <code>LIFCR/HIFCR</code></td>
+<td>Cờ trạng thái và xóa cờ (streams 0–3 / 4–7)</td>
+</tr>
+</tbody>
+</table>
+<p>Cờ mỗi stream: FEIF, DMEIF, TEIF, HTIF, TCIF. Phải <strong>xóa hết cờ</strong> của stream trước khi bật lại (<code>EN</code>), nếu không DMA không chạy.</p>
+<p><strong><code>NDTR</code> đếm <em>phần tử</em>, không phải byte.</strong> Kích thước chuyển thật = <code>NDTR × MSIZE</code> (hoặc <code>PSIZE</code> tùy chế độ). Buffer 512 phần tử <code>uint16_t</code> → <code>NDTR = 512</code> (1024 byte). Giá trị <code>NDTR</code> giảm sau mỗi lần chuyển; ở normal mode về 0 thì stream tự tắt, ở circular mode nạp lại. Thanh ghi này <em>chỉ ghi được khi stream tắt</em>.</p>
+<p><strong>Cờ trạng thái.</strong> Mỗi stream có 5 cờ: <code>FEIF</code> (FIFO error: tràn/cạn FIFO), <code>DMEIF</code> (direct-mode error), <code>TEIF</code> (transfer error: địa chỉ sai/bus lỗi, stream tự tắt), <code>HTIF</code> (nửa), <code>TCIF</code> (xong). Với stream 0–3 nằm trong <code>LISR</code>/<code>LIFCR</code>, stream 4–7 ở <code>HISR</code>/<code>HIFCR</code>; vị trí bit mỗi stream cách nhau 6 bit (0, 6, 16, 22 cho stream 0–3). Mặt nạ xóa mọi cờ stream 0 là <code>0x3D</code> (bit 0, 2, 3, 4, 5; bit 1 dự trữ); đoạn mã dùng <code>0x3F</code> vẫn chạy được vì ghi bit dự trữ vô hại, nhưng tốt hơn dùng mặt nạ macro (<code>DMA_LIFCR_CTCIF0 | ...</code>).</p>
+<h3 id="34-chế-độ">3.4. Chế độ</h3>
+<ul>
+<li><strong>Normal:</strong> chạy hết <code>NDTR</code> rồi dừng (EN tự xóa).</li>
+<li><strong>Circular:</strong> nạp lại <code>NDTR</code> và địa chỉ, chạy vô hạn. HTIF ở nửa buffer, TCIF ở cuối → xử lý nửa này trong khi DMA ghi nửa kia (ping-pong).</li>
+<li><strong>Double buffer:</strong> hai buffer M0/M1, hoán đổi tự động; có cờ <code>CT</code> cho biết buffer hiện hành.</li>
+</ul>
+<p><strong>Circular mode và ping-pong, ví dụ có số.</strong> ADC 100 kSPS, buffer <code>N = 512</code> mẫu 16 bit, circular. Mỗi nửa = 256 mẫu = <strong>2.56 ms</strong>. HTIF xảy ra mỗi 2.56 ms ở nửa đầu xong; CPU có tối đa 2.56 ms để xử lý 256 mẫu trước khi DMA quay lại ghi nửa đó. Nếu xử lý mất 3 ms → <em>overrun</em>: dữ liệu bị ghi đè khi đang đọc. Do đó hãy chọn <code>N</code> theo công thức: <code>thời gian nửa buffer ≥ (thời gian xử lý tồi nhất + jitter ngắt)</code> với biên ≥ 2×.</p>
+<p><strong>Nhận UART độ dài bất định.</strong> Circular mode với buffer cố định nhưng gói tin ngắn hơn: dùng ngắt <strong>IDLE</strong> của USART (xảy ra khi đường truyền im một khung): trong ISR đọc <code>NDTR</code> để biết đã nhận bao nhiêu byte kể từ lần trước (<code>write_idx = N − NDTR</code>), xử lý đoạn từ <code>read_idx</code> tới <code>write_idx</code> (có xử lý vòng). Kết hợp HT/TC để không bỏ lỡ khi gói tin dài hơn nửa buffer. Đây là mẫu phổ biến nhất cho UART RX bằng DMA.</p>
+<p><strong>Double-buffer mode.</strong> Hai địa chỉ <code>M0AR</code>/<code>M1AR</code>; phần cứng đổi qua lại sau mỗi <code>TC</code>; cờ <code>CT</code> cho biết buffer đang dùng; CPU được phép đổi địa chỉ của buffer <em>không hoạt động</em> (bất kỳ lúc nào) để có buffer động; ưu điểm so với circular nửa buffer là hai buffer có thể ở hai vùng RAM khác nhau và mỗi buffer có thể có kích thước tùy ý đến 65535 phần tử.</p>
+<h3 id="35-quyền-sở-hữu-buffer">3.5. Quyền sở hữu buffer</h3>
+<p>Trong lúc DMA ghi, CPU không được đọc phần đang bị ghi. Quy tắc: HTIF → CPU sở hữu nửa đầu; TCIF → CPU sở hữu nửa sau. CPU phải xử lý xong nửa buffer trước khi DMA quay lại ghi vào nó (xử lý chậm → overrun, mất dữ liệu).</p>
+<p><strong>Cách chứng minh và kiểm tra overrun.</strong> Một biến đếm <code>pending</code>: HT/TC ISR tăng; hàm xử lý giảm; nếu <code>pending &gt; 1</code> thì CPU xử lý chậm hơn DMA ghi và đã bỏ lỡ một nửa buffer; ghi lỗi (Thử thách 2). Cũng có thể giữ <code>lost_blocks = events_isr − events_processed</code>. Ở sản phẩm, luôn có số đếm này vì lỗi chỉ lộ ở tải nặng.</p>
+<p><strong>Cache (chip có D-cache như F7/H7).</strong> DMA ghi trực tiếp vào RAM, bỏ qua cache CPU; nếu dữ liệu cũ nằm trong cache, CPU thấy dữ liệu cũ (cần <em>invalidate</em> trước khi đọc), và dữ liệu CPU ghi (cần gửi bằng DMA) có thể còn nằm trong cache chưa ghi ra RAM (cần <em>clean</em> trước khi bật DMA). F446 không có D-cache nên không gặp, nhưng code muốn portable lên H7 cần các lệnh này (Module 18): căn buffer DMA theo 32 byte (một dòng cache).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-căn-hàng-và-độ-rộng-dữ-liệu">4.1. Căn hàng và độ rộng dữ liệu</h3>
+<p><code>PSIZE/MSIZE</code> (byte/halfword/word) phải khớp độ rộng thanh ghi ngoại vi (ADC DR 16 bit: halfword). Địa chỉ bộ nhớ căn theo MSIZE.</p>
+<h3 id="42-mem-to-mem-và-fifo">4.2. Mem-to-mem và FIFO</h3>
+<p>Memory-to-memory yêu cầu <strong>FIFO bật</strong> (direct mode không hỗ trợ). Nguồn = <code>PAR</code>, đích = <code>M0AR</code>. Thường chậm hơn <code>memcpy</code> cho khối nhỏ vì chi phí cấu hình; có lợi khi khối lớn và CPU cần làm việc khác.</p>
+<p><strong>Bốn tham số quyết định thành công của mem→mem.</strong> (1) Độ rộng: <code>PSIZE = MSIZE = 32 bit</code> cho tốc độ tối đa; địa chỉ căn 4. (2) FIFO bật với ngưỡng (ở mã mẫu: <code>FTH = 3</code> = đầy 4 từ). (3) Không dùng <code>CIRC</code> và <code>DMDIS</code> bắt buộc = 1 (tắt direct mode, vì m2m không có direct mode). (4) Địa chỉ nguồn/đích <em>đều phải</em> DMA2 truy cập được. Bất kỳ cấu hình sai nào cũng cho <code>TEIF</code>/<code>FEIF</code>: kiểm cờ sau khi chạy.</p>
+<p><strong>Khi nào mem→mem đáng dùng?</strong> Chi phí cấu hình khoảng vài chục đến một trăm chu kỳ; với 1024 từ (4 KiB) DMA thường thắng ở số chu kỳ CPU <em>bị chiếm</em> (gần 0 trong lúc DMA chạy), nhưng không nhất thiết thắng về thời gian <em>hoàn thành</em> so với <code>memcpy</code> tối ưu. Đo bằng DWT (Lab 11A.1) ở ba kích thước và đưa ngưỡng vào bảng; đừng kết luận trước khi đo.</p>
+<h3 id="43-vùng-nhớ-dma-truy-cập-được">4.3. Vùng nhớ DMA truy cập được</h3>
+<p>Trên các chip có CCM RAM (F405/407), DMA <strong>không</strong> truy cập được CCM; trên H7, mỗi DMA chỉ thấy một số vùng SRAM nhất định (Module 18). F446 không có CCM, nhưng luôn kiểm tra bảng bus matrix.</p>
+<h3 id="44-tranh-chấp-bus">4.4. Tranh chấp bus</h3>
+<p>DMA và CPU cùng truy cập RAM/ngoại vi; DMA băng thông cao làm chậm CPU. Đặt priority stream (PL) và, nếu cần, tách buffer vào SRAM1/SRAM2 khác nhau.</p>
+<p><strong>Thứ tự ưu tiên stream.</strong> <code>CR.PL</code> (4 mức) quyết định stream nào thắng khi nhiều stream cùng đòi một master; cùng PL thì stream số nhỏ thắng. Ví dụ UART RX (dữ liệu không thể chờ) nên PL cao hơn mem→mem bulk. Nếu dữ liệu của ngoại vi tốc độ cao (ADC 1 MSPS) bị tụt khi có DMA khác chiếm bus, tăng PL hoặc đổi sang DMA khác.</p>
+<h3 id="45-dmamux-g4h7">4.5. DMAMUX (G4/H7)</h3>
+<p>Mọi request qua bộ ghép kênh DMAMUX → có thể gán bất kỳ request cho bất kỳ channel; thêm request generator và synchronization. Code F4 không portable sang G4/H7 ở phần cấu hình.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Driver DMA tổng quát:</p>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">dma_cb_t</span><span class="p">)(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">flags</span><span class="p">);</span><span class="w">   </span><span class="c1">// flags: DMA_HT | DMA_TC | DMA_TE</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">DMA_Stream_TypeDef</span><span class="w"> </span><span class="o">*</span><span class="n">stream</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">channel</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">periph</span><span class="p">,</span><span class="w"> </span><span class="n">mem</span><span class="p">;</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="n">psize</span><span class="p">,</span><span class="w"> </span><span class="n">msize</span><span class="p">,</span><span class="w"> </span><span class="n">circular</span><span class="p">,</span><span class="w"> </span><span class="n">pinc</span><span class="p">,</span><span class="w"> </span><span class="n">minc</span><span class="p">,</span><span class="w"> </span><span class="n">prio</span><span class="p">;</span>
+<span class="w">    </span><span class="n">dma_cb_t</span><span class="w"> </span><span class="n">cb</span><span class="p">;</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">dma_cfg_t</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w">  </span><span class="nf">dma_start</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">dma_cfg_t</span><span class="w"> </span><span class="o">*</span><span class="n">c</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">dma_stop</span><span class="p">(</span><span class="n">DMA_Stream_TypeDef</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">);</span>
+<span class="kt">uint16_t</span><span class="w"> </span><span class="nf">dma_remaining</span><span class="p">(</span><span class="n">DMA_Stream_TypeDef</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">);</span><span class="w">   </span><span class="c1">// NDTR → dùng để tính vị trí ghi hiện tại</span>
+</code></pre>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Memory-to-memory bằng DMA2 Stream0 (copy 1024 từ):</p>
+<pre><code><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">AHB1ENR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">RCC_AHB1ENR_DMA2EN</span><span class="p">;</span>
+<span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="n">DMA_SxCR_EN</span><span class="p">;</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">DMA_SxCR_EN</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="n">DMA2</span><span class="o">-&gt;</span><span class="n">LIFCR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x3Fu</span><span class="p">;</span><span class="w">                                      </span><span class="c1">// xóa mọi cờ stream 0</span>
+<span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">PAR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">src</span><span class="p">;</span>
+<span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">M0AR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">dst</span><span class="p">;</span>
+<span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">NDTR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">FCR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SxFCR_DMDIS</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">3u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">DMA_SxFCR_FTH_Pos</span><span class="p">);</span><span class="w">   </span><span class="c1">// FIFO bật, ngưỡng đầy</span>
+<span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">2u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">DMA_SxCR_DIR_Pos</span><span class="p">)</span><span class="w">             </span><span class="c1">// memory-to-memory</span>
+<span class="w">                   </span><span class="o">|</span><span class="w"> </span><span class="n">DMA_SxCR_PINC</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">DMA_SxCR_MINC</span>
+<span class="w">                   </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">2u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">DMA_SxCR_PSIZE_Pos</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">2u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">DMA_SxCR_MSIZE_Pos</span><span class="p">)</span><span class="w">   </span><span class="c1">// 32 bit</span>
+<span class="w">                   </span><span class="o">|</span><span class="w"> </span><span class="n">DMA_SxCR_TCIE</span><span class="p">;</span>
+<span class="n">DMA2_Stream0</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">DMA_SxCR_EN</span><span class="p">;</span>
+</code></pre>
+<p>Timer trigger DMA ghi BSRR (tạo waveform): <code>TIM2-&gt;DIER |= TIM_DIER_UDE;</code> rồi DMA1 Stream1 Channel3, <code>PAR = &amp;GPIOB-&gt;BSRR</code>, <code>MINC</code>, <code>DIR = mem→periph</code>, <code>CIRC</code>, <code>PSIZE = MSIZE = 32 bit</code>. Bảng waveform: mỗi phần tử là giá trị BSRR (set bit n hoặc reset bit n+16).</p>
+<p>Circular + half/full interrupt:</p>
+<pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">DMA1_Stream5_IRQHandler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">hisr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA1</span><span class="o">-&gt;</span><span class="n">HISR</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hisr</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">DMA_HISR_HTIF5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">DMA1</span><span class="o">-&gt;</span><span class="n">HIFCR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_HIFCR_CHTIF5</span><span class="p">;</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="o">&amp;</span><span class="n">buf</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w">          </span><span class="n">N</span><span class="o">/</span><span class="mi">2</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hisr</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">DMA_HISR_TCIF5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">DMA1</span><span class="o">-&gt;</span><span class="n">HIFCR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_HIFCR_CTCIF5</span><span class="p">;</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="o">&amp;</span><span class="n">buf</span><span class="p">[</span><span class="n">N</span><span class="o">/</span><span class="mi">2</span><span class="p">],</span><span class="w">        </span><span class="n">N</span><span class="o">/</span><span class="mi">2</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hisr</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">DMA_HISR_TEIF5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">DMA1</span><span class="o">-&gt;</span><span class="n">HIFCR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_HIFCR_CTEIF5</span><span class="p">;</span><span class="w"> </span><span class="n">dma_error_count</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>Vị trí ghi hiện tại: <code>write_idx = N - DMA1_Stream5-&gt;NDTR</code>.</p>
+<p><strong>Giải thích waveform bằng timer + DMA.</strong> Mỗi UEV của TIM2 phát một request, DMA ghi <em>một</em> giá trị từ bảng vào <code>GPIOB-&gt;BSRR</code> (và tăng con trỏ bộ nhớ). Mẫu bảng: <code>{1&lt;&lt;0, 1&lt;&lt;16, 1&lt;&lt;1, 1&lt;&lt;17, ...}</code>: bit thấp đặt chân, bit +16 xóa chân. Tần số cập nhật bằng tần số UEV, có thể lên tới hàng MHz mà không dùng CPU; jitter nhỏ (vài chu kỳ bus) so với ISR. Ứng dụng: sinh xung PWM bit-banged nhiều kênh, giao thức đặc thù (ví dụ điều khiển LED WS2812 với chu kỳ 1.25 µs là bài toán kinh điển cho cách này). Nhớ rằng <em>nếu dùng circular</em> bảng được phát lặp lại vô hạn; dừng bằng cách xóa <code>EN</code>.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>HAL: <code>HAL_DMA_Start_IT</code>, <code>HAL_DMA_RegisterCallback</code>; handle <code>DMA_HandleTypeDef</code>. LL: <code>LL_DMA_*</code> theo stream. So sánh: HAL dùng <code>HAL_DMA_IRQHandler</code> và các callback <code>XferHalfCpltCallback</code>/<code>XferCpltCallback</code>; đo độ trễ từ cờ HTIF đến callback so với ISR tự viết.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11A.1</td>
+<td>Mem-to-mem DMA2 vs <code>memcpy</code> (256 B, 4 KB, 64 KB)</td>
+<td>Bảng chu kỳ DWT; xác định ngưỡng DMA có lợi</td>
+</tr>
+<tr>
+<td>11A.2</td>
+<td>Timer → DMA → GPIO BSRR phát waveform</td>
+<td>Waveform đúng mẫu, jitter đo được</td>
+</tr>
+<tr>
+<td>11A.3</td>
+<td>Circular buffer + half/full interrupt (ví dụ UART2 RX)</td>
+<td>10 phút, mẫu đếm tăng không mất/trùng</td>
+</tr>
+<tr>
+<td>11A.4</td>
+<td>Gây transfer error (địa chỉ không hợp lệ)</td>
+<td>TEIF được phát hiện, DMA dừng, driver báo lỗi</td>
+</tr>
+<tr>
+<td>11A.5</td>
+<td>Đo ảnh hưởng của DMA băng thông cao lên tốc độ CPU</td>
+<td>CPU chạy chậm hơn bao nhiêu %, giải thích</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>11A.1:</em> đo bằng <code>DWT-&gt;CYCCNT</code> trước <code>memcpy</code>/sau khi cờ <code>TCIF</code> bật (polling); đo cả <em>thời gian CPU rảnh</em> (cho CPU chạy vòng đếm trong lúc DMA chạy: số vòng đếm đạt được so với khi <code>memcpy</code>).</li>
+<li><em>11A.2:</em> bảng 8 phần tử <code>uint32_t</code> BSRR, <code>CIRC</code>, <code>MINC</code>, <code>PSIZE = MSIZE = 32</code>; kiểm bằng logic analyzer tại 1 MHz và đo jitter.</li>
+<li><em>11A.3:</em> gắn một chương trình (hoặc dùng chân TX/RX nối vòng) gửi byte đếm tăng 0..255; CPU kiểm tra liên tục <code>last + 1 == current</code>; chạy 10 phút và in số lần lệch.</li>
+<li><em>11A.4:</em> đặt <code>M0AR</code> vào địa chỉ không ánh xạ (ví dụ <code>0x30000000</code>, nhớ không dùng trên chip khác) để sinh <code>TEIF</code>; kiểm <code>EN</code> tự xóa và driver trả lỗi.</li>
+<li><em>11A.5:</em> chạy DMA mem→mem liên tục trong lúc CPU đếm vòng lặp cố định bằng DWT; so số chu kỳ/vòng khi có và không có DMA.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Viết driver DMA có API độc lập chip, mock được để test logic callback trên host.</li>
+<li>Mô phỏng overrun (xử lý nửa buffer chậm) và thêm cơ chế phát hiện (đếm số lần HTIF/TCIF chưa xử lý).</li>
+<li>Port cấu hình DMA sang G474 (DMAMUX) và ghi lại phần phải viết lại.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích stream/channel, circular, HT/TC, quyền sở hữu buffer</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự cấu hình DMA register-level cho mem→mem, periph→mem, mem→periph</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm nguyên nhân DMA không chạy (quên xóa cờ, sai channel, sai độ rộng)</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Driver DMA có API, test, tài liệu, dùng trong Module 12–13</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L4 (module trọng tâm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>ADC 100 kSPS, buffer 1024 mẫu, circular. Bao lâu một lần HTIF?</em> 5.12 ms (nửa = 512 mẫu).</li>
+<li><em><code>NDTR</code> của buffer <code>uint16_t buf[300]</code> cho ADC?</em> 300 (đếm phần tử).</li>
+<li><em>DMA không chạy dù đã <code>EN</code>. Ba nguyên nhân thường gặp?</em> Chưa xóa cờ cũ; ngoại vi chưa bật yêu cầu DMA; sai stream/channel hoặc độ rộng.</li>
+<li><em>Vì sao mem→mem phải dùng DMA2?</em> DMA1 không có đường nối đến mọi vùng AHB và không hỗ trợ mem→mem trên F4.</li>
+<li><em>Nhận UART độ dài bất kỳ: dùng cơ chế nào?</em> DMA circular + ngắt IDLE.</li>
+<li><em>Chip có D-cache, DMA ghi vào buffer. CPU cần làm gì trước khi đọc?</em> Invalidate cache cho vùng buffer.</li>
+</ol>
+
+</body>
+</html>

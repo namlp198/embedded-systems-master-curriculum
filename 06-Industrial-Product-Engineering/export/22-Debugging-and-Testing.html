@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 22. Embedded Debugging &amp; Testing</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-22-embedded-debugging--testing">Module 22. Embedded Debugging &amp; Testing</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~40 giờ · <strong>Tiên quyết:</strong> Module 00, 10, 17</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> CI pipeline cho repo chương trình học; báo cáo phân tích 3 lỗi có chủ đích (HardFault, stack overflow, memory corruption); test tự động trên target.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>CI (GitHub Actions/GitLab CI) build firmware trong Docker, chạy unit test host, static analysis, kiểm tra kích thước; <strong>chặn merge</strong> khi lỗi.</li>
+<li>Từ dump lỗi tìm ra dòng code gây HardFault, stack overflow, và ghi đè bộ nhớ (bằng watchpoint/canary), mỗi lỗi có báo cáo nguyên nhân gốc.</li>
+<li>Test tự động qua UART/SWD chạy trên board thật; firmware chạy liên tục 24–72 giờ có log.</li>
+</ul>
+<blockquote>
+<p>Debug cơ bản (GDB, breakpoint, nạp firmware) và unit test host đã học ở Module 00. Module này tập trung debug nâng cao, test trên target và tự động hóa.</p>
+</blockquote>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Dùng SWD/JTAG, GDB, OpenOCD, trace (SWO/ITM/ETM) hiệu quả.</li>
+<li>Chẩn đoán HardFault, stack overflow, memory corruption, race.</li>
+<li>Thiết kế chiến lược test: unit, integration, HIL, SIL, regression, stress, fault injection, long-run.</li>
+<li>Đo coverage; áp dụng CI/CD cho firmware.</li>
+<li>Tạo test tự động trên target.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 00 (toolchain, GDB, Unity, Git), Module 10 (fault), Module 17 (RTOS).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-debug-port-và-công-cụ">3.1. Debug port và công cụ</h3>
+<ul>
+<li><strong>SWD</strong> (2 dây) / <strong>JTAG</strong> (4–5 dây); ST-LINK, J-Link. Debug unit trong lõi: <strong>FPB</strong> (breakpoint phần cứng, 6–8), <strong>DWT</strong> (watchpoint, bộ đếm chu kỳ), <strong>ITM</strong> (printf qua SWO), <strong>ETM</strong> (trace lệnh, cần probe có trace port — có trên một số M4/M7).</li>
+<li><strong>GDB:</strong> <code>break</code>, <code>watch</code>, <code>rwatch</code>, <code>awatch</code>, <code>x</code>, <code>info registers</code>, <code>bt</code>, <code>display</code>, script.</li>
+<li><strong>OpenOCD:</strong> <code>monitor reset halt</code>, <code>flash write_image</code>, RTT/semihosting tùy cấu hình.</li>
+<li><strong>printf debugging:</strong> ITM/SWO (nhanh, không chặn nhiều), RTT (SEGGER), UART (chậm, ngắt), ring buffer log trong RAM đọc bằng GDB.</li>
+</ul>
+<p><strong>Debug khi MCU ngủ và khi đóng băng ngoại vi.</strong> Mặc định, lúc MCU vào Sleep/Stop/Standby, clock debug bị tắt và debugger mất kết nối. Bit <code>DBG_SLEEP/DBG_STOP/DBG_STANDBY</code> trong <code>DBGMCU-&gt;CR</code> giữ clock debug để vẫn debug được nhưng <em>làm sai số đo dòng</em> (Module 18). Khi dừng ở breakpoint, các timer/watchdog vẫn chạy nếu không đóng băng: đặt các bit <code>DBG_..._STOP</code> trong <code>DBGMCU-&gt;APB1FZ/APB2FZ</code> (tên bit và vị trí: xem RM0390) cho IWDG/WWDG/TIM; nếu không IWDG sẽ reset khi bạn dừng ở breakpoint. Trước khi khẳng định &quot;chương trình chạy sai&quot;, kiểm tra xem breakpoint có làm <em>thay đổi hành vi</em> (timer tiếp tục đếm, ngắt dồn lại) không.</p>
+<p><strong>Thứ tự chọn công cụ khi gặp lỗi:</strong> (1) log/printf ở ring buffer đọc bằng GDB: gần như không ảnh hưởng timing; (2) logic analyzer cho timing/giao thức; (3) watchpoint DWT cho &quot;ai ghi vào biến này&quot;; (4) trace (ETM) cho &quot;chuỗi lệnh trước khi lỗi&quot;; (5) oscilloscope cho tín hiệu analog/nguồn. Chọn công cụ <em>ít xâm lấn nhất</em> trả lời được câu hỏi.</p>
+<h3 id="32-phân-tích-lỗi-thường-gặp">3.2. Phân tích lỗi thường gặp</h3>
+<table>
+<thead>
+<tr>
+<th>Triệu chứng</th>
+<th>Công cụ/hướng đi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HardFault</td>
+<td>CFSR/HFSR/MMFAR/BFAR + stacked PC → <code>addr2line</code>; Module 10</td>
+</tr>
+<tr>
+<td>Treo (không fault)</td>
+<td>Halt bằng GDB: xem <code>pc</code>, <code>bt</code>, task đang chạy; watchdog</td>
+</tr>
+<tr>
+<td>Stack overflow</td>
+<td>Canary, MPU guard, <code>uxTaskGetStackHighWaterMark</code>, <code>-fstack-usage</code></td>
+</tr>
+<tr>
+<td>Memory corruption</td>
+<td>Watchpoint (DWT) trên biến/địa chỉ bị hỏng; canary quanh buffer; <code>-fsanitize</code> trên host</td>
+</tr>
+<tr>
+<td>Race condition</td>
+<td>Tái hiện bằng stress; GPIO/trace; đảo thứ tự ưu tiên; kiểm tra shared data</td>
+</tr>
+<tr>
+<td>Chạy <code>-O0</code> đúng, <code>-O2</code> sai</td>
+<td>UB, thiếu <code>volatile</code>, khởi tạo; so sánh assembly</td>
+</tr>
+<tr>
+<td>Sai timing</td>
+<td>Logic analyzer + DWT; ISR latency; cache/wait state</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Giải mã CFSR (ARMv7-M, đã dùng ở Module 10).</strong> <code>CFSR</code> (0xE000ED28) gồm ba nhóm: MMFSR (bit 0–7), BFSR (bit 8–15), UFSR (bit 16–31).</p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>Tên</th>
+<th>Ý nghĩa thường gặp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 / 1</td>
+<td>IACCVIOL / DACCVIOL</td>
+<td>MPU chặn lấy lệnh / truy cập dữ liệu</td>
+</tr>
+<tr>
+<td>7</td>
+<td>MMARVALID</td>
+<td><code>MMFAR</code> chứa địa chỉ lỗi</td>
+</tr>
+<tr>
+<td>8</td>
+<td>IBUSERR</td>
+<td>Lỗi bus khi lấy lệnh (nhảy tới địa chỉ không ánh xạ)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>PRECISERR</td>
+<td>Lỗi bus <em>chính xác</em>: <code>BFAR</code> (nếu BFARVALID, bit 15) là địa chỉ, PC đã stack trỏ đúng lệnh</td>
+</tr>
+<tr>
+<td>10</td>
+<td>IMPRECISERR</td>
+<td>Lỗi bus <em>không chính xác</em> (ghi qua write buffer): PC stack có thể đã <em>đi qua</em> lệnh gây lỗi</td>
+</tr>
+<tr>
+<td>16</td>
+<td>UNDEFINSTR</td>
+<td>Lệnh không hợp lệ (thường do nhảy vào dữ liệu hoặc thiếu FPU/CP10)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>INVSTATE</td>
+<td>Chuyển sang trạng thái ARM (bit 0 của địa chỉ nhảy = 0)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>INVPC</td>
+<td>EXC_RETURN/PC không hợp lệ (stack hỏng)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>NOCP</td>
+<td>Dùng coprocessor (FPU) khi chưa bật</td>
+</tr>
+<tr>
+<td>24</td>
+<td>UNALIGNED</td>
+<td>Truy cập không căn hàng (khi <code>UNALIGN_TRP</code> bật, hoặc lệnh LDRD/LDM)</td>
+</tr>
+<tr>
+<td>25</td>
+<td>DIVBYZERO</td>
+<td>Chia cho 0 (khi <code>DIV_0_TRP</code> bật)</td>
+</tr>
+</tbody>
+</table>
+<p>Cần bật các fault thành phần (<code>SCB-&gt;SHCSR |= USGFAULTENA | BUSFAULTENA | MEMFAULTENA</code>); nếu không, UsageFault/BusFault/MemManage <em>leo thang</em> thành HardFault (cờ <code>HFSR.FORCED</code>). Quy trình chuẩn: lấy stack frame (R0–R3, R12, LR, PC, xPSR) → <code>PC</code> → <code>addr2line -e firmware.elf -f 0x...</code>; đọc <code>CFSR</code>/<code>BFAR</code> để biết <em>loại</em> lỗi; mở file <code>.map</code>/disassembly để kiểm tra lệnh.</p>
+<p><strong>Cạm bẫy &quot;chạy <code>-O0</code> đúng, <code>-O2</code> sai&quot;.</strong> Ba nguyên nhân hay gặp: (1) hành vi không xác định (UB, tràn số có dấu, đọc chưa khởi tạo); (2) thiếu <code>volatile</code> cho biến dùng chung với ISR/thanh ghi; (3) mã giả định thứ tự thực thi/biến cục bộ tồn tại. <em>Cũng ngược lại:</em> mã <em>bắt lỗi</em> cố ý có thể biến mất ở <code>-O2</code> (xem Mục 6: 4 trong 5 hàm lỗi cố ý ban đầu không còn tạo ra lỗi mong muốn khi tối ưu). Luôn xem assembly khi nghi ngờ.</p>
+<h3 id="33-testing">3.3. Testing</h3>
+<table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Mục đích</th>
+<th>Công cụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit</td>
+<td>Logic thuần, host</td>
+<td>Unity, Ceedling, GoogleTest</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>Module + HAL/driver trên target</td>
+<td>Test runner qua UART</td>
+</tr>
+<tr>
+<td><strong>SIL</strong> (Software-in-the-Loop)</td>
+<td>Chạy firmware (hoặc lõi logic) với mô hình môi trường trên PC</td>
+<td>Mô phỏng/mock, QEMU, Renode</td>
+</tr>
+<tr>
+<td><strong>HIL</strong> (Hardware-in-the-Loop)</td>
+<td>Firmware trên MCU thật, môi trường mô phỏng bởi thiết bị</td>
+<td>Board test, DAQ, CAN tool, relay</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>Chạy lại sau mọi thay đổi</td>
+<td>CI</td>
+</tr>
+<tr>
+<td>Boundary / Stress</td>
+<td>Biên giá trị, tải cao, bão message</td>
+<td>Script</td>
+</tr>
+<tr>
+<td>Fault injection</td>
+<td>Gây lỗi có chủ đích</td>
+<td>Cắt nguồn, nhiễu bus, hỏng CRC, giả NACK</td>
+</tr>
+<tr>
+<td>Long-duration</td>
+<td>Rò bộ nhớ, trôi, lỗi hiếm</td>
+<td>24–72 giờ + log</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>Phần code đã được test</td>
+<td>gcov/lcov (host), mức MC/DC cho chuẩn an toàn</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kim tự tháp test và chi phí.</strong> Nhiều unit test nhanh ở dưới (chạy trong giây trên host); ít integration test trên target (cần board); rất ít HIL/long-run ở trên (tốn giờ). Mục tiêu: lỗi bị bắt <em>ở tầng thấp nhất có thể</em>. Test host chỉ kiểm chứng logic, <strong>không</strong> chứng minh thời gian/độ nhiễu/ngắt trên chip; vì vậy các lỗi phụ thuộc phần cứng vẫn cần test trên target.</p>
+<p><strong>Test double cho phần cứng.</strong> Để unit test driver trên host, thay truy cập thanh ghi bằng <em>struct giả</em> (ví dụ <code>RCC</code>, <code>GPIOA</code> là biến RAM trên host) hoặc hàm HAL mock; kiểm tra <em>chuỗi ghi thanh ghi</em> (đặt bit đúng thứ tự) và xử lý lỗi (timeout, trạng thái lỗi). Cách này bắt được lỗi logic (thứ tự, mask sai), nhưng không bắt được lỗi do phần cứng khác tài liệu.</p>
+<p><strong>Một test tốt có:</strong> mục đích rõ (một hành vi), dữ liệu cố định hoặc seed ghi lại, kết quả mong đợi tính độc lập (không sao chép công thức từ code), và thông báo lỗi nói <em>giá trị thực và mong đợi</em>. Test không ổn định (flaky) là nợ kỹ thuật: tìm nguyên nhân (thường là timing hoặc trạng thái chung), không chạy lại cho &quot;xanh&quot;.</p>
+<h3 id="34-cicd-cho-firmware">3.4. CI/CD cho firmware</h3>
+<pre><code>push/PR → [container có toolchain] → build (nhiều BOARD) → unit test host → static analysis
+        → kiểm tra kích thước (fail nếu vượt ngưỡng) → artifact (.bin/.elf/.map) có version
+        → (tùy chọn) runner tự lưu trữ nối board: nạp + HIL smoke test
+</code></pre>
+<p>Container Docker cố định phiên bản toolchain → build tái lập được. Bắt buộc phiên bản hóa artifact (tag/commit hash nhúng vào firmware).</p>
+<p><strong>Bước CI, vì sao mỗi bước tồn tại.</strong> <em>Build với <code>-Wall -Wextra -Werror</code>:</em> cảnh báo như <code>-Wmisleading-indentation</code>, <code>-Wstringop-overflow</code> bắt lỗi sớm (đã quan sát: GCC 13 cảnh báo ngay hàm <code>bug_overflow</code> ghi 24 byte vào buffer 8 byte). <em>Kiểm tra kích thước:</em> <code>tools/size_check.py</code> (trong repo này) đọc <code>arm-none-eabi-size</code> và trả mã 1 nếu flash/RAM vượt ngưỡng; thử với object ARM thật: <code>348 B flash, 8 B RAM</code> → qua ở ngưỡng 480K/120K và <em>thất bại (exit 1)</em> ở ngưỡng 100 B. Lưu ý RAM tĩnh (<code>data + bss</code>) chưa gồm heap/stack: để ngưỡng RAM chừa chỗ cho chúng. <em>Artifact có version:</em> nhúng <code>git describe --always --dirty</code> vào firmware (macro <code>FW_VERSION</code>) để mọi bản <code>.elf</code> trả lời được &quot;đây là commit nào&quot;. <em>Build tái lập:</em> khóa phiên bản toolchain trong container; tránh nhúng thời gian build (hoặc dùng <code>SOURCE_DATE_EPOCH</code>) nếu muốn hai lần build ra file giống hệt.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-watchpoint-bắt-kẻ-ghi-bộ-nhớ">4.1. Watchpoint bắt kẻ ghi bộ nhớ</h3>
+<pre><code>(gdb) watch *(uint32_t*)0x20001A40     # DWT comparator; dừng khi bị ghi
+(gdb) continue
+(gdb) bt
+</code></pre>
+<p>M4 có 4 comparator DWT (một số dùng cho data watch). Dùng khi một biến &quot;tự nhiên đổi giá trị&quot;.</p>
+<p><strong>Giới hạn số watchpoint và cách dùng.</strong> Số comparator DWT tùy lõi (đọc <code>DWT-&gt;CTRL.NUMCOMP</code>; Cortex-M4 trên F446 thường có 4). GDB <code>watch</code> dùng comparator phần cứng; vượt số này GDB chuyển sang single-step phần mềm (rất chậm). Dùng <code>watch -l</code> hoặc <code>watch *(uint32_t*)addr</code> với địa chỉ cụ thể; <code>rwatch</code>/<code>awatch</code> cho đọc/truy cập. Sau khi dừng, <code>bt</code> có thể chỉ đúng <em>hàm</em> nhưng dòng hơi trễ vài lệnh (lệnh ghi đã hoàn tất): xem lệnh <em>ngay trước</em> PC.</p>
+<h3 id="42-stack-canary-và-guard-region">4.2. Stack canary và guard region</h3>
+<p>Tô đáy stack bằng 0xA5A5A5A5; kiểm tra định kỳ; MPU vùng 32 byte read-only dưới đáy stack để bắt tràn ngay lập tức bằng MemManage fault (có thể dùng tên vùng trong linker script).</p>
+<p><strong>Canary kiểu &quot;tô màu stack&quot; và đo mức dùng.</strong> Khi khởi động, tô vùng stack bằng <code>0xA5A5A5A5</code>; định kỳ quét từ đáy lên tới ô đầu tiên khác mẫu: số ô còn nguyên là <em>dự trữ</em> còn lại (high-water mark); mức dùng tối đa = kích thước − dự trữ. Công cụ tĩnh bổ sung: <code>-fstack-usage</code> sinh file <code>.su</code> với frame từng hàm (<code>bug_div0</code> 16 B, <code>bug_overflow</code> 16 B; nhưng <code>bug_stack</code> báo <strong>9256 B</strong> dù mảng khai báo chỉ 1 KiB ở <code>-O2</code>, có lẽ do trình biên dịch gộp (inline) vài mức đệ quy, chưa kiểm tra nguyên nhân: luôn kiểm số thực thay vì suy từ khai báo). Đệ quy và con trỏ hàm làm phân tích tĩnh không đầy đủ: hãy kết hợp đo thực với tải xấu nhất.</p>
+<h3 id="43-itmswo">4.3. ITM/SWO</h3>
+<pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">itm_putc</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">ITM</span><span class="o">-&gt;</span><span class="n">TCR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">ITM_TCR_ITMENA_Msk</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">ITM</span><span class="o">-&gt;</span><span class="n">TER</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1u</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ITM</span><span class="o">-&gt;</span><span class="n">PORT</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">u32</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="n">ITM</span><span class="o">-&gt;</span><span class="n">PORT</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">u8</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)</span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre>
+<p>Cấu hình SWO clock (tần số lõi) ở OpenOCD (<code>tpiu config internal ...</code>); đọc bằng <code>openocd -c &quot;itm port 0 on&quot;</code> hoặc STM32CubeIDE SWV.</p>
+<p><strong>SWO: những điều dễ sai.</strong> (1) <em>Tần số lõi phải khớp:</em> nếu cấu hình SWO với tần số lõi sai (ví dụ giả sử 180 MHz nhưng chip chạy 16 MHz HSI) thì không nhận được gì. (2) Trên NUCLEO-F446RE chân SWO của ST-LINK nối với PB3 qua solder bridge; PB3 cũng có thể bị dùng cho chức năng khác (kiểm tra schematic UM1724 và SB tương ứng). (3) Cú pháp OpenOCD cho TPIU/ITM thay đổi giữa các phiên bản (<code>tpiu config ...</code> hay <code>tpiu create ...</code>): kiểm tra tài liệu phiên bản bạn dùng. (4) ITM nghẽn nếu in quá nhiều: <code>printf</code> dài trong ISR làm trễ ISR; ưu tiên log ring buffer ghi nhanh rồi xả ở vòng nền.</p>
+<h3 id="44-test-tự-động-trên-target">4.4. Test tự động trên target</h3>
+<p>Firmware có &quot;test mode&quot; nhận lệnh qua UART (<code>RUN test_x</code>), thực thi, trả <code>PASS/FAIL + dữ liệu</code>; script Python (pytest + pyserial) điều khiển: nạp, chạy, thu kết quả, xuất JUnit XML cho CI. HIL: thêm relay cắt nguồn, máy phát hàm/DAC để kích ADC, CAN tool để gửi message.</p>
+<p><strong>Ví dụ giao thức test target (ý tưởng; chưa chạy với board thật).</strong></p>
+<pre><code>PC → MCU:  RUN adc_noise\n
+MCU → PC:  PASS adc_noise mean=2048.3 sd=1.9\n      (hoặc FAIL adc_noise reason=sd_high sd=14.2\n)
+</code></pre>
+<p>Với pytest + pyserial: một fixture mở cổng, reset board (DTR hoặc ST-LINK), đợi dòng sẵn sàng <code>READY</code>; mỗi test gửi <code>RUN &lt;tên&gt;</code> và đọc dòng kết quả với timeout; <code>assert line.startswith(&quot;PASS&quot;)</code>; kết quả xuất JUnit XML (<code>pytest --junitxml=report.xml</code>) cho CI hiển thị. Quy tắc: mỗi test <em>tự reset trạng thái</em> (không phụ thuộc test trước), có timeout, và log dữ liệu thô khi lỗi để phân tích sau. Bộ test trên target cố ý nhỏ và nhanh (một lần chạy &lt; vài phút), phần dài (24–72 giờ) tách thành job riêng.</p>
+<h3 id="45-coverage-và-chất-lượng">4.5. Coverage và chất lượng</h3>
+<p>Coverage dòng/nhánh chỉ cho thấy <em>code đã chạy</em>, không chứng minh đúng. Kết hợp test biên, property-based/fuzz, review. Cho phần mềm an toàn (IEC 61508, ISO 26262) yêu cầu MC/DC ở mức SIL/ASIL cao.</p>
+<h3 id="46-quy-trình-debug-có-hệ-thống">4.6. Quy trình debug có hệ thống</h3>
+<ol>
+<li>Tái hiện ổn định (kịch bản, tần suất).</li>
+<li>Thu hẹp: bật/tắt module, bisect commit (<code>git bisect</code>).</li>
+<li>Đặt giả thuyết → đo để chứng minh/bác bỏ (không &quot;thử đại&quot;).</li>
+<li>Sửa nguyên nhân gốc, thêm test hồi quy, ghi lại bài học.</li>
+</ol>
+<p><strong>Ví dụ áp dụng quy trình debug (lỗi &quot;ma&quot;).</strong> Triệu chứng: biến <code>g_count</code> thỉnh thoảng đổi giá trị. (1) Tái hiện: gây tải, ghi tần suất (1 lần/phút). (2) Thu hẹp: tắt từng module → hết lỗi khi tắt UART DMA. (3) Giả thuyết: DMA ghi tràn qua cuối buffer vào <code>g_count</code> nằm sau. (4) Chứng minh: watchpoint DWT trên địa chỉ <code>g_count</code> → dừng trong ISR DMA; <code>bt</code> + so sánh địa chỉ buffer. (5) Sửa: kích thước buffer đúng/<code>NDTR</code>; thêm canary quanh buffer và test hồi quy (gửi chuỗi đúng bằng kích thước buffer). Ghi lại nguyên nhân gốc trong tài liệu dự án; đó là tài sản của đội.</p>
+<h3 id="47-post-mortem-lưu-crash-dump">4.7. Post-mortem: lưu crash dump</h3>
+<p>Ở hiện trường không có debugger: thiết bị fault, watchdog reset, bằng chứng mất. Cách làm: trong fault handler chép thanh ghi, trạng thái fault, build ID và một phần stack vào RAM <strong>không bị xóa khi reset</strong> (<code>.noinit</code>, Module 07), rồi reset; lần khởi động sau đọc ra, ghi log hoặc gửi đi, và giải mã bằng đúng file <code>.elf</code> của bản đó.</p>
+<p>Code sau đã <strong>biên dịch</strong> bằng <code>arm-none-eabi-gcc</code> 13.3 (<code>-O0</code>, <code>-O2</code>, <code>-Os</code>, <code>-Wall -Wextra -Werror</code>, header CMSIS F4) nhưng <strong>chưa chạy trên board</strong>:</p>
+<pre><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdbool.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"stm32f4xx.h"</span>
+
+<span class="cp">#define CRASH_MAGIC       0xC0DEDEADu</span>
+<span class="cp">#define CRASH_STACK_WORDS 16u</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">magic</span><span class="p">,</span><span class="w"> </span><span class="n">build_id</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">r0</span><span class="p">,</span><span class="w"> </span><span class="n">r1</span><span class="p">,</span><span class="w"> </span><span class="n">r2</span><span class="p">,</span><span class="w"> </span><span class="n">r3</span><span class="p">,</span><span class="w"> </span><span class="n">r12</span><span class="p">,</span><span class="w"> </span><span class="n">lr</span><span class="p">,</span><span class="w"> </span><span class="n">pc</span><span class="p">,</span><span class="w"> </span><span class="n">xpsr</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">cfsr</span><span class="p">,</span><span class="w"> </span><span class="n">hfsr</span><span class="p">,</span><span class="w"> </span><span class="n">mmfar</span><span class="p">,</span><span class="w"> </span><span class="n">bfar</span><span class="p">,</span><span class="w"> </span><span class="n">exc_return</span><span class="p">,</span><span class="w"> </span><span class="n">sp</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">stack</span><span class="p">[</span><span class="n">CRASH_STACK_WORDS</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">checksum</span><span class="p">;</span><span class="w">                         </span><span class="cm">/* phải là trường cuối */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">crash_dump_t</span><span class="p">;</span>
+
+<span class="n">__attribute__</span><span class="p">((</span><span class="n">section</span><span class="p">(</span><span class="s">".noinit"</span><span class="p">)))</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">crash_dump_t</span><span class="w"> </span><span class="n">g_crash</span><span class="p">;</span>
+<span class="k">extern</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">_estack</span><span class="p">;</span><span class="w">                       </span><span class="cm">/* từ linker script */</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">g_build_id</span><span class="p">;</span><span class="w">              </span><span class="cm">/* ví dụ: 8 hex đầu của git commit */</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">crash_checksum</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">crash_dump_t</span><span class="w"> </span><span class="o">*</span><span class="n">d</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">d</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x5A5A5A5Au</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">offsetof</span><span class="p">(</span><span class="n">crash_dump_t</span><span class="p">,</span><span class="w"> </span><span class="n">checksum</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4u</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">sum</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">sum</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">31</span><span class="p">))</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">__attribute__</span><span class="p">((</span><span class="n">used</span><span class="p">,</span><span class="w"> </span><span class="k">noreturn</span><span class="p">))</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">crash_save</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">frame</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">exc_return</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">lo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">frame</span><span class="p">,</span><span class="w"> </span><span class="n">top</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="o">&amp;</span><span class="n">_estack</span><span class="p">;</span>
+<span class="w">    </span><span class="n">g_crash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">crash_dump_t</span><span class="p">){</span><span class="w"> </span><span class="p">.</span><span class="n">magic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CRASH_MAGIC</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">build_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g_build_id</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">cfsr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">CFSR</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">hfsr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">HFSR</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">mmfar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">MMFAR</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">bfar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">BFAR</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">exc_return</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">exc_return</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">sp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lo</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="cm">/* SP hỏng thì không đọc frame, tránh fault lần hai (lockup) */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">lo</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">3u</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0u</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">lo</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">SRAM1_BASE</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">lo</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">top</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">32u</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">g_crash</span><span class="p">.</span><span class="n">r0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span><span class="w"> </span><span class="n">g_crash</span><span class="p">.</span><span class="n">r1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span><span class="w"> </span><span class="n">g_crash</span><span class="p">.</span><span class="n">r2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span><span class="w"> </span><span class="n">g_crash</span><span class="p">.</span><span class="n">r3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span>
+<span class="w">        </span><span class="n">g_crash</span><span class="p">.</span><span class="n">r12</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"> </span><span class="n">g_crash</span><span class="p">.</span><span class="n">lr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">5</span><span class="p">];</span><span class="w"> </span><span class="n">g_crash</span><span class="p">.</span><span class="n">pc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">6</span><span class="p">];</span><span class="w"> </span><span class="n">g_crash</span><span class="p">.</span><span class="n">xpsr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">[</span><span class="mi">7</span><span class="p">];</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">CRASH_STACK_WORDS</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="o">&amp;</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">top</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="n">g_crash</span><span class="p">.</span><span class="n">stack</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">g_crash</span><span class="p">.</span><span class="n">checksum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">crash_checksum</span><span class="p">(</span><span class="o">&amp;</span><span class="n">g_crash</span><span class="p">);</span>
+<span class="w">    </span><span class="n">__DSB</span><span class="p">();</span>
+<span class="w">    </span><span class="n">NVIC_SystemReset</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">__attribute__</span><span class="p">((</span><span class="kr">naked</span><span class="p">))</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">HardFault_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kr">__asm</span><span class="w"> </span><span class="k">volatile</span><span class="p">(</span>
+<span class="w">        </span><span class="s">"tst   lr, #4            </span><span class="se">\n</span><span class="s">"</span><span class="w">     </span><span class="cm">/* bit 2 của EXC_RETURN: 0 = MSP, 1 = PSP */</span>
+<span class="w">        </span><span class="s">"ite   eq                </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"mrseq r0, msp           </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"mrsne r0, psp           </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"mov   r1, lr            </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"ldr   r2, =0x20000400   </span><span class="se">\n</span><span class="s">"</span><span class="w">     </span><span class="cm">/* SP quá thấp/hỏng: dùng lại đỉnh stack */</span>
+<span class="w">        </span><span class="s">"cmp   r0, r2            </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"bhs   1f                </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"ldr   r2, =_estack      </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"msr   msp, r2           </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"1: b  crash_save        </span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="cm">/* Gọi sớm trong main: true nếu lần chạy trước để lại dump hợp lệ; dump chỉ được đọc một lần. */</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">crash_dump_take</span><span class="p">(</span><span class="n">crash_dump_t</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">g_crash</span><span class="p">.</span><span class="n">magic</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">CRASH_MAGIC</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">g_crash</span><span class="p">.</span><span class="n">checksum</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">crash_checksum</span><span class="p">(</span><span class="o">&amp;</span><span class="n">g_crash</span><span class="p">))</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="o">*</span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g_crash</span><span class="p">;</span>
+<span class="w">    </span><span class="n">g_crash</span><span class="p">.</span><span class="n">magic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0u</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Linker script cần <code>.noinit (NOLOAD) : { *(.noinit*) } &gt; RAM</code> đặt ngoài vùng startup xóa. Ứng dụng định nghĩa <code>const uint32_t g_build_id</code>.</p>
+<p><strong>Các quyết định trong code.</strong></p>
+<ul>
+<li>Handler là <code>naked</code> để đọc đúng <code>MSP/PSP</code> và <code>EXC_RETURN</code> trước khi compiler đụng vào stack.</li>
+<li>Kiểm <code>frame</code> nằm trong RAM trước khi đọc: nếu SP đã hỏng (tràn stack), đọc bừa sẽ fault lần hai và CPU <strong>lockup</strong>, mất luôn dump. Ngưỡng <code>0x20000400</code> là giá trị chọn cho ví dụ; đặt theo bố cục RAM của bạn.</li>
+<li><code>magic</code> + checksum: sau khi cấp nguồn, <code>.noinit</code> chứa rác; không kiểm sẽ báo crash giả.</li>
+<li>Đọc xong thì xóa <code>magic</code> để một lỗi không bị báo hai lần. Mất nguồn là mất dump; muốn giữ qua mất nguồn thì ghi sang Flash <strong>ở lần khởi động sau</strong>, không ghi Flash trong handler.</li>
+<li>Nếu <code>EXC_RETURN</code> bit 4 = 0 (frame có FPU), các word đầu của <code>stack[]</code> là thanh ghi FPU, không phải dữ liệu của hàm.</li>
+</ul>
+<p><strong>Giải mã:</strong> <code>arm-none-eabi-addr2line -f -e firmware.elf &lt;pc&gt; &lt;lr&gt;</code>. File <code>.elf</code> phải đúng build: lưu <code>.elf</code> của mọi bản phát hành và so <code>build_id</code>. Với BusFault không chính xác (<code>IMPRECISERR</code>), <code>pc</code> có thể trễ vài lệnh.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>ITM/SWO bật trên NUCLEO-F446RE (SB nối SWO của ST-LINK; kiểm tra solder bridge).</li>
+<li>Test runner UART trên F446; pytest chạy trên PC.</li>
+<li>Docker image: <code>arm-none-eabi-gcc</code>, CMake, Ninja, cppcheck, clang-tidy, Python.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Lỗi có chủ đích để phân tích (Lab 22.1). <strong>Phiên bản đã sửa</strong> sau khi biên dịch kiểm tra bằng <code>arm-none-eabi-gcc</code> 13.3 (<code>-mcpu=cortex-m4 -O0</code> và <code>-O2</code>):</p>
+<pre><code><span class="k">extern</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">use</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">);</span><span class="w">   </span><span class="c1">// định nghĩa ở file .c khác: trình biên dịch không biết nó làm gì nên giữ lại buf</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">bug_badaddr</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="mh">0x30000000u</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// BusFault PRECISERR (địa chỉ không ánh xạ; NULL là alias Flash nên không chắc gây fault)</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">bug_div0</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">z</span><span class="p">;</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// UsageFault DIVBYZERO; cần SCB-&gt;CCR |= SCB_CCR_DIV_0_TRP_Msk</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">bug_unaligned</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="mi">8</span><span class="p">]</span><span class="w"> </span><span class="n">__attribute__</span><span class="p">((</span><span class="n">aligned</span><span class="p">(</span><span class="mi">4</span><span class="p">)));</span>
+<span class="w">                           </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)(</span><span class="n">b</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">       </span><span class="c1">// UsageFault UNALIGNED; cần SCB-&gt;CCR |= SCB_CCR_UNALIGN_TRP_Msk</span>
+<span class="kt">int</span><span class="w">  </span><span class="nf">bug_stack</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">big</span><span class="p">[</span><span class="mi">1024</span><span class="p">];</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">big</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="p">)</span><span class="n">i</span><span class="p">;</span>
+<span class="w">                           </span><span class="k">return</span><span class="w"> </span><span class="n">bug_stack</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">big</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span><span class="w"> </span><span class="p">}</span><span class="w">          </span><span class="c1">// tràn stack: lời gọi KHÔNG phải tail call</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">bug_overflow</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">8</span><span class="p">];</span><span class="w"> </span><span class="n">strcpy</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="s">"this string is too long"</span><span class="p">);</span><span class="w"> </span><span class="n">use</span><span class="p">(</span><span class="n">buf</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// ghi 24 byte vào 8 byte</span>
+</code></pre>
+<p><strong>Vì sao phải sửa (bản đầu của tài liệu không tạo ra lỗi mong muốn).</strong> Đã biên dịch bản đầu và đọc assembly:</p>
+<table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Bản đầu</th>
+<th>Hiện tượng thật</th>
+<th>Sửa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bug_div0</code></td>
+<td><code>x = 1 / z</code></td>
+<td>GCC thay bằng phép so sánh (<code>adds r2,r3,#1; cmp r2,#2; it hi; movhi r3,#0</code>): <strong>không có lệnh <code>sdiv</code></strong> nên không bao giờ gây DIVBYZERO, kể cả <code>-O0</code></td>
+<td>cả hai toán hạng <code>volatile</code>: sinh <code>sdiv</code></td>
+</tr>
+<tr>
+<td><code>bug_unaligned</code></td>
+<td>ép <code>uint64_t*</code></td>
+<td><code>-O0</code>: <code>ldrd</code> (luôn fault nếu không căn word); <code>-O2</code>: tách thành hai <code>ldr</code> không căn hàng, <strong>không fault</strong> nếu không bật <code>UNALIGN_TRP</code></td>
+<td>dùng <code>uint32_t</code> + bật <code>UNALIGN_TRP</code>: sinh <code>ldr r3,[r3,#1] @ unaligned</code></td>
+</tr>
+<tr>
+<td><code>bug_stack</code></td>
+<td>đệ quy <code>bug_stack();</code></td>
+<td><code>-O2</code>: tail call → vòng lặp vô hạn <code>b .L9</code>, <strong>không tăng stack</strong></td>
+<td>dùng kết quả sau lời gọi: sinh <code>bl bug_stack</code></td>
+</tr>
+<tr>
+<td><code>bug_overflow</code></td>
+<td><code>buf</code> không dùng</td>
+<td><code>-O2</code>: toàn thân hàm chỉ còn <code>bx lr</code> (mã bị loại bỏ)</td>
+<td>đưa <code>buf</code> vào <code>use()</code>: giữ lại <code>ldm</code> sao chép 24 byte</td>
+</tr>
+</tbody>
+</table>
+<p>Chú ý trình biên dịch đã cảnh báo <code>-Wstringop-overflow</code> cho <code>bug_overflow</code>: đây là lý do nên giữ cảnh báo bật và coi là lỗi (<code>-Werror</code>) trong CI, nhưng với bài lab cố ý bạn có thể tắt cục bộ. Các kiểm tra trên là <em>đọc assembly và biên dịch</em>, không chạy trên chip: hành vi fault cụ thể (nhất là địa chỉ <code>0x30000000</code> trên F446) cần xác nhận bằng cách chạy Lab 22.1.</p>
+<p>GitHub Actions (rút gọn):</p>
+<pre><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ci</span>
+<span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ghcr.io/&lt;you&gt;/embedded-toolchain:1.0</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cmake --build build</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python tools/size_check.py build/firmware.elf --flash-max 480K --ram-max 120K</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cmake -S host-test -B build-host &amp;&amp; cmake --build build-host &amp;&amp; ctest --test-dir build-host --output-on-failure</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cppcheck --enable=warning,style --error-exitcode=1 src/</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/upload-artifact@v4</span>
+<span class="w">        </span><span class="nt">with</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">firmware</span><span class="p p-Indicator">,</span><span class="nt"> path</span><span class="p">:</span><span class="w"> </span><span class="nv">build/firmware.*</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Debug mã HAL: bật <code>USE_FULL_ASSERT</code>, đọc <code>hal_status</code>, xem handle <code>ErrorCode</code>. So sánh khả năng chẩn đoán lỗi giữa driver tự viết (counter lỗi) và HAL (mã lỗi, state machine). Ghi nhận các &quot;bẫy&quot; HAL (timeout, blocking, đệ quy callback).</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22.1</td>
+<td>Debug HardFault có chủ đích (5 loại lỗi)</td>
+<td>Mỗi lỗi: dump, dòng code, nguyên nhân, cách sửa</td>
+</tr>
+<tr>
+<td>22.2</td>
+<td>Phát hiện stack overflow (canary + MPU guard)</td>
+<td>Phát hiện trong &lt; 1 ms sau khi tràn</td>
+</tr>
+<tr>
+<td>22.3</td>
+<td>Phát hiện memory corruption bằng watchpoint</td>
+<td>Tìm ra hàm ghi sai</td>
+</tr>
+<tr>
+<td>22.4</td>
+<td>Unit test cho driver (mock register)</td>
+<td>≥ 80% dòng, ≥ 70% nhánh của logic</td>
+</tr>
+<tr>
+<td>22.5</td>
+<td>Test tự động qua UART (pytest + pyserial)</td>
+<td>Chạy 20 test trên board, xuất JUnit</td>
+</tr>
+<tr>
+<td>22.6</td>
+<td>CI pipeline đầy đủ</td>
+<td>PR lỗi bị chặn; artifact có version</td>
+</tr>
+<tr>
+<td>22.7</td>
+<td>Chạy liên tục 24–72 giờ + log</td>
+<td>Không reset ngoài ý muốn; heap/stack không trôi</td>
+</tr>
+<tr>
+<td>22.8</td>
+<td>Fault injection (cắt nguồn, nhiễu bus, hỏng CRC)</td>
+<td>Hệ thống phục hồi theo thiết kế</td>
+</tr>
+<tr>
+<td>22.9</td>
+<td>Crash dump post-mortem (mục 4.7)</td>
+<td>Gây 3 lỗi (BusFault, chia 0, tràn stack); sau reset đọc được dump và chỉ đúng hàm lỗi; cấp nguồn lại không báo crash giả</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>22.1:</em> với mỗi lỗi, ghi: <code>CFSR</code>, <code>HFSR</code>, <code>BFAR/MMFAR</code>, <code>PC</code> stacked, dòng code (<code>addr2line</code>), nguyên nhân gốc, cách sửa. Biên dịch <em>cả <code>-O0</code> và <code>-O2</code></em> và so sánh (xem Mục 6).</li>
+<li><em>22.2:</em> thực hiện canary + MPU guard; đo thời gian từ lúc tràn đến lúc phát hiện bằng GPIO.</li>
+<li><em>22.3:</em> bài tập &quot;ai ghi vào biến này&quot;: tạo một lỗi tràn buffer cố ý (tham số hàm sai) rồi tìm bằng watchpoint, không bằng đọc code.</li>
+<li><em>22.4:</em> với driver dùng thanh ghi giả, đo coverage bằng gcov (<code>--coverage</code> trên host); mục tiêu 80% dòng/70% nhánh chỉ áp cho <em>logic</em>, không cho mã khởi tạo phần cứng.</li>
+<li><em>22.5–22.6:</em> CI phải <em>thất bại thật</em> khi PR cố ý làm hỏng (thêm test đỏ, vượt ngưỡng kích thước, thêm cảnh báo): kiểm tra từng đường chặn, không chỉ đường xanh.</li>
+<li><em>22.7:</em> log bộ đếm (uptime, heap min, stack high-water, số reset, số lỗi) mỗi phút; xem xu hướng, không chỉ giá trị cuối.</li>
+<li><em>22.8:</em> tạo bảng &quot;lỗi tiêm → phản ứng mong đợi → phản ứng thực → thời gian phục hồi&quot;.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Chạy firmware (hoặc phần lõi) trên <strong>Renode/QEMU</strong> trong CI để làm SIL.</li>
+<li>Dựng HIL tối thiểu: Raspberry Pi/PC + relay + DAC + CAN adapter tự động chạy bộ test mỗi đêm.</li>
+<li>Tự động hóa tiếp Lab 22.9: thiết bị gửi dump sau reset, script trên PC chọn đúng <code>.elf</code> theo <code>build_id</code>, chạy <code>addr2line</code> và sinh báo cáo.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích debug port, trace, các loại test, CI</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự dựng test host/target và CI chạy được</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Chẩn đoán lỗi khó (corruption, race, timing) bằng quy trình có hệ thống</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Bộ test và CI đủ tin cậy để chặn lỗi hồi quy</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em><code>CFSR</code> có bit IMPRECISERR. PC stacked có đáng tin không?</em> Không chắc: lỗi không chính xác do write buffer, PC có thể đã đi qua lệnh gây lỗi; tạm tắt write buffer (<code>ACTLR.DISDEFWBUF</code>) hoặc dùng <code>DSB</code> sau ghi nghi ngờ để chuyển thành lỗi chính xác.</li>
+<li><em>Vì sao <code>volatile int x = 1 / z;</code> với <code>z</code> là <code>volatile</code> vẫn có thể không tạo <code>sdiv</code> nếu <code>1</code> là hằng?</em> Trình biên dịch tối ưu <code>1/z</code> thành phép so sánh (kết quả chỉ có thể là −1, 0 hoặc 1 hay UB); cần dùng cả hai toán hạng <code>volatile</code> (đã kiểm tra: lúc đó mới sinh <code>sdiv</code>).</li>
+<li><em>Vì sao đệ quy tràn stack có thể không xảy ra ở <code>-O2</code>?</em> Đệ quy đuôi bị biến thành vòng lặp (tail call); cần dùng giá trị trả về sau lời gọi để ngăn điều đó.</li>
+<li><em>Dùng <code>strcpy</code> vào buffer 8 byte cục bộ, <code>-O2</code> không crash. Vì sao?</em> Có thể buffer không bao giờ được dùng nên toàn bộ mã bị loại bỏ; hãy đưa buffer ra hàm bên ngoài.</li>
+<li><em>Kiểm tra CI &quot;chặn được PR lỗi&quot; bằng cách nào?</em> Chủ động tạo PR cố ý lỗi (test đỏ, vượt ngưỡng) và xác nhận pipeline đỏ.</li>
+<li><em>Khi nào coverage 100% vẫn không chứng minh đúng?</em> Coverage chỉ cho biết dòng đã chạy; không kiểm chứng giá trị kết quả, thời gian, hoặc điều kiện biên chưa được test.</li>
+</ol>
+
+</body>
+</html>

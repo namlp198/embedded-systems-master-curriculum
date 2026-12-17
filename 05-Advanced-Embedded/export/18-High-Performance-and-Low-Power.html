@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 18. High-Performance &amp; Low-Power Embedded Systems</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-18-high-performance--low-power-embedded-systems">Module 18. High-Performance &amp; Low-Power Embedded Systems</h1>
+<blockquote>
+<p><strong>Track:</strong> Advanced · <strong>Thời lượng:</strong> ~40 giờ · <strong>Tiên quyết:</strong> Module 07, 11A, 17</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> pipeline thu dữ liệu trên STM32H7 không lỗi cache (kiểm chứng bằng pattern test); báo cáo dòng tiêu thụ ở từng power mode, đối chiếu datasheet.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>ADC + DMA + double buffering trên H755 liên tục 10 phút, mẫu đếm tăng không mất/trùng, <strong>với D-cache bật</strong>.</li>
+<li>Buffer DMA đặt đúng vùng nhớ mà DMA truy cập được; MPU/cache được cấu hình có chủ đích (ghi lại lý do).</li>
+<li>Đo dòng ở Run, Sleep, Stop, Standby; thiết bị đọc cảm biến mỗi 10 s có tuổi thọ pin ước tính kèm phép tính.</li>
+</ul>
+<blockquote>
+<p>DMA cơ bản đã học ở Module 11A. Module này tập trung vào hiệu năng, hệ thống có cache và công suất.</p>
+</blockquote>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Thiết kế pipeline dữ liệu tốc độ cao zero-copy, double-buffer.</li>
+<li>Xử lý cache coherency (clean/invalidate), MPU (non-cacheable), căn hàng.</li>
+<li>Hiểu kiến trúc bộ nhớ và bus của STM32H7 (domain D1/D2/D3, AXI/AHB, TCM).</li>
+<li>Phân tích băng thông và profile hiệu năng.</li>
+<li>Thiết kế firmware low-power và đo dòng thực.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 07 (memory/linker), Module 11A (DMA), Module 17 (RTOS, tickless).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="a-hiệu-năng-cao">A. Hiệu năng cao</h3>
+<p><strong>Double buffering:</strong> DMA ghi buffer A trong khi CPU xử lý B; hoán đổi khi xong. Dùng chế độ double-buffer của DMA hoặc ping-pong bằng HT/TC.</p>
+<p><strong>Cache (Cortex-M7):</strong> I-cache và D-cache (16 KB mỗi cái trên H7, dòng cache 32 byte). DMA ghi thẳng RAM, <strong>không qua cache</strong> → CPU có thể đọc dữ liệu cũ trong cache.</p>
+<table>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Hành động</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DMA <strong>ghi</strong> buffer, CPU <strong>đọc</strong></td>
+<td><code>SCB_InvalidateDCache_by_Addr(buf, len)</code> <strong>trước</strong> khi đọc</td>
+</tr>
+<tr>
+<td>CPU <strong>ghi</strong> buffer, DMA <strong>đọc</strong></td>
+<td><code>SCB_CleanDCache_by_Addr(buf, len)</code> <strong>trước</strong> khi kích DMA</td>
+</tr>
+<tr>
+<td>Vùng chia sẻ thường xuyên</td>
+<td>Đặt vào vùng <strong>non-cacheable</strong> bằng MPU (hoặc dùng TCM/ SRAM không cache)</td>
+</tr>
+</tbody>
+</table>
+<p>Địa chỉ và độ dài phải <strong>căn 32 byte</strong> (dòng cache), nếu không invalidate có thể xóa dữ liệu lân cận (hỏng biến kề buffer). Dùng <code>__attribute__((aligned(32)))</code> và kích thước bội 32.</p>
+<p><strong>Ví dụ cỡ buffer và thời hạn xử lý.</strong> ADC 200 kSPS, 16 bit, buffer ping-pong mỗi nửa 2048 mẫu → mỗi nửa mất <code>2048/200k = 10.24 ms</code> để DMA lấp đầy. CPU phải xử lý xong nửa kia (FIR, FFT...) trong &lt; 10.24 ms <em>kể cả khi</em> có ngắt và DMA khác tranh bus; giữ biên 2×, tức mục tiêu &lt; 5 ms. Nếu nửa buffer lớn hơn thì độ trễ đầu ra lớn hơn: chọn kích thước dựa trên <em>độ trễ chấp nhận được</em>, không chỉ hiệu suất.</p>
+<p><strong>Vì sao cache gây lỗi &quot;ma&quot;.</strong> D-cache giữ bản sao dòng 32 byte của RAM. Hai hướng sai: (1) <em>DMA ghi, CPU đọc:</em> CPU đọc từ cache dòng cũ → thấy dữ liệu cũ. Sửa: <code>SCB_InvalidateDCache_by_Addr</code> <em>sau</em> khi DMA báo xong, <em>trước</em> khi CPU đọc. (2) <em>CPU ghi, DMA đọc:</em> dữ liệu mới còn nằm trong cache chưa ghi ra RAM → DMA gửi dữ liệu cũ. Sửa: <code>SCB_CleanDCache_by_Addr</code> <em>trước</em> khi kích DMA. Bẫy thứ ba, tinh vi: nếu CPU <em>đã ghi</em> vào vùng buffer nhận (dòng bị &quot;dirty&quot;), rồi DMA ghi dữ liệu mới, sau đó dòng dirty bị đẩy ra RAM do thay thế cache sẽ <em>ghi đè dữ liệu DMA bằng dữ liệu cũ</em>. Do đó trước khi bật DMA nhận, dùng <em>clean + invalidate</em> (hoặc chỉ invalidate nếu chắc chắn CPU chưa ghi), và căn buffer theo 32 byte để dòng không chứa biến khác. Đã tính: buffer 2 KiB = 64 dòng; cost invalidate tỷ lệ số dòng (vài chục chu kỳ mỗi dòng, đo bằng DWT).</p>
+<p><strong>Chọn: invalidate hay non-cacheable?</strong> Invalidate/clean: giữ lợi ích cache khi CPU xử lý dữ liệu nhiều lần, nhưng dễ quên và cần căn lề. Vùng non-cacheable: đơn giản hơn nhưng <em>mọi</em> truy cập CPU đều chậm (đi thẳng RAM); phù hợp cho descriptor Ethernet và buffer nhỏ. Quy tắc: buffer lớn CPU đọc nhiều lần → cache + invalidate; descriptor/biến điều khiển nhỏ chia sẻ → non-cacheable. Luôn kiểm chứng bằng Lab 18.3 (bỏ invalidate và xem lỗi).</p>
+<p><strong>MPU:</strong> cấu hình vùng (địa chỉ, kích thước lũy thừa 2, quyền, thuộc tính cacheable/bufferable/shareable, XN). Vùng buffer DMA/descriptor Ethernet thường đặt non-cacheable (<code>TEX=1, C=0, B=0</code>, hoặc Device/Strongly-ordered).</p>
+<p><strong>Memory barrier:</strong> <code>__DSB()</code> đảm bảo ghi đã hoàn tất trước lệnh tiếp; <code>__ISB()</code> xả pipeline; <code>__DMB()</code> thứ tự truy cập. Cần khi cấu hình MPU/VTOR, hoặc ghi thanh ghi rồi kích DMA.</p>
+<h3 id="b-stm32h7-h743h755">B. STM32H7 (H743/H755)</h3>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Bộ nhớ chính</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 (AXI)</td>
+<td>AXI SRAM 512 KB, Flash, QSPI, FMC</td>
+<td>CPU M7 truy cập nhanh; DMA2D, MDMA, SDMMC1</td>
+</tr>
+<tr>
+<td>D2 (AHB)</td>
+<td>SRAM1/2/3 (128 + 128 + 32 KB)</td>
+<td>DMA1/DMA2/ETH/USB đặt buffer ở đây</td>
+</tr>
+<tr>
+<td>D3 (AHB)</td>
+<td>SRAM4 64 KB, backup SRAM</td>
+<td>BDMA (cho SPI6, I2C4, ADC3, LPUART)</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>DTCM 128 KB, ITCM 64 KB</td>
+<td>Nhanh nhất (0 wait state); <strong>DMA1/2 không truy cập DTCM</strong>, MDMA thì có</td>
+</tr>
+</tbody>
+</table>
+<p>Khả năng truy cập của DMA (kiểm tra lại bảng &quot;bus matrix / DMA accessibility&quot; trong RM0399 cho chip cụ thể): DMA1/DMA2 truy cập được AXI SRAM và SRAM1–4 nhưng <strong>không</strong> truy cập DTCM/ITCM; BDMA chỉ thấy SRAM4, backup SRAM và ngoại vi D3; MDMA truy cập hầu hết bộ nhớ kể cả TCM. Đặt buffer sai vùng → DMA báo lỗi hoặc không chạy. Dùng linker section riêng (<code>.dma_buf</code> ở SRAM1/2) và MPU non-cacheable.</p>
+<p>DMAMUX trên H7 ghép request cho DMA1/2/BDMA; MDMA có chế độ linked-list.</p>
+<p><strong>Bandwidth analysis:</strong> <code>băng thông yêu cầu = fs · số kênh · byte/mẫu</code>; so với băng thông bus/DMA (ví dụ SPI 50 Mbit/s ≈ 6 MB/s). Tính margin 30–50%.</p>
+<p><strong>Đọc bảng domain như bản đồ đường đi dữ liệu.</strong> Một đường dữ liệu đi qua nhiều domain sẽ qua nhiều cầu, mỗi cầu thêm độ trễ và có thể là nút cổ chai. Ví dụ: ADC1 (D2, AHB) → DMA1 (D2) → SRAM1 (D2): <em>toàn bộ trong D2</em>, không đi qua D1, nên không tranh chấp với CPU ở AXI SRAM. Ngược lại, nếu buffer đặt ở AXI SRAM (D1) thì DMA D2 phải qua cầu AHB→AXI. Chọn vùng nhớ theo <em>ngoại vi nguồn và DMA</em>, không chỉ theo dung lượng. Ví dụ ADC3/SPI6/I2C4 ở D3 dùng BDMA và SRAM4. <code>DTCM</code> nhanh nhất cho CPU (vòng điều khiển, stack ngắt) nhưng DMA1/2 không thấy; muốn DMA vào DTCM phải dùng MDMA hoặc chép từ SRAM.</p>
+<p><strong>Phân tích băng thông, ví dụ.</strong> SPI 50 Mbit/s = 6.25 MB/s (lý thuyết, chưa tính overhead CS và khoảng nghỉ). Thu 4 kênh × 100 kSPS × 2 byte = 800 kB/s = <strong>12.8%</strong> băng thông SPI: dư biên. Thu 4 kênh × 1 MSPS × 2 byte = 8 MB/s &gt; 6.25 MB/s: <em>không đủ</em> dù code hoàn hảo; phải tăng tốc SPI hoặc giảm tốc độ lấy mẫu hoặc dùng bus rộng hơn (QSPI/FMC). Làm phép tính này <em>trước</em> khi chọn linh kiện; lab 18.5 yêu cầu throughput ≥ 80% lý thuyết nên cần đo overhead thật.</p>
+<h3 id="c-low-power">C. Low-power</h3>
+<ul>
+<li><strong>Công suất:</strong> <code>P = V·I</code>; CMOS: động (∝ C·V²·f) + tĩnh (rò, tăng theo nhiệt độ). Giảm: hạ tần số/điện áp khi nhàn rỗi, tắt clock peripheral, ngủ nhiều nhất có thể.</li>
+<li><strong>Power mode F4/H7:</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run</td>
+<td>Bình thường</td>
+</tr>
+<tr>
+<td>Sleep</td>
+<td>Tắt clock CPU, ngoại vi chạy; thoát bằng bất kỳ ngắt</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>Tắt clock hầu hết, giữ SRAM/thanh ghi; thoát bằng EXTI/RTC</td>
+</tr>
+<tr>
+<td>Standby</td>
+<td>Gần như tắt hết, mất SRAM (trừ backup); thoát bằng WKUP/RTC/reset</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Nguồn đánh thức:</strong> EXTI, RTC alarm/wakeup, LPTIM, LPUART (L4/U5).</li>
+<li>Đưa GPIO không dùng về <strong>analog</strong>; tắt clock ngoại vi; giảm tần số; tắt PLL khi ngủ.</li>
+<li><strong>FreeRTOS tickless idle:</strong> tắt SysTick và đưa CPU vào Stop/Sleep đến sự kiện kế, bù tick khi thức.</li>
+<li><strong>Đo dòng:</strong> ampe kế (µA), shunt + oscilloscope (dòng xung), hoặc Power Profiler (Nordic PPK2, ST X-NUCLEO-LPM01A); dùng jumper IDD trên Nucleo. Dòng trung bình = <code>Σ(I_i·t_i)/T</code>.</li>
+<li><strong>Ước lượng pin:</strong> <code>thời_gian = dung_lượng / dòng_TB</code> (trừ tự xả và hiệu suất).</li>
+</ul>
+<p><strong>Số liệu minh họa về công suất động.</strong> <code>P_dyn ∝ C·V²·f</code>. Giảm điện áp lõi từ 1.2 V xuống 1.0 V (nếu chip hỗ trợ ở tần số thấp hơn) giảm công suất động còn <code>(1.0/1.2)² = 69%</code>; 0.9 V còn 56%. Hạ <em>chỉ</em> tần số thì công suất giảm tuyến tính nhưng thời gian làm xong cũng tăng tuyến tính nên năng lượng cho một tác vụ gần như không đổi (phần động); lợi thực sự đến từ hạ <em>điện áp</em> hoặc từ việc <em>ngủ sớm hơn</em> (race-to-sleep) khi dòng tĩnh/ngủ nhỏ. Vì vậy chiến lược thông thường: chạy nhanh, xong rồi ngủ ngay, chứ không chạy chậm kéo dài.</p>
+<p><strong>Chọn mode ngủ, bảng đánh đổi.</strong> <em>Sleep:</em> thức dậy ngay (vài chu kỳ), ngoại vi còn chạy, tiết kiệm vừa. <em>Stop:</em> dòng cỡ µA đến vài trăm µA (tùy dòng chip/regulator; kiểm datasheet), thức dậy mất thời gian khởi động clock (HSI vài µs; PLL phải bật lại); RAM/thanh ghi giữ nguyên nên <em>tiếp tục</em> chương trình. <em>Standby:</em> dòng thấp nhất, mất RAM, thức dậy như reset (khởi động lại từ đầu, chỉ còn backup SRAM/RTC). Quy tắc chọn: thời gian ngủ ngắn (&lt; vài ms) → Sleep; dài hơn nhưng phải giữ trạng thái → Stop; rất dài và có thể khởi động lại → Standby. Phải cộng <em>năng lượng thức dậy</em> (bật clock, ổn định cảm biến) vào ngân sách.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-chu-trình-chuẩn-của-thiết-bị-đo-chạy-pin">4.1. Chu trình chuẩn của thiết bị đo chạy pin</h3>
+<pre><code>Ngủ Stop (RTC báo) → thức (clock HSI nhanh) → bật cảm biến → đọc → xử lý → gửi (nếu cần) → tắt tất cả → ngủ
+</code></pre>
+<p>Dòng trung bình bị chi phối bởi <strong>thời gian thức × dòng thức</strong> nhiều hơn dòng ngủ; tối ưu thời gian thức (đo bằng GPIO/logic analyzer, giữ ngắn nhất).</p>
+<p><strong>Ngân sách năng lượng, ví dụ đã tính.</strong> Chu kỳ 10 s; ngủ Stop ở 2 µA (giả sử); thức <code>t_w</code> ở 20 mA. Dòng trung bình <code>I_avg = (I_w·t_w + I_s·(T − t_w))/T</code>: <code>t_w = 5 ms</code> → <strong>12 µA</strong>; <code>20 ms</code> → 42 µA; <code>50 ms</code> → 102 µA. Pin CR2032 220 mAh (chỉ minh họa, thực tế dung lượng giảm khi dòng xung lớn và nội trở cao) cho <code>220 mAh/12 µA ≈ 764 ngày</code> ở 5 ms nhưng chỉ ≈ 90 ngày ở 50 ms: <em>thời gian thức quyết định</em>. Mục tiêu &quot;TB ≤ 20 µA ở chu kỳ 10 s&quot; với 15 mA khi thức, 2 µA khi ngủ cho <code>t_w ≤ 12 ms</code> (đã tính). Mỗi mili-giây tiết kiệm lúc thức đáng giá hơn nhiều so với giảm vài µA dòng ngủ. Cách làm: dùng GPIO đánh dấu từng pha (cảm biến ổn định, ADC, xử lý, TX) và đo bằng PPK2/oscilloscope để thấy pha nào chiếm năng lượng.</p>
+<p><strong>Cách đo dòng đúng.</strong> Đặt ampe kế/PPK2 nối tiếp <em>tại jumper IDD</em> (bỏ jumper); tắt ST-LINK nguồn cấp phần MCU nếu có thể (nối nguồn ngoài); đặt <code>DBGMCU-&gt;CR = 0</code> hoặc rút debugger; thay LED/phụ kiện có dòng nền. Sai lầm hay gặp: để chân GPIO nổi hoặc nối pull-up ở mức thấp gây dòng rò, để LED bật, hoặc để cảm biến tiếp tục chạy. Kiểm tra bằng cách <em>tắt từng thành phần một</em> và quan sát dòng.</p>
+<h3 id="42-debug-và-low-power">4.2. Debug và low-power</h3>
+<p>Debugger giữ clock debug → đo dòng sai. Tắt debug khi đo (<code>DBGMCU-&gt;CR</code> = 0) hoặc rút ST-LINK ra khỏi nguồn.</p>
+<p><strong>Đảm bảo thức dậy xong mới hoạt động.</strong> Sau Stop, F4 quay về HSI 16 MHz: phải cấu hình lại PLL (như <code>clock_180mhz()</code> ở Mục 6), mất vài trăm µs. Nếu không cần 180 MHz thì chạy tiếp bằng HSI để tiết kiệm thời gian/năng lượng. Peripheral có thể cần khởi tạo lại; thanh ghi SysTick giữ nguyên nhưng tick bị dừng. Với FreeRTOS tickless idle, kernel tính thời gian ngủ (<code>expected idle time</code>) và đặt lại tick khi thức; cẩn thận ngắt phải đánh thức đúng (EXTI/RTC) và <code>configPRE_SLEEP_PROCESSING</code>/<code>configPOST_SLEEP_PROCESSING</code> để tắt/bật clock.</p>
+<h3 id="43-profiling-hiệu-năng">4.3. Profiling hiệu năng</h3>
+<p>DWT CYCCNT, bộ đếm event (<code>CPI</code>, <code>LSU</code>, <code>FOLD</code>) trên M7; công cụ SystemView/Tracealyzer. Đo: CPU load, thời gian ISR, băng thông DMA thực.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>ADC1/2 trên H755 (M7) + DMA1 Stream0 + DMAMUX; buffer ở SRAM1 (D2), non-cacheable qua MPU.</li>
+<li>Cấu hình MPU vùng SRAM1 (32 KB đầu): <code>Normal, non-cacheable</code>.</li>
+<li>Xử lý bằng M7, in kết quả qua UART3 (VCP của Nucleo-H755).</li>
+<li>Low-power: dùng F446 hoặc H755 (Stop mode D1/D2), RTC wake-up 10 s.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>MPU: đặt vùng 32 KB non-cacheable tại 0x30000000:</p>
+<pre><code><span class="n">MPU</span><span class="o">-&gt;</span><span class="n">CTRL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                                         </span><span class="c1">// tắt trước khi cấu hình</span>
+<span class="n">MPU</span><span class="o">-&gt;</span><span class="n">RNR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">MPU</span><span class="o">-&gt;</span><span class="n">RBAR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x30000000u</span><span class="p">;</span>
+<span class="n">MPU</span><span class="o">-&gt;</span><span class="n">RASR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">MPU_RASR_XN_Pos</span><span class="p">)</span><span class="w">                    </span><span class="c1">// không thực thi</span>
+<span class="w">          </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">3u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">MPU_RASR_AP_Pos</span><span class="p">)</span><span class="w">                    </span><span class="c1">// full access</span>
+<span class="w">          </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">MPU_RASR_TEX_Pos</span><span class="p">)</span><span class="w">                   </span><span class="c1">// Normal, non-cacheable</span>
+<span class="w">          </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">14u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">MPU_RASR_SIZE_Pos</span><span class="p">)</span><span class="w">                 </span><span class="c1">// size = 2^(14+1) = 32 KB</span>
+<span class="w">          </span><span class="o">|</span><span class="w"> </span><span class="n">MPU_RASR_ENABLE_Msk</span><span class="p">;</span>
+<span class="n">MPU</span><span class="o">-&gt;</span><span class="n">CTRL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MPU_CTRL_PRIVDEFENA_Msk</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">MPU_CTRL_ENABLE_Msk</span><span class="p">;</span>
+<span class="n">__DSB</span><span class="p">();</span><span class="w"> </span><span class="n">__ISB</span><span class="p">();</span>
+<span class="n">SCB_EnableICache</span><span class="p">();</span><span class="w"> </span><span class="n">SCB_EnableDCache</span><span class="p">();</span>
+</code></pre>
+<p>Xử lý buffer có cache (nếu <strong>không</strong> dùng MPU non-cacheable):</p>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">adc_buf</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">1024</span><span class="p">]</span><span class="w"> </span><span class="n">__attribute__</span><span class="p">((</span><span class="n">aligned</span><span class="p">(</span><span class="mi">32</span><span class="p">),</span><span class="w"> </span><span class="n">section</span><span class="p">(</span><span class="s">".dma_buf"</span><span class="p">)));</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">on_half</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">SCB_InvalidateDCache_by_Addr</span><span class="p">((</span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">adc_buf</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">adc_buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="n">adc_buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span><span class="w"> </span><span class="p">}</span>
+</code></pre>
+<p>Vào Stop mode (F4, regulator chế độ thấp):</p>
+<pre><code><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">SCR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">SCB_SCR_SLEEPDEEP_Msk</span><span class="p">;</span>
+<span class="n">PWR</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w">  </span><span class="o">|=</span><span class="w"> </span><span class="n">PWR_CR_LPDS</span><span class="p">;</span><span class="w">               </span><span class="c1">// regulator low-power trong Stop</span>
+<span class="n">PWR</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w">  </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="n">PWR_CR_PDDS</span><span class="p">;</span><span class="w">              </span><span class="c1">// Stop thay vì Standby</span>
+<span class="n">__WFI</span><span class="p">();</span>
+<span class="cm">/* sau khi thức: cấu hình lại clock (hệ thống quay về HSI) */</span>
+<span class="n">clock_180mhz</span><span class="p">();</span>
+</code></pre>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p><code>HAL_PWR_EnterSTOPMode</code>, <code>HAL_PWREx_EnterSTOP2Mode</code>; HAL cache: <code>SCB_*</code> từ CMSIS, MPU: <code>HAL_MPU_ConfigRegion</code>. So sánh dòng tiêu thụ khi dùng HAL tick (SysTick 1 ms) làm thức mỗi ms với bản tắt tick. CubeMX có ví dụ low-power; đo thực tế khác ví dụ.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18.1</td>
+<td>ADC + DMA + circular buffer (H755)</td>
+<td>10 phút không mất mẫu</td>
+</tr>
+<tr>
+<td>18.2</td>
+<td>Double-buffered acquisition, đo CPU load</td>
+<td>Bảng CPU load theo tần số lấy mẫu</td>
+</tr>
+<tr>
+<td>18.3</td>
+<td>Gây lỗi cache có chủ đích (bỏ invalidate) rồi sửa</td>
+<td>Chứng minh dữ liệu cũ, rồi hết sau sửa</td>
+</tr>
+<tr>
+<td>18.4</td>
+<td>MPU non-cacheable cho buffer DMA</td>
+<td>So sánh tốc độ với cache + invalidate</td>
+</tr>
+<tr>
+<td>18.5</td>
+<td>SPI DMA tốc độ cao (đọc ADC ngoài/flash)</td>
+<td>Throughput ≥ 80% lý thuyết</td>
+</tr>
+<tr>
+<td>18.6</td>
+<td>Đo dòng Run/Sleep/Stop/Standby</td>
+<td>Bảng số, đối chiếu datasheet</td>
+</tr>
+<tr>
+<td>18.7</td>
+<td>Thiết bị đọc cảm biến 10 s, ngủ Stop</td>
+<td>Dòng TB, tuổi thọ pin ước tính</td>
+</tr>
+<tr>
+<td>18.8</td>
+<td>FreeRTOS tickless idle</td>
+<td>So sánh dòng trước/sau</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>18.1–18.2:</em> H755 chạy core M7 chính; bật clock D2 SRAM (<code>RCC-&gt;AHB2ENR</code>) trước khi dùng SRAM1/2; ghi nhật ký <code>NDTR</code> để thấy vị trí DMA. CPU load = <code>thời gian xử lý / thời gian một nửa buffer</code>.</li>
+<li><em>18.3:</em> thử trước khi bật cache để biết hành vi đúng; bật D-cache rồi bỏ <code>Invalidate</code>; dùng một mẫu xác định (đếm tăng) để thấy giá trị cũ/lỗi.</li>
+<li><em>18.4:</em> so sánh cùng khối xử lý với (a) cache + invalidate và (b) non-cacheable; đo chu kỳ bằng DWT; ghi kích thước buffer.</li>
+<li><em>18.6:</em> đo ít nhất 30 giây mỗi mode; ghi điều kiện (nhiệt độ, VDD, tần số, ngoại vi bật); đối chiếu với bảng datasheet (ở điều kiện tương đương) và giải thích chênh lệch.</li>
+<li><em>18.7–18.8:</em> ghi lại đồ thị dòng (PPK2/oscilloscope + shunt); tính <code>I_avg</code> bằng công thức ở Mục 4.1 và so với đo.</li>
+<li><em>Lưu ý:</em> các lab 18.1–18.5 trên H755 cần phần cứng mà NUCLEO-F446RE không có; có thể chuyển phần Low-power (18.6–18.8) sang F446.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Xây pipeline zero-copy ADC → xử lý (FIR) → UART/Ethernet mà không sao chép dữ liệu; chứng minh bằng đếm <code>memcpy</code>.</li>
+<li>Dùng DTCM/ITCM cho vòng điều khiển; đo cải thiện latency/jitter so với AXI SRAM/Flash.</li>
+<li>Tối ưu thời gian thức để đạt dòng TB ≤ 20 µA tại chu kỳ 10 s (nếu phần cứng cho phép); phân tích từng đóng góp.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích cache coherency, domain H7, các power mode</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự dựng pipeline DMA có cache đúng; tự cấu hình MPU</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Chẩn đoán lỗi cache/DMA, đo và giải thích dòng tiêu thụ</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Pipeline và firmware low-power có số liệu, tài liệu, test</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>DMA ghi vào buffer, CPU đọc thấy dữ liệu cũ. Nguyên nhân và cách sửa?</em> D-cache giữ bản cũ; invalidate vùng đó (căn 32 byte) trước khi đọc, hoặc đặt buffer non-cacheable.</li>
+<li><em>Buffer DMA 1000 byte không căn 32 byte, invalidate gây hỏng biến kề. Vì sao?</em> Invalidate xóa cả dòng 32 byte chứa các byte ngoài buffer (có thể là dữ liệu CPU chưa ghi ra RAM).</li>
+<li><em><code>T = 10 s</code>, ngủ 2 µA, thức 15 mA trong 8 ms: <code>I_avg</code>?</em> <code>(15e-3·8e-3 + 2e-6·9.992)/10 ≈ 12 µA + 2 µA ≈ 14 µA</code>.</li>
+<li><em>Buffer SPI4 cần đặt ở đâu trên H7 để DMA1 truy cập?</em> SRAM1–3 (D2) hoặc AXI SRAM, không phải DTCM.</li>
+<li><em>Vì sao đo dòng khi đang debug sai?</em> Debugger giữ clock debug, nên MCU không thật sự ngủ.</li>
+<li><em>Race-to-sleep nghĩa là gì?</em> Chạy nhanh để xong sớm rồi ngủ sâu, vì năng lượng động cho tác vụ gần như không đổi theo tần số, còn ngủ tiết kiệm phần tĩnh.</li>
+</ol>
+
+</body>
+</html>
