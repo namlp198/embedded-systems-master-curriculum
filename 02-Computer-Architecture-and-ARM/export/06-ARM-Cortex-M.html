@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 06. ARM Architecture – Cortex-M</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-06-arm-architecture--cortex-m">Module 06. ARM Architecture – Cortex-M</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~35 giờ · <strong>Tiên quyết:</strong> Module 05</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> sơ đồ stack frame khi xảy ra exception (xác minh bằng GDB); 3 hàm assembly có unit test gọi từ C.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Vẽ đúng 8 từ của stack frame tự động (R0–R3, R12, LR, PC, xPSR) và địa chỉ của từng từ so với SP trong GDB.</li>
+<li>Giải thích giá trị EXC_RETURN quan sát được (0xFFFFFFF9, 0xFFFFFFFD, 0xFFFFFFE9…).</li>
+<li>3 hàm assembly (ví dụ <code>add3</code>, <code>memcpy_words</code>, <code>count_ones</code>) gọi từ C đúng ABI (AAPCS), test pass.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Mô tả họ Cortex-M, chọn lõi theo yêu cầu.</li>
+<li>Biết các register và vai trò: R0–R12, SP (MSP/PSP), LR, PC, xPSR, PRIMASK, FAULTMASK, BASEPRI, CONTROL.</li>
+<li>Đọc assembly Thumb-2 và viết hàm assembly đơn giản theo AAPCS.</li>
+<li>Giải thích exception model: entry, return, stacking, priority.</li>
+<li>Hiểu chế độ privileged/unprivileged, MPU.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 05 (CPU, assembly cơ bản, GDB).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-họ-cortex-m">3.1. Họ Cortex-M</h3>
+<table>
+<thead>
+<tr>
+<th>Core</th>
+<th>Kiến trúc</th>
+<th>Đặc điểm chính</th>
+<th>Dòng STM32 tiêu biểu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cortex-M0/M0+</td>
+<td>ARMv6-M</td>
+<td>Tập lệnh tối giản, chi phí và công suất thấp</td>
+<td>C0, F0, G0, L0</td>
+</tr>
+<tr>
+<td>Cortex-M3</td>
+<td>ARMv7-M</td>
+<td>Thumb-2 đầy đủ, chia phần cứng, bit-banding</td>
+<td>F1, F2, L1</td>
+</tr>
+<tr>
+<td>Cortex-M4</td>
+<td>ARMv7E-M</td>
+<td>Lệnh DSP/SIMD, FPU tùy chọn</td>
+<td>F3, F4, G4, L4, WB</td>
+</tr>
+<tr>
+<td>Cortex-M7</td>
+<td>ARMv7E-M</td>
+<td>Pipeline 6 tầng superscalar, cache, TCM, FPU</td>
+<td>F7, H7</td>
+</tr>
+<tr>
+<td>Cortex-M23</td>
+<td>ARMv8-M Baseline</td>
+<td>Như M0+, thêm TrustZone tùy chọn</td>
+<td>Ít gặp</td>
+</tr>
+<tr>
+<td>Cortex-M33</td>
+<td>ARMv8-M Mainline</td>
+<td>DSP, FPU, TrustZone tùy chọn</td>
+<td>L5, U5, H5</td>
+</tr>
+<tr>
+<td>Cortex-M55</td>
+<td>ARMv8.1-M</td>
+<td>Helium (MVE)</td>
+<td>N6</td>
+</tr>
+<tr>
+<td>Cortex-M85</td>
+<td>ARMv8.1-M</td>
+<td>Hiệu năng cao nhất dòng M</td>
+<td>Tham khảo</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Chọn core nào, vì sao khác nhau.</strong> Khác biệt lớn nhất quyết định code của bạn: (1) <em>tập lệnh</em>: M0/M0+ chỉ có Thumb-1 (phần lớn lệnh 16 bit, ít lệnh phức tạp, không có lệnh chia phần cứng); M3/M4/M7 có Thumb-2 đầy đủ, <code>SDIV/UDIV</code>, bit-field (<code>UBFX</code>, <code>BFI</code>), <code>IT</code> block; (2) <em>DSP/SIMD</em>: M4/M7 có lệnh nhân-cộng 16 bit song song và số học bão hòa (<code>SMLAD</code>, <code>QADD</code>, <code>SSAT</code>), tốt cho lọc (Module 12A); (3) <em>FPU</em>: M4F có FPU single precision (FPv4-SP); M7 có thể có double (FPv5); (4) <em>bộ nhớ nhanh</em>: M7 có cache và TCM, M4/M3 không có; (5) <em>ARMv8-M</em>: thêm TrustZone (tách thế giới Secure/Non-secure) và lệnh mới.</p>
+<p>Hiệu năng tham khảo do ARM công bố (DMIPS/MHz): M0+ ≈ 0.9, M3 ≈ 1.25, M4 ≈ 1.25, M7 ≈ 2.1. Nghĩa là M7 ở cùng xung nhanh gấp ~1.7 lần M4 nhờ superscalar (xử lý hai lệnh một chu kỳ khi có thể) và cache. Nhưng với dòng điều khiển I/O đơn giản, M0+ ở 48 MHz đã dư; chọn core theo <em>bài toán</em>: DSP/điều khiển động cơ → M4F; xử lý nặng, đồ họa, mã hóa → M7; IoT tiết kiệm → M0+/M33; cần bảo mật phần cứng → M33.</p>
+<p><strong>Compile theo core.</strong> <code>-mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16</code> cho F446. Dùng sai (ví dụ build cho M0 rồi chạy lên M4) vẫn chạy nhưng không dùng lệnh nhanh; ngược lại (build lệnh M4 chạy trên M0) gây HardFault vì lệnh không tồn tại.</p>
+<h3 id="32-register">3.2. Register</h3>
+<table>
+<thead>
+<tr>
+<th>Register</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R0–R3</td>
+<td>Đối số/giá trị trả về, caller-saved (AAPCS)</td>
+</tr>
+<tr>
+<td>R4–R11</td>
+<td>Callee-saved: hàm phải lưu và khôi phục nếu dùng</td>
+</tr>
+<tr>
+<td>R12 (IP)</td>
+<td>Scratch</td>
+</tr>
+<tr>
+<td>R13 (SP)</td>
+<td>MSP (main) hoặc PSP (process); chọn bằng CONTROL.SPSEL</td>
+</tr>
+<tr>
+<td>R14 (LR)</td>
+<td>Địa chỉ trả về; trong exception chứa EXC_RETURN</td>
+</tr>
+<tr>
+<td>R15 (PC)</td>
+<td>Địa chỉ lệnh kế</td>
+</tr>
+<tr>
+<td>xPSR</td>
+<td>APSR (cờ N,Z,C,V,Q) + IPSR (số exception đang chạy) + EPSR (bit T)</td>
+</tr>
+<tr>
+<td>PRIMASK / FAULTMASK / BASEPRI</td>
+<td>Che ngắt (Module 10)</td>
+</tr>
+<tr>
+<td>CONTROL</td>
+<td>nPRIV (đặc quyền), SPSEL (chọn stack)</td>
+</tr>
+</tbody>
+</table>
+<p>Bit T luôn = 1 trên Cortex-M (chỉ có Thumb). Địa chỉ nhảy phải có bit 0 = 1 (Thumb); vì vậy giá trị trong vector table là địa chỉ hàm | 1.</p>
+<p><strong>Hai chế độ và hai stack.</strong> Cortex-M có hai <em>chế độ thực thi</em>: <strong>Thread</strong> (code bình thường) và <strong>Handler</strong> (đang xử lý exception, luôn privileged); và hai <em>mức quyền</em> ở Thread mode (privileged/unprivileged, bit <code>CONTROL.nPRIV</code>). Có hai con trỏ stack cho <code>R13</code>: <strong>MSP</strong> (Main) và <strong>PSP</strong> (Process); bit <code>CONTROL.SPSEL</code> chọn cái nào dùng ở Thread mode (Handler mode luôn dùng MSP). Ghép lại thành bảng:</p>
+<table>
+<thead>
+<tr>
+<th>CONTROL</th>
+<th>Thread mode</th>
+<th>Handler mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0b00</code> (mặc định sau reset)</td>
+<td>privileged, dùng MSP</td>
+<td>privileged, MSP</td>
+</tr>
+<tr>
+<td><code>0b10</code></td>
+<td>privileged, dùng PSP</td>
+<td>privileged, MSP</td>
+</tr>
+<tr>
+<td><code>0b11</code></td>
+<td>unprivileged, dùng PSP</td>
+<td>privileged, MSP</td>
+</tr>
+</tbody>
+</table>
+<p>Lý do có PSP: RTOS cho mỗi task một stack riêng qua PSP (mỗi lần đổi task chỉ thay giá trị PSP), còn kernel và ISR luôn dùng MSP; nhờ đó tràn stack của một task không làm hỏng stack ISR, và dung lượng MSP cần ít hơn.</p>
+<p><strong>Thanh ghi đặc biệt và cách truy cập.</strong> Truy cập bằng <code>MRS Rd, SPECREG</code> / <code>MSR SPECREG, Rn</code>, hoặc CMSIS (<code>__get_PRIMASK()</code>, <code>__set_BASEPRI(x)</code>, <code>__get_xPSR()</code>).</p>
+<ul>
+<li><strong>PRIMASK</strong> bit 0 = 1 che mọi ngắt có thể che (trừ NMI, HardFault): <code>__disable_irq()</code> ghi vào đây.</li>
+<li><strong>BASEPRI</strong> che các ngắt có ưu tiên <em>số ≥ giá trị</em> (tức ưu tiên thấp hơn hoặc bằng); đặt 0 để tắt cơ chế. Dùng cho đoạn găng cần chặn một số ngắt nhưng vẫn cho ngắt khẩn cấp (RTOS dùng để bảo vệ cấu trúc kernel).</li>
+<li><strong>FAULTMASK</strong> che luôn cả HardFault (trừ NMI); dùng rất hạn chế.</li>
+<li><strong>xPSR</strong> gồm ba phần chồng nhau: <code>APSR</code> (bit 31–27: N, Z, C, V, Q; Q là cờ bão hòa dính của lệnh DSP), <code>IPSR</code> (bit 8–0: số exception đang xử lý, 0 nếu ở Thread mode), <code>EPSR</code> (bit 24 = T). <code>IPSR ≠ 0</code> cho biết đang ở trong ISR; nhưng cũng là cách đáng tin để một hàm hỏi &quot;tôi có đang trong ngắt không&quot;.</li>
+</ul>
+<h3 id="33-thumb-2">3.3. Thumb-2</h3>
+<p>Lệnh 16 bit và 32 bit trộn lẫn, mật độ code cao. Ví dụ: <code>MOVS r0,#1</code>, <code>LDR r1,[r0,#4]</code>, <code>ADDS</code>, <code>B</code>, <code>BL</code>, <code>PUSH {r4,lr}</code>, <code>POP {r4,pc}</code>. Hậu tố <code>S</code> cập nhật cờ.</p>
+<p><strong>Những điểm đáng biết để đọc assembly M4.</strong></p>
+<ul>
+<li><strong>Toán hạng dịch bit &quot;miễn phí&quot;</strong>: <code>add r0, r1, r2, lsl #2</code> làm <code>r0 = r1 + (r2 &lt;&lt; 2)</code> trong một lệnh; compiler dùng cho truy cập mảng 32 bit (<code>ldr r0, [r0, r1, lsl #2]</code> = <code>a[i]</code>).</li>
+<li><strong>Chế độ địa chỉ có tự tăng</strong>: <code>ldr r3, [r1], #4</code> (nạp rồi tăng r1 thêm 4) là cách duyệt mảng một lệnh; <code>ldrb.w r2, [r3, #1]!</code> tăng <em>trước</em> rồi nạp (đã gặp ở Module 05).</li>
+<li><strong>Hằng số lớn</strong>: không nhét vừa lệnh 16/32 bit thì dùng <code>MOVW/MOVT</code> (hai nửa 16 bit) hoặc literal pool (<code>ldr r3, =0x40020000</code>).</li>
+<li><strong>Lệnh trường bit</strong>: <code>UBFX r0, r0, #5, #3</code> trích 3 bit từ vị trí 5; <code>BFI r0, r1, #5, #3</code> chèn 3 bit; <code>RBIT</code>, <code>CLZ</code>, <code>REV</code> đảo bit/đếm số 0 đầu/đảo byte. Đã kiểm: GCC biên dịch <code>(x &gt;&gt; 5) &amp; 7</code> thành đúng một <code>ubfx</code>, <code>(r &amp; ~(7&lt;&lt;5)) | ((v&amp;7)&lt;&lt;5)</code> thành một <code>bfi</code>, <code>__builtin_clz</code> thành một <code>clz</code>, và phép nhân 32×32→64 thành một <code>umull</code>. Đây là lý do code C viết sạch cho thanh ghi thường sinh ra mã gọn.</li>
+<li><strong><code>IT</code> block</strong>: <code>cmp r0, r1; it cc; movcc r0, r1</code> thay một nhánh bằng thực thi có điều kiện; không có phí xả pipeline (ví dụ <code>max(a,b)</code>).</li>
+<li><strong>Hậu tố <code>S</code> và <code>.w</code></strong>: <code>adds</code> (16 bit) đặt cờ; <code>add</code> 16 bit giữa các thanh ghi cao không đặt cờ; <code>.w</code> ép dạng 32 bit khi giá trị không vừa.</li>
+</ul>
+<h3 id="34-exception-model">3.4. Exception model</h3>
+<p>Khi một exception/ngắt được chấp nhận, phần cứng tự động đẩy 8 từ lên stack đang dùng:</p>
+<pre><code>  địa chỉ cao
+  [SP+28] xPSR
+  [SP+24] PC (địa chỉ lệnh quay lại)
+  [SP+20] LR
+  [SP+16] R12
+  [SP+12] R3
+  [SP+ 8] R2
+  [SP+ 4] R1
+  [SP+ 0] R0   ← SP sau khi stacking
+  địa chỉ thấp
+</code></pre>
+<p>Rồi nạp LR = EXC_RETURN, PC = vector, bật chế độ Handler, dùng MSP. Với FPU và lazy stacking, frame mở rộng thêm S0–S15, FPSCR (26 từ).</p>
+<table>
+<thead>
+<tr>
+<th>EXC_RETURN</th>
+<th>Quay về</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0xFFFFFFF1</td>
+<td>Handler mode, dùng MSP</td>
+</tr>
+<tr>
+<td>0xFFFFFFF9</td>
+<td>Thread mode, dùng MSP</td>
+</tr>
+<tr>
+<td>0xFFFFFFFD</td>
+<td>Thread mode, dùng PSP</td>
+</tr>
+<tr>
+<td>0xFFFFFFE1/E9/ED</td>
+<td>Như trên nhưng có frame FPU mở rộng</td>
+</tr>
+</tbody>
+</table>
+<p>Return = nạp EXC_RETURN vào PC (qua <code>BX LR</code> hoặc <code>POP {pc}</code>); phần cứng pop frame.</p>
+<p><strong>Chuỗi sự kiện khi một ngắt xảy ra</strong> (M3/M4, bộ nhớ zero wait state):</p>
+<ol>
+<li><em>Pending:</em> ngoại vi đặt cờ, NVIC đặt bit pending cho ngắt tương ứng.</li>
+<li><em>Chấp nhận:</em> nếu ưu tiên cao hơn mức đang chạy và không bị che (<code>PRIMASK/BASEPRI</code>), CPU hoàn tất (hoặc hủy) lệnh hiện tại.</li>
+<li><em>Stacking:</em> phần cứng đẩy 8 từ (xPSR, PC, LR, R12, R3–R0) vào stack đang dùng, <em>song song</em> với việc đọc địa chỉ handler từ bảng vector.</li>
+<li><em>Vào handler:</em> <code>LR = EXC_RETURN</code>, <code>PC = địa chỉ handler</code>, chuyển sang Handler mode, dùng MSP; xPSR.IPSR = số exception.</li>
+<li><em>Chạy handler:</em> là hàm C bình thường. Vì phần cứng đã lưu <code>R0–R3, R12, LR, PC, xPSR</code> đúng theo AAPCS, compiler chỉ cần lưu <code>R4–R11</code> nếu dùng: <strong>không cần <code>__attribute__((interrupt))</code> đặc biệt trên Cortex-M</strong> (khác ARM7/AVR).</li>
+<li><em>Thoát:</em> <code>BX LR</code> hoặc <code>POP {..., PC}</code> với giá trị <code>EXC_RETURN</code> kích hoạt unstacking: phần cứng nạp lại 8 từ và quay về đúng chế độ/stack.</li>
+</ol>
+<p>Tổng độ trễ vào ngắt là <strong>12 chu kỳ</strong> (cố định khi bộ nhớ không wait state), thoát khoảng 10–12 chu kỳ; ở 180 MHz đó là ~67 ns. Thực tế dài hơn khi flash có wait state hoặc handler nằm ngoài cache, nên latency tồi nhất phải đo (Module 10, 16).</p>
+<p><strong>Giải mã <code>EXC_RETURN</code>.</strong> <code>0xFFFFFFF9</code>: các bit cao toàn 1 đánh dấu &quot;đây là mã quay về exception, không phải địa chỉ&quot;; bit 4 = 1 (không có frame FPU); bit 3 = 1 (quay về Thread mode); bit 2 = 0 (dùng MSP); bit 0 = 1 (Thumb). Đổi bit 2 thành 1 (<code>0xFFFFFFFD</code>) quay về dùng PSP: đó là cơ sở của chuyển ngữ cảnh RTOS (Module 17). Bit 4 = 0 (<code>...E1/E9/ED</code>) báo frame mở rộng của FPU.</p>
+<p><strong>Frame mở rộng (FPU).</strong> Nếu FPU đang được dùng, frame thành 26 từ (thêm <code>S0–S15</code>, <code>FPSCR</code> và một ô đệm), chi phí thêm 16–17 chu kỳ. <strong>Lazy stacking</strong> (<code>FPCCR.LSPEN</code>) chỉ <em>dành chỗ</em> cho phần FPU và chỉ thực sự ghi <code>S0–S15</code> khi ISR dùng lệnh FPU lần đầu; vì thế ISR không dùng float không phải trả giá. Quy tắc thực tế: tránh float trong ISR thời gian thực, hoặc giữ ISR ngắn.</p>
+<p><strong>Đọc frame trong GDB.</strong> Ở <code>SysTick_Handler</code>, <code>x/8wx $sp</code> in theo thứ tự <code>R0, R1, R2, R3, R12, LR, PC, xPSR</code> (từ địa chỉ thấp lên cao). Từ thứ 7 (<code>SP+24</code>) là <em>địa chỉ lệnh bị ngắt</em> (bit 0 đã bị bỏ; có thể <code>info line *0x...</code>); từ thứ 8 là xPSR với bit 24 (T) = 1 nên giá trị thường có dạng <code>0x61000000</code> hoặc <code>0x21000000</code> (cờ N/Z/C/V khác nhau ở bit 31–28).</p>
+<h3 id="35-privilege-và-mpu">3.5. Privilege và MPU</h3>
+<ul>
+<li>Thread mode có thể là privileged hoặc unprivileged (CONTROL.nPRIV); Handler mode luôn privileged.</li>
+<li>MPU (M3/M4: 8 vùng; M7: 8 hoặc 16): quyền truy cập theo vùng; vi phạm → MemManage fault. Dùng để bảo vệ stack (vùng guard), cấm thực thi từ RAM, cô lập task (Module 17, 23).</li>
+</ul>
+<p><strong>Dùng MPU, ví dụ vùng guard.</strong> Đặt một vùng 32 byte ở đáy stack, quyền <em>không truy cập</em>; khi stack tràn xuống vùng này, CPU phát MemManage fault thay vì lặng lẽ ghi đè biến. Các tham số cần chọn cho mỗi vùng: địa chỉ cơ sở (phải căn theo kích thước), kích thước (32 B đến 4 GB, lũy thừa của 2), quyền truy cập (<code>AP</code>: ví dụ privileged read/write và không truy cập cho unprivileged), thuộc tính bộ nhớ (cacheable/bufferable cho M7, device cho ngoại vi) và cờ <code>XN</code> (cấm thực thi). Bit-field chính xác của <code>MPU-&gt;RBAR/RASR</code> nằm trong PM0214 (Programming manual STM32 Cortex-M4). Bật MPU với <code>MPU-&gt;CTRL = ENABLE | PRIVDEFENA</code> (cho phép privileged dùng bản đồ mặc định ngoài các vùng đã cấu hình) và kết thúc bằng <code>__DSB(); __ISB();</code>.</p>
+<p><strong>Hai cách tách quyền.</strong> Chạy task ở unprivileged: không ghi được <code>SCB</code>, <code>NVIC</code>, <code>MPU</code>, SysTick; nếu cần dịch vụ hệ thống thì dùng <code>SVC</code> để vào Handler mode (privileged) rồi quay lại. Đây là nền tảng cho các RTOS an toàn (Module 17, 23).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-aapcs-procedure-call-standard">4.1. AAPCS (Procedure Call Standard)</h3>
+<ul>
+<li>Đối số 1–4 trong R0–R3, còn lại trên stack; trả về trong R0 (R0:R1 nếu 64 bit).</li>
+<li>Stack căn 8 byte tại giao diện hàm công khai.</li>
+<li>Hàm dùng R4–R11 phải lưu/khôi phục.</li>
+</ul>
+<p><strong>Ghép bốn bảng: ví dụ AAPCS khi gọi <code>foo(a, b, c, d, e)</code></strong> với tất cả <code>uint32_t</code>: <code>a→R0, b→R1, c→R2, d→R3</code>, <code>e</code> đẩy lên stack tại <code>[SP]</code> trước <code>BL</code>. Với tham số 64 bit, nó chiếm cặp thanh ghi <em>bắt đầu ở thanh ghi chẵn</em> (R0:R1 hoặc R2:R3); nếu <code>R1</code> còn trống thì bị bỏ qua. Cấu trúc nhỏ (≤ 4 byte) truyền qua thanh ghi, lớn hơn truyền con trỏ tới bản sao. Với <code>-mfloat-abi=hard</code>, tham số <code>float</code> đi vào <code>S0–S15</code> và kết quả <code>float</code> trả ở <code>S0</code> (không qua R0).</p>
+<p><strong>Hàm lá và hàm không lá.</strong> Hàm không gọi hàm khác (leaf) không cần lưu <code>LR</code>, kết thúc bằng <code>BX LR</code>. Hàm gọi hàm khác phải <code>PUSH {..., LR}</code> ở đầu và <code>POP {..., PC}</code> ở cuối (nạp luôn LR vào PC để quay về), nếu không <code>BL</code> bên trong sẽ ghi đè địa chỉ trả về và hàm quay sai chỗ.</p>
+<h3 id="42-ví-dụ-hàm-assembly">4.2. Ví dụ hàm assembly</h3>
+<pre><code><span class="w">    </span><span class="na">.syntax</span><span class="w"> </span><span class="no">unified</span>
+<span class="w">    </span><span class="na">.thumb</span>
+<span class="w">    </span><span class="na">.global</span><span class="w"> </span><span class="no">add3</span>
+<span class="w">    </span><span class="na">.thumb_func</span>
+<span class="nl">add3:</span><span class="w">                   </span><span class="err">@</span><span class="w"> </span><span class="nf">uint32_t</span><span class="w"> </span><span class="no">add3</span><span class="p">(</span><span class="no">uint32_t</span><span class="w"> </span><span class="no">a</span><span class="p">,</span><span class="w"> </span><span class="no">uint32_t</span><span class="w"> </span><span class="no">b</span><span class="p">,</span><span class="w"> </span><span class="no">uint32_t</span><span class="w"> </span><span class="no">c</span><span class="p">)</span>
+<span class="w">    </span><span class="nf">add</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r1</span>
+<span class="w">    </span><span class="nf">add</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r2</span>
+<span class="w">    </span><span class="nf">bx</span><span class="w">  </span><span class="no">lr</span>
+
+<span class="w">    </span><span class="na">.global</span><span class="w"> </span><span class="no">count_ones</span>
+<span class="w">    </span><span class="na">.thumb_func</span>
+<span class="nl">count_ones:</span><span class="w">             </span><span class="err">@</span><span class="w"> </span><span class="nf">uint32_t</span><span class="w"> </span><span class="no">count_ones</span><span class="p">(</span><span class="no">uint32_t</span><span class="w"> </span><span class="no">x</span><span class="p">)</span>
+<span class="w">    </span><span class="nf">movs</span><span class="w"> </span><span class="no">r1</span><span class="p">,</span><span class="w"> </span><span class="mi">#0</span>
+<span class="err">1:</span><span class="w">  </span><span class="nf">cbz</span><span class="w">  </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="no">f</span>
+<span class="w">    </span><span class="nf">subs</span><span class="w"> </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="mi">#1</span>
+<span class="w">    </span><span class="nf">ands</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r2</span><span class="w">     </span><span class="err">@</span><span class="w"> </span><span class="no">xóa</span><span class="w"> </span><span class="no">bit</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="no">thấp</span><span class="w"> </span><span class="no">nhất</span><span class="w"> </span><span class="p">(</span><span class="no">Kernighan</span><span class="p">)</span>
+<span class="w">    </span><span class="nf">adds</span><span class="w"> </span><span class="no">r1</span><span class="p">,</span><span class="w"> </span><span class="no">r1</span><span class="p">,</span><span class="w"> </span><span class="mi">#1</span>
+<span class="w">    </span><span class="nf">b</span><span class="w">    </span><span class="mi">1</span><span class="no">b</span>
+<span class="err">2:</span><span class="w">  </span><span class="nf">mov</span><span class="w">  </span><span class="no">r0</span><span class="p">,</span><span class="w"> </span><span class="no">r1</span>
+<span class="w">    </span><span class="nf">bx</span><span class="w">   </span><span class="no">lr</span>
+</code></pre>
+<p><strong>Giải thích <code>count_ones</code> và các chỉ thị.</strong> <code>.syntax unified</code> chọn cú pháp thống nhất ARM/Thumb; <code>.thumb</code> báo tập lệnh Thumb; <code>.global</code> xuất symbol để linker thấy; <code>.thumb_func</code> đánh dấu symbol là hàm Thumb nên địa chỉ của nó có bit 0 = 1 (nếu thiếu, <code>BL</code> tới hàm này làm CPU cố chuyển sang chế độ ARM và HardFault). Nhãn số <code>1:</code>/<code>2:</code> là nhãn cục bộ: <code>1b</code> là nhãn <code>1</code> <em>phía trước</em> (backward), <code>2f</code> là nhãn <code>2</code> <em>phía sau</em> (forward).</p>
+<p>Thuật toán Kernighan: <code>x &amp; (x − 1)</code> xóa bit 1 thấp nhất, nên số vòng lặp bằng số bit 1. Chạy tay <code>x = 0b1011</code>: vòng 1: <code>r2 = 0b1010</code>, <code>x = 0b1010</code>, đếm 1; vòng 2: <code>r2 = 0b1001</code>, <code>x = 0b1000</code>, đếm 2; vòng 3: <code>r2 = 0b0111</code>, <code>x = 0</code>, đếm 3; vòng 4: <code>cbz</code> thấy <code>r0 = 0</code> nhảy ra, <code>r0 = 3</code>. Dùng đúng thanh ghi scratch (<code>R0–R2</code>) nên không phá <code>R4–R11</code>, thỏa AAPCS. <code>cbz</code> chỉ nhảy <em>tiến</em> và chỉ dùng thanh ghi thấp. Đã kiểm: cả ba hàm (<code>add3</code>, <code>count_ones</code>, <code>memcpy_words</code>) biên dịch bằng <code>arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb</code>; <code>add3</code> thành hai lệnh 16 bit.</p>
+<p><strong><code>memcpy_words(dst, src, n)</code></strong> (gợi ý cho lab 06.3):</p>
+<pre><code><span class="nl">memcpy_words:</span>
+<span class="w">    </span><span class="nf">cbz</span><span class="w">  </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="no">f</span><span class="w">              </span><span class="err">@</span><span class="w"> </span><span class="no">n</span><span class="w"> </span><span class="err">==</span><span class="w"> </span><span class="mi">0</span>
+<span class="err">1:</span><span class="w">  </span><span class="nf">ldr</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r1</span><span class="p">],</span><span class="w"> </span><span class="mi">#4</span><span class="w">        </span><span class="err">@</span><span class="w"> </span><span class="no">nạp</span><span class="p">,</span><span class="w"> </span><span class="no">tăng</span><span class="w"> </span><span class="no">src</span>
+<span class="w">    </span><span class="nf">str</span><span class="w">  </span><span class="no">r3</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">r0</span><span class="p">],</span><span class="w"> </span><span class="mi">#4</span><span class="w">        </span><span class="err">@</span><span class="w"> </span><span class="no">lưu</span><span class="p">,</span><span class="w"> </span><span class="no">tăng</span><span class="w"> </span><span class="no">dst</span>
+<span class="w">    </span><span class="nf">subs</span><span class="w"> </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="no">r2</span><span class="p">,</span><span class="w"> </span><span class="mi">#1</span>
+<span class="w">    </span><span class="nf">bne</span><span class="w">  </span><span class="mi">1</span><span class="no">b</span>
+<span class="err">2:</span><span class="w">  </span><span class="nf">bx</span><span class="w">   </span><span class="no">lr</span>
+</code></pre>
+<p>Có thể nhanh hơn với <code>LDMIA/STMIA</code> chép nhiều từ mỗi lệnh (dùng <code>R3–R6</code> nếu push/pop các thanh ghi callee-saved nó cần). Chú ý <code>dst</code> và <code>src</code> không được chồng nhau theo cách làm hỏng dữ liệu (khác <code>memmove</code>), và phải căn 4 byte.</p>
+<p><strong>Chạy test cho assembly.</strong> Hàm ARM không chạy được trên PC; test trên board bằng cách gọi từ <code>main</code>, ghi kết quả vào biến toàn cục và đọc bằng GDB, hoặc dùng QEMU (<code>qemu-system-arm</code>) nếu đã cài. Dù thế, logic của từng thuật toán nên được kiểm trước bằng bản C tương đương trên host để biết giá trị mong đợi.</p>
+<h3 id="43-tail-chaining-late-arrival-tóm-tắt-chi-tiết-module-10">4.3. Tail-chaining, late arrival (tóm tắt, chi tiết Module 10)</h3>
+<p>Cortex-M giảm latency bằng cách không pop/push lại frame khi có ngắt khác chờ (tail-chaining) và nhận ngắt ưu tiên cao hơn đến muộn trong lúc stacking (late arrival).</p>
+<h3 id="44-hệ-thống-ngắt-nvic-và-systick">4.4. Hệ thống ngắt: NVIC và SysTick</h3>
+<p>NVIC nằm trong lõi; M3/M4 hỗ trợ tới 240 ngắt ngoài, mức ưu tiên 3–8 bit (STM32 dùng 4 bit = 16 mức). SysTick: bộ đếm 24 bit giảm dần, dùng làm tick hệ thống.</p>
+<p><strong>Cấu hình ưu tiên (priority).</strong> Mỗi ngắt có một byte ưu tiên nhưng STM32 chỉ cài 4 bit <em>cao</em>; giá trị <code>p</code> (0–15) nằm ở bit 7–4, nên <code>NVIC-&gt;IP[n] = p &lt;&lt; 4</code> (CMSIS <code>NVIC_SetPriority</code> làm sẵn). <strong>Số nhỏ = ưu tiên cao.</strong> <code>PRIGROUP</code> chia 4 bit thành <em>preemption</em> (ngắt này có cắt ngang ngắt kia không) và <em>sub-priority</em> (chỉ phân xử khi cùng pending); đặt <code>NVIC_PRIORITYGROUP_4</code> (toàn bộ 4 bit là preemption, không sub) và giữ nguyên để tránh nhầm lẫn, như RTOS yêu cầu.</p>
+<p><strong>SysTick cho tick 1 ms.</strong> Bộ đếm 24 bit giảm dần từ <code>LOAD</code> về 0 rồi nạp lại và phát ngắt (exception số 15). Với <code>SystemCoreClock = 180 MHz</code>: <code>LOAD = 180000000/1000 − 1 = 179 999</code> (nhỏ hơn 2²⁴ = 16 777 216; giá trị lớn nhất cho chu kỳ ≈ 93 ms ở 180 MHz). Cấu hình bằng <code>SysTick_Config(SystemCoreClock / 1000)</code>, hàm đặt <code>LOAD</code>, ưu tiên thấp nhất và bật ngắt. Handler <code>SysTick_Handler</code> tăng một biến <code>volatile uint32_t tick</code>; đo khoảng thời gian bằng <code>(uint32_t)(now − start)</code> an toàn khi tràn (Module 01).</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Quan sát exception trên F446 bằng GDB:</p>
+<pre><code>(gdb) break SysTick_Handler
+(gdb) continue
+(gdb) info registers sp lr pc xpsr
+(gdb) x/8wx $sp        # stack frame tự động
+(gdb) p/x $lr          # EXC_RETURN
+</code></pre>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Đọc special register từ C bằng CMSIS:</p>
+<pre><code><span class="kt">uint32_t</span><span class="w"> </span><span class="n">sp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">__get_MSP</span><span class="p">();</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">ctrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">__get_CONTROL</span><span class="p">();</span>
+<span class="n">__set_PSP</span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">task_stack_top</span><span class="p">);</span>
+<span class="n">__set_CONTROL</span><span class="p">(</span><span class="mh">0x02</span><span class="p">);</span><span class="w">      </span><span class="c1">// Thread mode dùng PSP</span>
+<span class="n">__ISB</span><span class="p">();</span>
+</code></pre>
+<p><strong>Cẩn thận khi chuyển sang PSP.</strong> Đoạn <code>__set_PSP(...); __set_CONTROL(0x02); __ISB();</code> đổi <code>SP</code> ngay giữa hàm. Mọi biến cục bộ mà compiler đã đặt trên MSP bây giờ <em>không thấy được</em> qua <code>SP</code> nữa; nếu hàm sau đó còn tham chiếu chúng theo <code>SP</code>, sẽ đọc sai. Cách an toàn: thực hiện trong một hàm riêng hoặc hàm <code>naked</code>/asm rồi gọi hàm entry mới (không quay lại), hoặc đảm bảo hàm này không dùng biến cục bộ sau lệnh. Phải đặt <code>PSP</code> trước (và <code>PSP</code> phải 8 byte căn, trỏ tới vùng RAM hợp lệ) rồi mới đổi <code>CONTROL</code>, và luôn kèm <code>ISB</code> để lệnh sau thấy <code>SP</code> mới.</p>
+<p>Đọc ngược: để biết đang dùng stack nào, <code>__get_CONTROL() &amp; 2</code>; để biết có đang trong ISR, <code>__get_IPSR() != 0</code>. Lệnh in ra (lab 06.4): <code>CONTROL</code>, <code>SP</code> (so với <code>MSP</code>/<code>PSP</code>), <code>IPSR</code> ở Thread mode và bên trong <code>SysTick_Handler</code>, và giải thích ba sự khác biệt.</p>
+<p>Gọi hàm assembly từ C:</p>
+<pre><code><span class="k">extern</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">add3</span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="p">);</span>
+<span class="n">TEST_ASSERT_EQUAL_UINT32</span><span class="p">(</span><span class="mi">6u</span><span class="p">,</span><span class="w"> </span><span class="n">add3</span><span class="p">(</span><span class="mi">1u</span><span class="p">,</span><span class="w"> </span><span class="mi">2u</span><span class="p">,</span><span class="w"> </span><span class="mi">3u</span><span class="p">));</span><span class="w">   </span><span class="c1">// chạy test trên target hoặc QEMU</span>
+</code></pre>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Không áp dụng trực tiếp. So sánh: <code>NVIC_SetPriority</code> trong CMSIS với việc ghi trực tiếp vào <code>NVIC-&gt;IP[]</code>; kiểm tra số bit ưu tiên thực (<code>__NVIC_PRIO_BITS = 4</code>).</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>06.1</td>
+<td>Đọc assembly của 5 hàm C, gắn nhãn prologue/epilogue/AAPCS</td>
+<td>Chú thích đầy đủ trên bản in objdump</td>
+</tr>
+<tr>
+<td>06.2</td>
+<td>Phân tích stack frame trong SysTick_Handler bằng GDB</td>
+<td>Sơ đồ 8 từ khớp giá trị thật</td>
+</tr>
+<tr>
+<td>06.3</td>
+<td>Viết 3 hàm assembly (<code>add3</code>, <code>memcpy_words</code>, <code>count_ones</code>)</td>
+<td>Test C pass, không phá R4–R11</td>
+</tr>
+<tr>
+<td>06.4</td>
+<td>Chuyển Thread mode sang PSP; đo Handler vs Thread</td>
+<td>In ra CONTROL, SP, IPSR</td>
+</tr>
+<tr>
+<td>06.5</td>
+<td>Thực hành debugger Cortex-M: breakpoint, watchpoint DWT, xem NVIC</td>
+<td>Watchpoint dừng khi ghi biến, chụp màn hình</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>06.1:</em> in <code>objdump -d -S</code>, tô bốn màu: prologue (<code>push</code>, <code>sub sp</code>), epilogue (<code>pop</code>, <code>bx lr</code>), tham số (<code>R0–R3</code> lúc vào) và giá trị trả (<code>R0</code> trước khi thoát); đánh dấu thanh ghi callee-saved nào được lưu.</li>
+<li><em>06.2:</em> đặt breakpoint ở dòng đầu <code>SysTick_Handler</code>, chạy <code>x/8wx $sp</code>, đối chiếu với <code>info registers</code> của <em>trước</em> ngắt (chạy lại và dừng ở main, ghi giá trị <code>r0–r3</code>, <code>r12</code>, <code>lr</code>); <code>PC</code> trong frame phải là địa chỉ lệnh sau chỗ bị ngắt.</li>
+<li><em>06.3:</em> viết ba hàm trên, viết test C gọi chúng với ≥ 5 giá trị (kể cả 0 và <code>0xFFFFFFFF</code> cho <code>count_ones</code>), và kiểm tra các thanh ghi callee-saved không đổi (so <code>R4–R11</code> trước/sau bằng GDB).</li>
+<li><em>06.4:</em> chuyển sang PSP trong một hàm riêng, in <code>CONTROL</code>, <code>SP</code>, <code>IPSR</code> ở Thread mode và trong ISR; kỳ vọng <code>CONTROL = 2</code> (hoặc 3 nếu hạ quyền), <code>IPSR = 0</code> ở Thread mode và 15 trong SysTick.</li>
+<li><em>06.5:</em> <code>watch g_counter</code> đặt DWT comparator; kiểm tra bằng <code>info watchpoints</code>; xem <code>NVIC-&gt;ISER/ISPR/IABR</code> qua <code>x/4wx 0xE000E100</code> để thấy ngắt nào bật, pending, active.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Viết trình in backtrace thô: duyệt stack tìm giá trị giống địa chỉ trong <code>.text</code> (giả sử không có frame pointer).</li>
+<li>Chứng minh bằng thực nghiệm lazy stacking: đo thời gian vào ngắt khi FPU đã được dùng và chưa dùng.</li>
+<li>Cấu hình MPU vùng guard dưới stack và gây tràn stack có chủ đích để sinh MemManage fault.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích register, EXC_RETURN, stack frame</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Viết hàm assembly đúng ABI</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Dùng GDB phân tích stack frame và trạng thái lõi</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Bộ hàm assembly có test, tài liệu, tái sử dụng được</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Trong ISR, <code>LR</code> thường bằng giá trị nào và nó nghĩa là gì?</em> <code>0xFFFFFFF9</code> (Thread mode, MSP) khi ngắt xảy ra lúc chương trình chính; <code>0xFFFFFFFD</code> nếu bị ngắt lúc đang dùng PSP.</li>
+<li><em>Phần cứng tự lưu những thanh ghi nào khi vào ngắt, và vì sao ISR là hàm C thường?</em> <code>R0–R3, R12, LR, PC, xPSR</code>; đúng phần caller-saved của AAPCS, còn <code>R4–R11</code> do compiler lưu nếu dùng.</li>
+<li><em>Vì sao địa chỉ trong bảng vector phải lẻ?</em> Bit 0 = 1 báo trạng thái Thumb; Cortex-M chỉ có Thumb, bit 0 = 0 gây HardFault.</li>
+<li><em><code>BASEPRI = 0x40</code> che các ngắt nào (STM32, 4 bit ưu tiên)?</em> Các ngắt có priority số ≥ 4 (giá trị trong thanh ghi ≥ 0x40), tức ưu tiên thấp hơn hoặc bằng mức 4.</li>
+<li><em>SysTick 24 bit, SystemCoreClock 84 MHz. Chu kỳ tối đa?</em> <code>2²⁴/84e6 ≈ 0.2 s</code>.</li>
+<li><em>Gọi <code>f(uint64_t a, uint32_t b)</code>. <code>a</code> và <code>b</code> ở đâu?</em> <code>a</code> ở <code>R0:R1</code>, <code>b</code> ở <code>R2</code>.</li>
+</ol>
+
+</body>
+</html>

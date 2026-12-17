@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 24. PCB, Hardware Design &amp; Production</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-24-pcb-hardware-design--production">Module 24. PCB, Hardware Design &amp; Production</h1>
+<blockquote>
+<p><strong>Track:</strong> Advanced · <strong>Thời lượng:</strong> ~80 giờ · <strong>Tiên quyết:</strong> Module 03, 04, 23</p>
+</blockquote>
+<blockquote>
+<p>Nên bắt đầu schematic từ cuối Giai đoạn B (song song Module 18–23): mỗi vòng đặt mạch, lắp ráp và sửa lỗi thường mất vài tuần.</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> board controller rev A hoạt động (nguồn 24 V, STM32, CAN, RS-485, UART, GPIO, ADC, relay, watchdog, debug); bring-up log; script production test; BOM có ghi chú derating.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Schematic qua review (checklist), ERC/DRC sạch, ngưỡng nhiệt và dòng được tính.</li>
+<li>Bring-up theo quy trình: đo từng rail, clock, SWD, từng peripheral; ghi log và errata của board.</li>
+<li>Production test tự động: nạp firmware + chạy bộ kiểm tra chức năng + ghi số serial/version; báo cáo pass/fail.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Thiết kế schematic: nguồn, bảo vệ, MCU, giao tiếp, tải công suất.</li>
+<li>Layout PCB: stack-up, mặt phẳng nguồn/đất, định tuyến tín hiệu nhanh, nhiệt.</li>
+<li>Chọn linh kiện, derating, BOM, DFM/DFT.</li>
+<li>Bring-up board mới theo quy trình kiểm soát.</li>
+<li>Xây quy trình sản xuất: nạp, test, hiệu chuẩn, truy xuất.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 03–04 (điện tử), Module 23 (EMC, safety), Module 19 (nạp/ update), Module 13 (giao tiếp).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="a-thiết-kế-phần-cứng">A. Thiết kế phần cứng</h3>
+<p><strong>Nguồn:</strong></p>
+<ul>
+<li><strong>DC-DC buck</strong> (24 V → 5 V): hiệu suất cao (85–95%), cần cuộn cảm, tụ, layout vòng dòng nhỏ; ripple/EMI cao hơn LDO.</li>
+<li><strong>LDO</strong> (5 V → 3.3 V): đơn giản, sạch; tản nhiệt <code>P = (Vin − Vout)·I</code>.</li>
+<li><strong>Bảo vệ đầu vào:</strong> diode/ MOSFET chống ngược cực, cầu chì tự phục hồi, TVS (24 V công nghiệp cần chịu xung surge), bộ lọc LC/ferrite, soft-start.</li>
+<li>Sequencing/power-good, supervisor reset (MCU reset, BOR).</li>
+</ul>
+<p><strong>MCU:</strong> decoupling 100 nF mỗi VDD + 4.7 µF; VDDA lọc riêng (ferrite + tụ); thạch anh theo hướng dẫn AN2867 (tải tụ, trace ngắn, vòng đất bảo vệ); BOOT0 pull-down, nút/jumper vào bootloader; NRST với tụ 100 nF; SWD header (tag-connect hoặc 10-pin 1.27 mm) kèm nguồn tham chiếu.</p>
+<p><strong>Giao tiếp:</strong> CAN (transceiver cách ly tùy chọn, 120 Ω termination chọn bằng jumper, TVS, common-mode choke), RS-485 (transceiver, termination, bias, TVS, cách ly), UART (RS-232 qua MAX3232 nếu cần), USB (ESD, shield), Ethernet (PHY, magnetics, layout cặp vi sai 100 Ω).</p>
+<p><strong>Tải:</strong> MOSFET driver cho relay/động cơ (N-MOSFET low-side + diode flyback), relay driver, opto-isolator cho I/O công nghiệp, sensor interface (shunt, chia áp, lọc anti-alias), đầu vào số 24 V (chia áp + opto/ Schmitt + lọc).</p>
+<p><strong>Safety hardware:</strong> E-stop mạch rơ-le an toàn hai kênh độc lập MCU; mặc định ngõ ra an toàn (pull-down tải); watchdog ngoài (TPS3823…) tùy yêu cầu.</p>
+<p><strong>Chọn LDO hay buck: tính trước nhiệt (số đã tính).</strong> LDO 5 V → 3.3 V ở 200 mA tiêu tán <code>(5 − 3.3)·0.2 = 0.34 W</code>; với <code>θ_JA</code> giả định 80 °C/W (gói nhỏ, đồng ít) nhiệt tăng <code>≈ 27 K</code>, còn với 25 °C/W (đồng rộng) <code>≈ 9 K</code>. Nhưng LDO từ <strong>24 V</strong> xuống 3.3 V cùng dòng sẽ tiêu tán <code>(24 − 3.3)·0.2 = 4.14 W</code>: nhiệt tăng hàng trăm K, không dùng được. Vì vậy chuỗi 24 V → buck 5 V → LDO 3.3 V: buck gánh sụt áp lớn, LDO chỉ lọc nhiễu và hạ áp nhỏ. Lưu ý <code>θ_JA</code> trong datasheet đo ở điều kiện chuẩn (JEDEC); nhiệt thực phụ thuộc diện tích đồng, via nhiệt, luồng khí: dùng như ước lượng, rồi <em>đo bằng nhiệt kế/camera hồng ngoại</em> ở Lab 24.5.</p>
+<p><strong>Buck: cuộn cảm và dòng gợn.</strong> <code>ΔI_L = V_out·(1 − V_out/V_in)/(L·f_sw)</code>. 24 → 5 V (duty ≈ 0.208), <code>L = 22 µH</code>, <code>f_sw = 500 kHz</code>: <code>ΔI_L ≈ 0.36 A</code>; tải 1 A → dòng đỉnh cuộn cảm <code>≈ 1.18 A</code>. Cuộn cảm phải có dòng bão hòa (<code>I_sat</code>) lớn hơn dòng đỉnh <em>kể cả khi quá tải/khởi động</em>, thường chọn ≥ 1.3–1.5× (derating). Hiệu suất 90% ở 5 V/1 A: công suất vào <code>5.56 W</code>, tổn hao <code>0.56 W</code> (85% → 0.88 W; 95% → 0.26 W). Tổn hao này là nhiệt trong cuộn cảm/IC cần thoát.</p>
+<p><strong>Mạch vào 24 V cho ADC/GPIO (ví dụ chia áp đã tính).</strong> Chia áp <code>100 kΩ/15 kΩ</code>: 24 V → 3.13 V nhưng 30 V (dải trên 24 V công nghiệp) → <strong>3.91 V &gt; 3.3 V</strong>: hỏng ADC. <code>100 kΩ/12 kΩ</code>: 24 V → 2.57 V, 30 V → 3.21 V (còn biên rất nhỏ); <code>100 kΩ/10 kΩ</code>: 24 V → 2.18 V, 30 V → 2.73 V (biên thoải mái). Phải tính theo <em>điện áp tối đa</em> và dung sai điện trở, rồi thêm bảo vệ (điện trở nối tiếp + kẹp diode/TVS) và lọc: RC <code>1 kΩ/100 nF</code> có <code>f_c ≈ 1.6 kHz</code>. Với ngõ vào số 24 V công nghiệp, dùng opto/Schmitt và lọc nhiễu thay vì chia áp thô.</p>
+<p><strong>Shunt đo dòng (ví dụ).</strong> 10 A qua <code>10 mΩ</code>: điện áp <code>100 mV</code>, công suất <code>P = I²R = 1 W</code>; chọn điện trở công suất ≥ <strong>2 W</strong> (derating 50%), loại 4 chân Kelvin để đo chính xác. <code>100 mV</code> quá lớn hay nhỏ cho ADC/op-amp tùy khuếch đại; cân nhắc nhiễu và độ phân giải.</p>
+<p><strong>Thạch anh (theo AN2867).</strong> Tải tụ <code>C_L</code> của thạch anh; hai tụ ngoài <code>C1 = C2 ≈ 2·(C_L − C_stray)</code>. Ví dụ <code>C_L = 18 pF</code>, <code>C_stray ≈ 5 pF</code> (ước lượng) → <code>C1 = C2 ≈ 26 pF</code> (chọn giá trị chuẩn gần nhất, 27 pF). <code>C_stray</code> của bạn khác theo layout; đo tần số bằng MCO/oscilloscope để kiểm chứng (Lab 24.5).</p>
+<h3 id="b-pcb-layout">B. PCB layout</h3>
+<table>
+<thead>
+<tr>
+<th>Chủ đề</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stack-up</td>
+<td>4 lớp phổ biến: Top (tín hiệu) / GND / PWR / Bottom</td>
+</tr>
+<tr>
+<td>Mặt phẳng đất</td>
+<td>Liên tục dưới tín hiệu nhanh; không cắt; via nối đất gần via tín hiệu khi đổi lớp</td>
+</tr>
+<tr>
+<td>Decoupling</td>
+<td>Tụ sát chân VDD, via ngắn tới mặt phẳng</td>
+</tr>
+<tr>
+<td>Buck</td>
+<td>Vòng dòng (đầu vào–switch–diode/cuộn) nhỏ nhất; cuộn cảm gần IC; cánh đất rộng</td>
+</tr>
+<tr>
+<td>Cặp vi sai (CAN, USB, ETH)</td>
+<td>Đi song song, cùng chiều dài, trở kháng đặc tính</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>Ngắn, tránh cắt, xa cạnh board</td>
+</tr>
+<tr>
+<td>Khoảng cách/Creepage</td>
+<td>Điện áp cao: tuân thủ khoảng cách cách ly</td>
+</tr>
+<tr>
+<td>Nhiệt</td>
+<td>Đồng rộng, via nhiệt dưới IC công suất; tính <code>T_j = T_a + P·θ_JA</code></td>
+</tr>
+<tr>
+<td>Cổng ra ngoài</td>
+<td>TVS/lọc <strong>sát đầu nối</strong>, trước mạch bên trong</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Độ rộng đường mạch cho dòng (ước lượng theo công thức IPC-2221, đồng ngoài 1 oz/ft², tăng nhiệt 10 °C).</strong> 0.5 A ≈ 0.12 mm; 1 A ≈ 0.30 mm; 2 A ≈ 0.78 mm; 5 A ≈ 2.8 mm; lớp trong cần rộng hơn (khoảng 2 mm cho 2 A với cùng điều kiện). Đây là <em>ước lượng</em>: công thức xuất phát từ dữ liệu cũ và bỏ qua nhiều yếu tố (độ dày đồng thực, đường ngắn tản nhiệt tốt, nhiệt độ môi trường); dùng như điểm khởi đầu, thêm biên và kiểm tra nhiệt ở bring-up. Dòng lớn nên đi bằng mặt phẳng đồng hoặc đồng rộng, nhiều via song song (mỗi via chịu dòng hạn chế).</p>
+<p><strong>Trở kháng cặp vi sai.</strong> CAN (≈ 120 Ω), USB (90 Ω), Ethernet (100 Ω): độ rộng và khoảng cách phụ thuộc <em>stack-up thực</em> (độ dày dielectric, hằng số điện môi, độ dày đồng); không có con số chung. Yêu cầu nhà sản xuất PCB bản stack-up chuẩn của họ hoặc dùng công cụ tính trở kháng; ghi lại trong tài liệu và chỉ định <em>controlled impedance</em> khi đặt mạch.</p>
+<p><strong>Vòng dòng của buck.</strong> Vòng gồm tụ vào – switch – diode (hoặc switch đồng bộ) – tụ vào chuyển mạch với <code>di/dt</code> rất lớn, phát nhiễu mạnh nhất; giữ vòng này <em>nhỏ nhất có thể</em> (tụ vào sát chân IC, đất nối ngắn), đặt xa ADC/nguồn tham chiếu và không chạy tín hiệu nhạy qua dưới nó. Lỗi hay gặp &quot;nhiễu từ buck vào ADC&quot; (Mục 4.2) thường do thiếu nguyên tắc này, không phải do firmware.</p>
+<h3 id="c-sản-xuất">C. Sản xuất</h3>
+<ul>
+<li><strong>BOM:</strong> mã nhà sản xuất, nguồn cung ≥ 2 nhà (second source), vòng đời, <strong>derating</strong> (điện áp tụ ≤ 50–70% định mức, công suất điện trở ≤ 50%, nhiệt độ).</li>
+<li><strong>DFM:</strong> quy tắc nhà máy (độ rộng/khe, via, màn solder, panel), mã hóa phân cực, dấu fiducial.</li>
+<li><strong>DFT:</strong> điểm test (test point), pogo-pin fixture, cổng nạp, cầu nối đo.</li>
+<li><strong>Nạp firmware:</strong> SWD qua fixture (STM32CubeProgrammer CLI), hoặc bootloader qua UART/CAN; khóa RDP/option bytes ở bước cuối; ghi <strong>serial number</strong> (từ UID hoặc nhà máy cấp), <strong>version</strong>, dữ liệu <strong>hiệu chuẩn</strong> vào vùng cấu hình (Module 13B.C).</li>
+<li><strong>Production test:</strong> firmware test riêng (self-test các peripheral), kiểm tra nguồn, giao tiếp, ADC bằng nguồn chuẩn, relay, E-stop; xuất <strong>báo cáo test</strong> theo serial (CSV/DB).</li>
+<li><strong>Truy xuất:</strong> serial ↔ version firmware ↔ lô linh kiện ↔ kết quả test; <strong>field diagnostics</strong> (log fault, nguyên nhân reset); <strong>OTA</strong> nếu có (Module 19, 23).</li>
+</ul>
+<p><strong>Derating: ví dụ BOM.</strong> Tụ 35 V trên ray 24 V dùng 69% định mức (quá cao nếu có xung); tụ 50 V dùng 48% (đạt mục tiêu ≤ 50%). Nhớ rằng tụ gốm lớp 2 (X5R/X7R) mất dung lượng khi có điện áp DC (một tụ 10 µF có thể còn một phần nhỏ ở điện áp cao): đọc đường cong DC-bias của nhà sản xuất. Điện trở: công suất ≤ 50% định mức; TVS: chọn điện áp làm việc (<code>V_RWM</code>) lớn hơn điện áp vận hành tối đa và điện áp kẹp (<code>V_C</code>) nhỏ hơn mức chịu đựng của mạch phía sau <em>ở dòng xung của tiêu chuẩn</em>; kiểm tra trong datasheet.</p>
+<p><strong>Chi phí và thời gian sản xuất (ví dụ cho một fixture).</strong> Giả sử nạp 10 s + test chức năng 15 s + hiệu chuẩn 5 s + thao tác (đặt/gỡ board) 10 s = 40 s/board → khoảng <strong>90 board/giờ</strong> nếu chạy tuần tự một vị trí (số giả định, cần đo thật). Mục tiêu của fixture: <em>lặp lại được</em> (cùng kết quả mọi lần), nên dùng pogo-pin với điểm test được thiết kế sẵn (DFT), không gắn dây tay.</p>
+<p><strong>Thứ tự bước sản xuất và vì sao.</strong> (1) Nạp firmware test/BSP; (2) chạy test chức năng; (3) hiệu chuẩn; (4) nạp firmware sản phẩm và ghi serial/version; (5) <strong>khóa RDP/option bytes cuối cùng</strong>: sau khi khóa, nạp lại/đọc lại bị chặn (RDP Level 1 chỉ gỡ được bằng xóa toàn bộ Flash, mất cả dữ liệu hiệu chuẩn nếu chúng nằm trong Flash). Vì thế dữ liệu hiệu chuẩn nên được <em>sao lưu vào cơ sở dữ liệu</em> theo serial trước khi khóa; ghi cùng kết quả test để truy xuất.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-bring-up-board-mới">4.1. Bring-up board mới</h3>
+<ol>
+<li><strong>Kiểm tra trực quan/thông mạch:</strong> ngắn mạch giữa rail nguồn và GND (đo điện trở), chiều linh kiện, cầu hàn.</li>
+<li><strong>Cấp nguồn có giới hạn dòng</strong> (bench supply, giới hạn thấp, tăng áp dần), theo dõi dòng; nóng bất thường → ngắt ngay.</li>
+<li><strong>Đo từng rail:</strong> điện áp, ripple (oscilloscope, băng thông giới hạn 20 MHz, đầu dò nối đất lò xo).</li>
+<li><strong>Reset/Clock/SWD:</strong> thấy MCU qua SWD (<code>monitor targets</code>), đo HSE, MCO.</li>
+<li><strong>Firmware bring-up:</strong> từng peripheral một bằng firmware test nhỏ: GPIO/LED → UART → ADC → CAN → RS-485 → relay.</li>
+<li><strong>Ghi log:</strong> sai lệch so với schematic, rework (cắt trace, dây nối), errata → cải tiến rev B.</li>
+</ol>
+<p><strong>Giá trị kỳ vọng ở mỗi bước bring-up (ví dụ).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Bước</th>
+<th>Phép đo</th>
+<th>Giá trị mong đợi</th>
+<th>Nếu sai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Điện trở rail ↔ GND (nguồn tắt)</td>
+<td>Không phải ngắn mạch (vài chục Ω tới kΩ tùy tụ/tải)</td>
+<td>Tìm cầu hàn, tụ ngắn, linh kiện ngược</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Dòng không tải khi tăng áp</td>
+<td>Vài chục mA, tăng mượt</td>
+<td>Ngắt, tìm điểm nóng (camera hồng ngoại/ngón tay)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rail 5 V, 3.3 V</td>
+<td>Trong ±5% (theo thiết kế), ripple nhỏ (đo 20 MHz BW)</td>
+<td>Kiểm feedback buck, bố trí đất, tụ</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SWD, <code>HSE</code></td>
+<td>Thấy MCU; HSE đúng tần số (xuất MCO)</td>
+<td>Kiểm NRST, BOOT0, thạch anh/tụ</td>
+</tr>
+<tr>
+<td>5</td>
+<td>CAN: điện trở giữa CANH–CANL (nguồn tắt)</td>
+<td><strong>≈ 60 Ω</strong> nếu có đủ hai đầu 120 Ω</td>
+<td>120 Ω → thiếu một đầu; 40 Ω → thừa đầu cuối; ∞ → hở</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nguyên tắc:</strong> thay đổi <em>một</em> thứ mỗi lần và ghi lại; khi có bất thường, dừng và chẩn đoán trước khi cấp nguồn lại. Với board có nguồn 24 V, dùng nguồn bench giới hạn dòng và cầu chì, đeo kính, và không chạm khi có điện áp nguy hiểm.</p>
+<h3 id="42-ví-dụ-lỗi-hay-gặp-ở-rev-a">4.2. Ví dụ lỗi hay gặp ở rev A</h3>
+<ul>
+<li>Nhầm footprint, chân đảo, thiếu pull-up/pull-down, quên cấp VDDA/VREF+, tụ thạch anh sai, BOOT0 thả nổi, SWD không có reset, diode flyback ngược, nhiễu từ buck vào ADC.
+→ Nên <strong>review schematic bằng checklist</strong>, mô phỏng nguồn/lọc, và đặt <strong>test point + jumper + 0 Ω</strong> để sửa được.</li>
+</ul>
+<h3 id="43-công-cụ">4.3. Công cụ</h3>
+<p>KiCad (miễn phí, đủ cho dự án này), Altium/EasyEDA; mô phỏng LTspice; thư viện 3D; Gerber/ODB++; BOM/CPL cho SMT; quản lý bằng Git (KiCad file dạng văn bản).</p>
+<h3 id="44-hồ-sơ-xuất-xưởng-manufacturing-package">4.4. Hồ sơ xuất xưởng (manufacturing package)</h3>
+<p>Gói gửi nhà máy phải đủ để họ làm mà không cần hỏi lại, và gắn với một revision duy nhất (tag Git trùng chữ in trên board):</p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Gerber X2 hoặc ODB++; file khoan (NC Drill); bản vẽ stack-up, độ dày, lớp đồng, yêu cầu trở kháng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> CPL / Pick-and-Place (tọa độ, góc xoay, mặt); bản vẽ lắp ráp có đánh dấu chân 1 và cực tính.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> BOM có <strong>MPN</strong> (mã nhà sản xuất), giá trị, footprint, linh kiện thay thế đã duyệt, linh kiện không lắp (DNP).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> iBOM (BOM tương tác dạng HTML, ví dụ plugin InteractiveHtmlBom cho KiCad) để lắp và kiểm mẫu thử.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đặc tả test sản xuất, firmware và phiên bản, quy trình nạp/serial.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Đã chạy ERC/DRC sạch, và <strong>mở lại Gerber bằng trình xem độc lập</strong> trước khi đặt.</li>
+</ul>
+<p>Dùng bản ổn định hiện hành của công cụ EDA và ghi phiên bản đã dùng vào hồ sơ.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Cấu hình board mục tiêu: <strong>STM32G474</strong> (FDCAN, ADC mạnh, giá tốt) hoặc <strong>STM32F446</strong> nếu muốn tái dùng firmware; ghi quyết định vào ADR. Ethernet chỉ khi chọn MCU hỗ trợ (H7/F4x7).</p>
+<p>BSP cho board mới: pin map, clock (HSE theo thạch anh trên board), khởi tạo safe state sớm (GPIO ngõ ra về mặc định <strong>trước</strong> mọi thứ khác), cờ lỗi phần cứng.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Khởi tạo safe state sớm trong <code>Reset_Handler</code>/đầu <code>main</code>:</p>
+<pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">board_safe_init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">AHB1ENR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">RCC_AHB1ENR_GPIOAEN</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">RCC_AHB1ENR_GPIOBEN</span><span class="p">;</span>
+<span class="w">    </span><span class="n">GPIOB</span><span class="o">-&gt;</span><span class="n">BSRR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="n">RELAY1_PIN</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">16u</span><span class="p">));</span><span class="w">                  </span><span class="c1">// relay OFF trước khi cấu hình ngõ ra</span>
+<span class="w">    </span><span class="n">gpio_init_pin</span><span class="p">(</span><span class="n">GPIOB</span><span class="p">,</span><span class="w"> </span><span class="n">RELAY1_PIN</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_OUT</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PUSH_PULL</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PULL_NONE</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_SPEED_LOW</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="cm">/* tải phải có pull-down ngoài để đảm bảo OFF khi MCU reset/ chưa cấu hình */</span>
+<span class="p">}</span>
+</code></pre>
+<p>Script production (Python, ý tưởng):</p>
+<pre><code><span class="k">def</span><span class="w"> </span><span class="nf">produce</span><span class="p">(</span><span class="n">serial</span><span class="p">):</span>
+    <span class="n">run</span><span class="p">([</span><span class="s2">"STM32_Programmer_CLI"</span><span class="p">,</span><span class="s2">"-c"</span><span class="p">,</span><span class="s2">"port=SWD"</span><span class="p">,</span><span class="s2">"-w"</span><span class="p">,</span><span class="s2">"fw.hex"</span><span class="p">,</span><span class="s2">"-v"</span><span class="p">,</span><span class="s2">"-rst"</span><span class="p">])</span>
+    <span class="n">dev</span> <span class="o">=</span> <span class="n">open_serial</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">dev</span><span class="o">.</span><span class="n">cmd</span><span class="p">(</span><span class="s2">"TEST ALL"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"PASS"</span>          <span class="c1"># firmware test mode</span>
+    <span class="n">dev</span><span class="o">.</span><span class="n">cmd</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SET SERIAL </span><span class="si">{</span><span class="n">serial</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">dev</span><span class="o">.</span><span class="n">cmd</span><span class="p">(</span><span class="s2">"CAL ADC 0 3300"</span><span class="p">)</span>                      <span class="c1"># hiệu chuẩn với nguồn chuẩn</span>
+    <span class="n">run</span><span class="p">([</span><span class="s2">"STM32_Programmer_CLI"</span><span class="p">,</span><span class="s2">"-c"</span><span class="p">,</span><span class="s2">"port=SWD"</span><span class="p">,</span><span class="s2">"-ob"</span><span class="p">,</span><span class="s2">"RDP=0xBB"</span><span class="p">])</span>   <span class="c1"># Level 1</span>
+    <span class="n">log_result</span><span class="p">(</span><span class="n">serial</span><span class="p">,</span> <span class="n">fw_version</span><span class="p">,</span> <span class="n">test_data</span><span class="p">)</span>
+</code></pre>
+<p><strong>Lưu ý khi dùng mã ở trên.</strong> (1) <code>board_safe_init</code> dùng tên thanh ghi STM32F4 (<code>RCC-&gt;AHB1ENR</code>, <code>GPIOx-&gt;BSRR</code>). Nếu chọn <strong>STM32G474</strong> thì thanh ghi cấp clock GPIO khác (<code>RCC-&gt;AHB2ENR</code>): đổi theo header thiết bị. (2) <code>RELAY1_PIN + 16</code> ghi vào nửa <em>reset</em> của BSRR (kéo ngõ ra về 0): chỉ đúng nếu relay <strong>bật khi mức cao</strong>; nếu mạch driver đảo, đổi theo schematic. (3) Khi reset, chân GPIO ở trạng thái đầu vào hở: phải có pull-down ngoài để tải tắt trong khoảng thời gian trước khi <code>board_safe_init</code> chạy (hàng chục µs đến ms); phần mềm <em>không thể</em> bảo đảm khoảng này. (4) Trong script sản xuất, <code>RDP=0xBB</code> đặt RDP Level 1 (bất kỳ giá trị khác 0xAA và 0xCC); <em>không bao giờ</em> dùng <code>0xCC</code> (Level 2, không đảo ngược) cho đến khi quy trình đã được kiểm chứng đầy đủ. (5) Script chưa chạy với board thật: kiểm tra từng lệnh <code>STM32_Programmer_CLI</code> trên board mẫu.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Dùng CubeMX để kiểm tra nhanh pin map/clock/AF của board mới (kiểm chứng sơ đồ chân), nhưng firmware sản phẩm dùng driver/BSP của bạn. So sánh thời gian bring-up với CubeMX sinh sẵn và với driver tự viết.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24.1</td>
+<td>Yêu cầu &amp; kiến trúc phần cứng (block diagram, ngân sách công suất)</td>
+<td>Review được bởi người khác</td>
+</tr>
+<tr>
+<td>24.2</td>
+<td>Schematic (nguồn 24 V → 5 V → 3.3 V, MCU, CAN, RS-485, UART, GPIO, ADC, relay, debug)</td>
+<td>ERC sạch; checklist review ≥ 40 mục</td>
+</tr>
+<tr>
+<td>24.3</td>
+<td>Layout 4 lớp</td>
+<td>DRC sạch; kiểm tra vòng dòng buck; nhiệt tính toán</td>
+</tr>
+<tr>
+<td>24.4</td>
+<td>BOM + DFM + đặt mạch + lắp ráp</td>
+<td>BOM có second source, derating</td>
+</tr>
+<tr>
+<td>24.5</td>
+<td>Bring-up theo quy trình 4.1</td>
+<td>Log đầy đủ; mọi rail/clock/SWD đo được</td>
+</tr>
+<tr>
+<td>24.6</td>
+<td>Firmware test từng peripheral</td>
+<td>Mỗi peripheral có test pass và dữ liệu đo</td>
+</tr>
+<tr>
+<td>24.7</td>
+<td>Safe state phần cứng + E-stop</td>
+<td>Đo thời gian ngắt khi E-stop; mặc định OFF khi reset</td>
+</tr>
+<tr>
+<td>24.8</td>
+<td>Production fixture + script nạp/test/serial/RDP</td>
+<td>10 board chạy tự động, báo cáo pass/fail</td>
+</tr>
+<tr>
+<td>24.9</td>
+<td>EMC sơ bộ (pre-compliance)</td>
+<td>Danh sách điểm yếu, rev B</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>24.1:</em> bảng ngân sách công suất: từng rail, dòng tối đa của mỗi tải, hiệu suất, nhiệt; kiểm tra ≥ 30% dự phòng ở công suất tối đa.</li>
+<li><em>24.2:</em> checklist review gồm: mọi chân nguồn MCU có tụ, <code>VDDA/VREF+</code>, BOOT0, NRST, SWD, thạch anh, TVS ở cổng, hướng diode/MOSFET, mức logic giữa các thiết bị; để người khác review.</li>
+<li><em>24.3:</em> in layout và kiểm vòng dòng buck, đường đất dưới tín hiệu nhanh, vị trí tụ decoupling; chạy DRC với quy tắc của nhà sản xuất đã chọn.</li>
+<li><em>24.4:</em> BOM: mỗi dòng có mã nhà sản xuất, nguồn thứ hai, vòng đời; cột &quot;derating&quot; ghi điện áp/công suất vận hành so với định mức.</li>
+<li><em>24.5:</em> điền bảng bring-up (Mục 4.1) cho <em>từng board</em> và ghi sai lệch so với schematic; mọi rework (cắt trace, dây nối) phải được ghi lại để sửa ở rev B.</li>
+<li><em>24.7:</em> đo bằng oscilloscope hai kênh: E-stop → đầu ra tải; báo cáo min/avg/max trên ≥ 20 lần.</li>
+<li><em>24.8:</em> chạy 10 board; ghi cả tỷ lệ pass/fail và thời gian từng bước; các board fail phải có nguyên nhân gốc.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Thiết kế nguồn chịu xung surge/đảo cực theo IEC 61000-4-5 mức cho trước và chứng minh bằng tính toán/thử.</li>
+<li>Thêm cách ly galvanic cho CAN/RS-485 và đo ảnh hưởng đến tốc độ tối đa.</li>
+<li>Tự động hóa kiểm tra BOM (vòng đời, tồn kho) và sinh tài liệu từ schematic.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích nguồn, layout nguyên tắc, DFM/DFT, derating</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự thiết kế schematic và PCB cho board giản đơn</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Bring-up và tìm lỗi board bằng đo đạc</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Gói sản xuất hoàn chỉnh (schematic, layout, BOM, fixture, test, tài liệu)</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3 (L4 nếu theo hướng sản phẩm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>LDO 24 V → 3.3 V ở 200 mA tiêu tán bao nhiêu?</em> <code>(24 − 3.3)·0.2 = 4.14 W</code>: quá lớn; dùng buck trước.</li>
+<li><em>Chia áp <code>100k/15k</code> có an toàn cho ADC 3.3 V khi nguồn 24 V có thể lên 30 V không?</em> Không: 30 V → 3.91 V.</li>
+<li><em>Đo giữa CANH và CANL (nguồn tắt) được 120 Ω. Nghĩa là gì?</em> Chỉ có một điện trở đầu cuối (thiếu đầu kia, hoặc đo trên node chưa nối bus đủ); bus đầy đủ ≈ 60 Ω.</li>
+<li><em>Vì sao ghi RDP Level 1 ở bước cuối của sản xuất?</em> Sau khi khóa không còn đọc/nạp lại bằng debug; cần mọi test/hiệu chuẩn xong và dữ liệu đã sao lưu.</li>
+<li><em>Vì sao <code>board_safe_init</code> không đủ để đảm bảo tải tắt khi reset?</em> Trước khi chạy, chân là đầu vào hở: cần pull-down ngoài.</li>
+<li><em>Tụ 50 V trên ray 24 V dùng bao nhiêu % định mức?</em> 48%.</li>
+</ol>
+
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 23. Reliability, Safety &amp; Security</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-23-reliability-safety--security">Module 23. Reliability, Safety &amp; Security</h1>
+<blockquote>
+<p><strong>Track:</strong> Advanced · <strong>Thời lượng:</strong> ~40 giờ · <strong>Tiên quyết:</strong> Module 19, 22</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> FMEA cho board ở Module 24; bootloader của Project 06 có kiểm tra chữ ký số; chiến lược watchdog và safe state được tài liệu hóa và kiểm thử.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>FMEA tối thiểu 20 chế độ lỗi, có mức độ nghiêm trọng/khả năng xảy ra/phát hiện, biện pháp giảm thiểu và test kiểm chứng.</li>
+<li>Bootloader từ chối image sai chữ ký (100% ca thử) và image có version thấp hơn (anti-rollback).</li>
+<li>Fault injection: treo task, mất cảm biến, mất CAN, brown-out → hệ thống vào <strong>safe state</strong> đúng thời gian (đo được).</li>
+</ul>
+<blockquote>
+<p>Không cần học thuộc các tiêu chuẩn. Phải hiểu chúng giải quyết vấn đề gì, phạm vi áp dụng và cách chuyển yêu cầu thành thiết kế kỹ thuật.</p>
+</blockquote>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Thiết kế watchdog, reset, safe state, graceful degradation.</li>
+<li>Thực hiện FMEA và phân tích nguy cơ cơ bản.</li>
+<li>Hiểu EMC/EMI và biện pháp ở mức thiết kế/layout.</li>
+<li>Áp dụng cryptography đúng cách: hash, MAC, chữ ký, mã hóa; secure boot, bảo vệ debug.</li>
+<li>Đọc yêu cầu từ tiêu chuẩn (IEC 61508, ISO 13849, IEC 62443, ISO 26262, IEC 61000, IEC 60204-1, ISO 10218, IEC 60730) và ánh xạ sang thiết kế.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 19 (bootloader, header, CRC), Module 22 (fault injection, test), Module 17 (task watchdog).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="a-reliability">A. Reliability</h3>
+<p><strong>Watchdog:</strong></p>
+<ul>
+<li><strong>IWDG</strong> (Independent): clock LSI độc lập, <strong>không tắt được</strong> sau khi bật (trừ option byte), phát hiện treo toàn hệ thống.</li>
+<li><strong>WWDG</strong> (Window): chỉ nạp trong cửa sổ thời gian → phát hiện cả chương trình chạy quá nhanh/mất nhịp.</li>
+<li><strong>Chiến lược:</strong> chỉ nạp watchdog ở <strong>một nơi</strong> (supervisor) khi <strong>mọi</strong> điều kiện sống còn thỏa (task heartbeat, kiểm tra stack, kiểm tra dữ liệu). Không nạp trong ISR hay timer tự do (sẽ nạp cả khi chương trình đã hỏng).</li>
+<li>Sau reset, đọc nguyên nhân (<code>RCC-&gt;CSR</code>: IWDGRSTF, WWDGRSTF, BORRSTF, PINRSTF, PORRSTF, SFTRSTF) và ghi nhật ký.</li>
+</ul>
+<p><strong>Watchdog: bảng timeout và dung sai (đã tính).</strong> Với <code>PR = 4</code> (chia 64) và LSI danh định 32 kHz: tick = 2 ms; <code>RLR</code> 12 bit (0–4095) → timeout tối đa <strong>8.192 s</strong>, tối thiểu 2 ms. Ví dụ: 100 ms → <code>RLR = 49</code>; 500 ms → 249; 1 s → 499; 2 s → 999; 8 s → 3999; ≥ 8193 ms <strong>tràn</strong> <code>RLR</code> (hàm <code>iwdg_init</code> ở Mục 6 chưa kẹp giá trị này; cần kiểm tra/đổi <code>PR</code>). <strong>LSI không chính xác:</strong> datasheet F4 ghi LSI trong khoảng rộng (khoảng 17–47 kHz; xác nhận trong datasheet STM32F446). Với cấu hình 1 s (<code>RLR = 499</code>), timeout thật có thể từ <strong>0.68 s</strong> (47 kHz) đến <strong>1.88 s</strong> (17 kHz). Hệ quả: tiêu chí &quot;task treo → reset ≤ 1.2 s&quot; của Lab 23.1 không đảm bảo ở mọi chip; hoặc <em>hiệu chuẩn LSI</em> (đo bằng timer, ví dụ capture LSI qua TIM5 nếu chip hỗ trợ), hoặc thiết kế biên đủ lớn (đặt timeout theo trường hợp chậm nhất, kiểm chứng thời gian phản ứng với trường hợp nhanh nhất). <strong>Quy tắc thiết kế:</strong> thời gian phản ứng với lỗi phải <em>chắc chắn</em> nhỏ hơn thời gian nguy hiểm; dùng giá trị xấu nhất của dung sai.</p>
+<p><strong>Vì sao không nạp watchdog trong ISR/timer.</strong> Nếu ISR timer vẫn chạy khi vòng chính đã treo, watchdog sẽ không bao giờ reset: nó chỉ chứng minh &quot;ISR còn sống&quot;, không chứng minh &quot;ứng dụng còn đúng&quot;. Chỉ một điểm nạp (supervisor) và nó chỉ nạp khi <em>mọi bằng chứng sống</em> hợp lệ trong chu kỳ vừa qua (đã chờ đủ <code>ALL_ALIVE</code>). Mỗi tác vụ quan trọng đặt bit sống <em>sau khi hoàn thành công việc có ý nghĩa</em>, không phải ngay đầu vòng.</p>
+<p><strong>WWDG và IWDG khác nhau ở loại lỗi bắt được.</strong> IWDG bắt &quot;treo&quot;; WWDG bắt thêm &quot;chạy quá nhanh&quot; (nạp trước cửa sổ → reset). WWDG dùng clock APB nên phụ thuộc clock hệ thống. Hệ thống an toàn cao thường dùng watchdog <em>ngoài</em> (IC riêng) vì watchdog trong MCU cùng chịu lỗi nguồn/clock với MCU.</p>
+<p><strong>Reset &amp; nguồn:</strong> POR/PDR, <strong>BOR</strong> (brown-out reset, chọn ngưỡng bằng option byte), <strong>PVD</strong> (cảnh báo sớm khi áp tụt để lưu dữ liệu). Giám sát điện áp VDDA/VBAT.</p>
+<p><strong>Safe state:</strong> trạng thái an toàn của đầu ra khi lỗi: ví dụ động cơ thả/phanh, relay mở, van đóng. Phải được <strong>phần cứng đảm bảo mặc định</strong> (pull-down, ngõ ra reset = an toàn) trước cả khi firmware chạy.</p>
+<p><strong>Graceful degradation:</strong> mất cảm biến phụ → giảm chức năng thay vì dừng; mất giao tiếp → giữ lệnh cuối trong thời hạn rồi dừng.</p>
+<p><strong>Redundancy:</strong> đo trùng + so sánh (2oo2, 2oo3), watchdog độc lập ngoài (IC), kiểm tra chéo hai MCU.</p>
+<p><strong>Self-test:</strong> RAM test (March), Flash CRC, kiểm tra clock, kiểm tra ADC; ST có X-CUBE-CLASSB/X-CUBE-STL (IEC 60730 Class B / IEC 61508) [Awareness].</p>
+<p><strong>FMEA:</strong> liệt kê thành phần → chế độ lỗi → hậu quả → nguyên nhân → mức nghiêm trọng (S), khả năng xảy ra (O), khả năng phát hiện (D) → <code>RPN = S·O·D</code> → biện pháp → kiểm chứng.</p>
+<p><strong>Nguồn và reset: dòng sự kiện khi áp tụt.</strong> VDD tụt → PVD (nếu bật) báo sớm bằng ngắt EXTI → firmware lưu dữ liệu quan trọng (ghi flash/backup) và đưa tải về an toàn <em>trước khi</em> BOR kéo MCU vào reset. Khoảng thời gian giữa PVD và BOR phụ thuộc tụ nguồn và dòng tiêu thụ; phải <em>đo</em> chứ không đoán (Lab 23.3). Ngưỡng PVD phải cao hơn ngưỡng BOR.</p>
+<p><strong>Ví dụ FMEA có xếp hạng RPN (số minh họa).</strong> <code>RPN = S·O·D</code> (mỗi thang 1–10).</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Chế độ lỗi</th>
+<th>S</th>
+<th>O</th>
+<th>D</th>
+<th>RPN</th>
+<th>Biện pháp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relay</td>
+<td>Dính tiếp điểm</td>
+<td>10</td>
+<td>2</td>
+<td>7</td>
+<td><strong>140</strong></td>
+<td>Đọc tiếp điểm phản hồi (mirror contact); relay an toàn có tiếp điểm dẫn hướng</td>
+</tr>
+<tr>
+<td>Encoder</td>
+<td>Mất tín hiệu</td>
+<td>9</td>
+<td>4</td>
+<td>3</td>
+<td><strong>108</strong></td>
+<td>Kiểm tra hợp lý, giới hạn dòng/PWM, timeout</td>
+</tr>
+<tr>
+<td>ADC tham chiếu</td>
+<td>Trôi</td>
+<td>6</td>
+<td>3</td>
+<td>5</td>
+<td><strong>90</strong></td>
+<td>Đọc VREFINT, so với giới hạn</td>
+</tr>
+<tr>
+<td>CAN</td>
+<td>Bus-off</td>
+<td>5</td>
+<td>4</td>
+<td>2</td>
+<td><strong>40</strong></td>
+<td>Tự phục hồi có giới hạn, báo lỗi</td>
+</tr>
+</tbody>
+</table>
+<p>Xếp theo RPN cho biết <em>ưu tiên xử lý</em>, nhưng <strong>đừng bỏ qua S cao ngay cả khi RPN thấp</strong> (mức nghiêm trọng 9–10 luôn cần biện pháp). Số S/O/D phải được đội đồng thuận và ghi cơ sở (dữ liệu hiện trường, datasheet), không phải con số tự bịa. Mỗi dòng có một <em>test kiểm chứng</em> (fault injection).</p>
+<h3 id="b-emc--emi">B. EMC / EMI</h3>
+<table>
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conducted emission</td>
+<td>Nhiễu truyền ra qua dây nguồn</td>
+</tr>
+<tr>
+<td>Radiated emission</td>
+<td>Bức xạ ra không gian (dải 30 MHz–1 GHz)</td>
+</tr>
+<tr>
+<td>ESD</td>
+<td>Phóng tĩnh điện (IEC 61000-4-2: ±4/8 kV tiếp xúc/không khí)</td>
+</tr>
+<tr>
+<td>EFT/Burst</td>
+<td>Xung nhanh (IEC 61000-4-4)</td>
+</tr>
+<tr>
+<td>Surge</td>
+<td>Xung năng lượng lớn (IEC 61000-4-5)</td>
+</tr>
+</tbody>
+</table>
+<p>Biện pháp: mặt phẳng đất liên tục, vòng dòng nhỏ, tụ decoupling sát chân, lọc nguồn (LC, ferrite, CMC), TVS/varistor ở cổng, che chắn, <strong>không cắt mặt phẳng đất</strong> dưới tín hiệu nhanh, đường clock ngắn, điện trở nối tiếp giảm tốc độ cạnh, spread-spectrum clock (nếu có). <strong>Thiết kế EMC từ đầu</strong>: sửa sau rất tốn.</p>
+<p><strong>EMC: con số cần nhớ và giới hạn.</strong> Mức thử ESD theo IEC 61000-4-2 có nhiều cấp (ví dụ cấp 2: 4 kV tiếp xúc/4 kV không khí; cấp 3: 6 kV/8 kV; cấp 4: 8 kV/15 kV; xác nhận trong bản tiêu chuẩn bạn dùng); mức yêu cầu cụ thể do <em>tiêu chuẩn sản phẩm</em> quyết định, không phải do người thiết kế chọn tùy ý. Pre-compliance (Lab 23.10) chỉ chỉ ra điểm yếu, <strong>không thay thế</strong> thử nghiệm chính thức ở phòng lab được công nhận. Quy tắc nhanh khi layout: mỗi dòng tín hiệu có đường về; đường về đi theo mặt phẳng đất ngay dưới tín hiệu; mọi khe cắt/ngắt đất dưới tín hiệu nhanh tạo vòng lớn, tăng bức xạ và tăng độ nhạy.</p>
+<h3 id="c-security">C. Security</h3>
+<p><strong>Mục tiêu:</strong> bảo mật (confidentiality), toàn vẹn (integrity), xác thực (authenticity), sẵn sàng (availability).</p>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Công cụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hash</td>
+<td>SHA-256</td>
+</tr>
+<tr>
+<td>MAC</td>
+<td>HMAC-SHA256 (khóa đối xứng)</td>
+</tr>
+<tr>
+<td>Mã hóa</td>
+<td>AES-128/256 (CBC/CTR/GCM; GCM có xác thực)</td>
+</tr>
+<tr>
+<td>Chữ ký số</td>
+<td>ECDSA P-256 / Ed25519 (khóa công khai trên thiết bị; khóa bí mật chỉ ở nhà phát triển/HSM)</td>
+</tr>
+<tr>
+<td>Khóa</td>
+<td>Lưu an toàn (OTP, vùng bảo vệ, secure element); không nhúng khóa bí mật trong firmware</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Vì sao CRC không phải chữ ký.</strong> CRC phát hiện lỗi <em>ngẫu nhiên</em>, không chống kẻ tấn công: kẻ tấn công sửa image rồi <em>tính lại</em> CRC (ai cũng tính được), nên CRC vẫn đúng. Chữ ký số buộc kẻ tấn công phải có khóa bí mật. Ví dụ phân biệt: SHA-256 của chuỗi <code>&quot;abc&quot;</code> là <code>ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code> (test vector chuẩn, đã kiểm bằng Python <code>hashlib</code>); đổi 1 bit đầu vào thì băm đổi hoàn toàn (hiệu ứng thác); nhưng <em>băm một mình không xác thực</em>: ai cũng tính được băm của image giả. Chữ ký ECDSA P-256 thô gồm <code>r‖s</code> = <strong>64 byte</strong> (khớp trường <code>signature[64]</code> ở Module 19; dạng DER dài hơn, khoảng 70–72 byte). <em>Phần verify ECDSA chưa được chạy ở đây</em> (môi trường này thiếu thư viện mật mã Python); Lab 23.7 yêu cầu bạn kiểm chứng với thư viện bạn chọn.</p>
+<p><strong>Quản lý khóa là phần khó nhất.</strong> Khóa riêng không bao giờ nằm trong repo hoặc máy build thường; dùng HSM/token hoặc dịch vụ ký riêng, có kiểm soát truy cập và nhật ký. Khóa công khai trên thiết bị nên được bảo vệ khỏi ghi đè (WRP/OTP). Lên kế hoạch <em>xoay khóa</em> và <em>thu hồi</em> (nếu một khóa lộ thì thiết bị ngoài hiện trường phải xử lý ra sao). So sánh bí mật (MAC, tag) bằng hàm <em>thời gian hằng</em> để không rò thông tin qua timing.</p>
+<p><strong>HMAC vs chữ ký.</strong> HMAC dùng khóa đối xứng (cả hai bên có khóa): nhanh, phù hợp xác thực khung giữa hai thiết bị đã ghép; nhưng nếu khóa trích được từ một thiết bị thì kẻ tấn công <em>giả được mọi thiết bị</em>. Chữ ký bất đối xứng: thiết bị chỉ giữ khóa công khai, nên lộ thiết bị không cho phép giả chữ ký. Với cập nhật firmware ngoài hiện trường, thường chọn chữ ký.</p>
+<p><strong>Secure boot:</strong> Root of Trust (ROM/OTP bất biến) → xác thực bootloader → bootloader xác thực application bằng <strong>chữ ký</strong> (kiểm tra <code>image_crc32</code> <strong>không</strong> đủ vì kẻ tấn công tự tính lại CRC) → chỉ chạy nếu hợp lệ.
+<strong>Anti-rollback:</strong> version đơn điệu lưu ở nơi không xóa được (OTP, option bytes, counter bảo mật); từ chối version thấp hơn.
+<strong>Bảo vệ debug:</strong> <strong>RDP</strong> Level 1 (chặn đọc Flash qua debug; có thể gỡ nhưng xóa Flash) và Level 2 (<strong>không đảo ngược</strong>, tắt debug) — cân nhắc kỹ trước khi dùng Level 2. Tắt debug port trong sản xuất theo yêu cầu; WRP (write protection) cho bootloader.
+<strong>Secure firmware update:</strong> mã hóa (bảo vệ IP) + chữ ký (xác thực) + version.
+<strong>TrustZone (Cortex-M33: L5/U5/H5)</strong> [Deep]: tách Secure/Non-secure.
+<strong>Tham khảo:</strong> MCUboot, X-CUBE-SBSFU, TF-M [Awareness].</p>
+<p>Bảo mật không thay thế an toàn chức năng, nhưng thiếu bảo mật có thể phá vỡ an toàn chức năng (lệnh giả điều khiển động cơ).</p>
+<h3 id="d-tiêu-chuẩn">D. Tiêu chuẩn</h3>
+<table>
+<thead>
+<tr>
+<th>Tiêu chuẩn</th>
+<th>Phạm vi</th>
+<th>Ý chính</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IEC 61508</td>
+<td>An toàn chức năng chung (SIL 1–4)</td>
+<td>Vòng đời, phân tích nguy cơ, kỹ thuật phần mềm theo SIL</td>
+</tr>
+<tr>
+<td>ISO 13849</td>
+<td>An toàn máy móc, bộ phận điều khiển (PL a–e)</td>
+<td>Kiến trúc Category B,1,2,3,4; MTTFd, DC</td>
+</tr>
+<tr>
+<td>IEC 62061</td>
+<td>An toàn máy móc (SIL)</td>
+<td>Tương đương ISO 13849 theo hướng SIL</td>
+</tr>
+<tr>
+<td>IEC 62443</td>
+<td>An ninh mạng công nghiệp</td>
+<td>Vùng/ống dẫn, mức bảo mật (SL), quy trình phát triển an toàn</td>
+</tr>
+<tr>
+<td>ISO 26262</td>
+<td>Ô tô (ASIL A–D)</td>
+<td>Hazard analysis, ASIL decomposition</td>
+</tr>
+<tr>
+<td>IEC 61000</td>
+<td>EMC</td>
+<td>Phát xạ và miễn nhiễm</td>
+</tr>
+<tr>
+<td><strong>IEC 60204-1</strong></td>
+<td>Thiết bị điện của máy</td>
+<td>Dừng khẩn <strong>stop category 0/1/2</strong>; E-stop phải cắt năng lượng độc lập firmware</td>
+</tr>
+<tr>
+<td><strong>ISO 10218</strong></td>
+<td>Robot công nghiệp</td>
+<td>Yêu cầu an toàn robot và tích hợp</td>
+</tr>
+<tr>
+<td><strong>IEC 60730</strong></td>
+<td>Điều khiển tự động gia dụng</td>
+<td>Phần mềm <strong>Class A/B/C</strong>; Class B yêu cầu self-test</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cách đọc tiêu chuẩn mà không cần học thuộc.</strong> Với mỗi tiêu chuẩn trong bảng, trả lời bốn câu: (1) <em>Áp dụng cho sản phẩm của tôi không?</em> (phạm vi, thị trường, luật); (2) <em>Mức yêu cầu nào?</em> (SIL/PL/ASIL/Class từ phân tích nguy cơ, không tự chọn); (3) <em>Tiêu chuẩn đòi gì về quy trình và về thiết kế?</em> (tài liệu, kiểm chứng, kiến trúc, diagnostic coverage); (4) <em>Bằng chứng nào chứng minh?</em> (hồ sơ, test, review). Phần mềm dùng trong an toàn chức năng thường yêu cầu: truy xuất yêu cầu → thiết kế → test, quy tắc lập trình (ví dụ MISRA C), phân tích tĩnh, độ phủ test theo mức, kiểm soát công cụ. <em>Module này không cấp chứng nhận;</em> dùng các chuẩn làm khung tư duy, và với sản phẩm thật cần chuyên gia/đơn vị chứng nhận.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-chuỗi-quyết-định-safe-state">4.1. Chuỗi quyết định safe state</h3>
+<pre><code>Lỗi phát hiện → phân loại (nguy hiểm? có thể phục hồi?) →
+  nguy hiểm: ngắt năng lượng/đầu ra về mặc định (ưu tiên phần cứng) → thông báo → khóa chờ reset thủ công
+  phục hồi: giảm chức năng → thử lại có giới hạn → nếu thất bại → safe state
+</code></pre>
+<p>Ghi rõ <strong>thời gian phát hiện + thời gian phản ứng</strong> (fault reaction time) và kiểm chứng bằng đo.</p>
+<h3 id="42-emergency-stop">4.2. Emergency stop</h3>
+<p>E-stop là mạch <strong>phần cứng</strong> (rơ-le an toàn/contactor hai kênh) cắt năng lượng tới bộ chấp hành, <strong>độc lập firmware</strong>; MCU chỉ giám sát trạng thái. Stop category 0: cắt năng lượng ngay; 1: giảm tốc có kiểm soát rồi cắt; 2: giữ năng lượng, dừng có kiểm soát. Firmware đọc E-stop từ chân vào <strong>riêng</strong> (có ngắt cao nhất) và <strong>thêm</strong> tắt PWM (BREAK input của timer, Module 11).</p>
+<p><strong>Ngân sách thời gian cho E-stop ≤ 20 ms (số minh họa, cần đo thật).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Bước</th>
+<th>Ví dụ giá trị</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lọc/nhiễu đầu vào E-stop</td>
+<td>2–5 ms</td>
+<td>tùy bộ lọc phần cứng/debounce</td>
+</tr>
+<tr>
+<td>Phản ứng firmware (ngắt → tắt PWM bằng BREAK)</td>
+<td>&lt; 0.1 ms</td>
+<td>BREAK của timer tắt đầu ra bằng phần cứng, không cần chạy ISR</td>
+</tr>
+<tr>
+<td>Thời gian nhả rơ-le/contactor</td>
+<td>5–15 ms</td>
+<td><strong>lấy từ datasheet linh kiện</strong>, thường là mục lớn nhất</td>
+</tr>
+<tr>
+<td>Dự phòng</td>
+<td>≥ 20%</td>
+<td>dung sai linh kiện, nhiệt độ, tuổi thọ</td>
+</tr>
+</tbody>
+</table>
+<p>Tổng nên có biên so với yêu cầu 20 ms; điểm cốt lõi: mạch an toàn <em>phần cứng</em> cắt năng lượng độc lập firmware, thời gian của nó quyết định; firmware chỉ giám sát và hỗ trợ (BREAK) để rút ngắn. Ghi cả thời gian phát hiện lẫn phản ứng; <em>đo bằng oscilloscope hai kênh</em> (tín hiệu E-stop và đầu ra tải).</p>
+<h3 id="43-phân-tích-ví-dụ-lỗi-cảm-biến-vị-trí">4.3. Phân tích ví dụ: lỗi cảm biến vị trí</h3>
+<p>Lỗi: encoder mất tín hiệu → tốc độ đọc = 0 → PID tăng ga cực đại → mất kiểm soát. Giảm thiểu: kiểm tra hợp lý (vận tốc ước tính từ dòng/điện áp), giới hạn tối đa dòng/PWM, phát hiện xung kẹt, timeout cập nhật encoder; test bằng cách rút dây encoder khi chạy.</p>
+<h3 id="44-chữ-ký-số-trong-bootloader">4.4. Chữ ký số trong bootloader</h3>
+<pre><code>Máy build: sk (bí mật) → ký SHA-256(image) → signature (64 byte ECDSA P-256)
+Thiết bị: pk (công khai, trong bootloader/OTP) → verify(signature, SHA-256(image))
+</code></pre>
+<p>Dùng thư viện đã kiểm chứng (mbedTLS, micro-ecc, tinycrypt, phần cứng PKA trên U5/H5); <strong>không tự viết crypto</strong>. Kiểm tra thời gian hằng (constant-time) cho so sánh bí mật.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>IWDG: chu kỳ ~1 s, nạp chỉ từ supervisor task; trong debug có thể đóng băng IWDG bằng <code>DBGMCU-&gt;APB1FZ</code>.</li>
+<li>BOR level 3 (ngưỡng ~2.7 V); PVD ngắt khi áp tụt dưới ngưỡng → lưu trạng thái, tắt tải.</li>
+<li>RDP Level 1 thử trên board dự phòng; <strong>không dùng Level 2</strong> khi chưa chắc.</li>
+<li>Verify chữ ký trong bootloader (Module 19).</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">iwdg_init</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">timeout_ms</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">IWDG</span><span class="o">-&gt;</span><span class="n">KR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x5555u</span><span class="p">;</span><span class="w">                              </span><span class="c1">// mở khóa ghi PR/RLR</span>
+<span class="w">    </span><span class="n">IWDG</span><span class="o">-&gt;</span><span class="n">PR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4u</span><span class="p">;</span><span class="w">                                   </span><span class="c1">// prescaler /64: 32 kHz/64 = 500 Hz</span>
+<span class="w">    </span><span class="n">IWDG</span><span class="o">-&gt;</span><span class="n">RLR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">timeout_ms</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">500u</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000u</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1u</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">IWDG</span><span class="o">-&gt;</span><span class="n">SR</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="n">IWDG</span><span class="o">-&gt;</span><span class="n">KR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xAAAAu</span><span class="p">;</span><span class="w">                              </span><span class="c1">// nạp</span>
+<span class="w">    </span><span class="n">IWDG</span><span class="o">-&gt;</span><span class="n">KR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xCCCCu</span><span class="p">;</span><span class="w">                              </span><span class="c1">// bật (không tắt được)</span>
+<span class="p">}</span>
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">iwdg_kick</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">IWDG</span><span class="o">-&gt;</span><span class="n">KR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xAAAAu</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="n">reset_cause_t</span><span class="w"> </span><span class="nf">reset_cause</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">CSR</span><span class="p">;</span><span class="w"> </span><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">CSR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">RCC_CSR_RMVF</span><span class="p">;</span><span class="w">  </span><span class="c1">// xóa cờ sau khi đọc</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">RCC_CSR_IWDGRSTF</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">RC_IWDG</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">RCC_CSR_WWDGRSTF</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">RC_WWDG</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">RCC_CSR_SFTRSTF</span><span class="p">)</span><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">RC_SOFT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">RCC_CSR_PORRSTF</span><span class="p">)</span><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">RC_POR</span><span class="p">;</span><span class="w">      </span><span class="c1">// POR trước BOR: bật nguồn có thể đặt cả hai cờ</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">RCC_CSR_BORRSTF</span><span class="p">)</span><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">RC_BOR</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">RC_PIN</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Supervisor:</p>
+<pre><code><span class="cp">#define ALL_ALIVE (BIT_SENSOR | BIT_COMM | BIT_CONTROL)</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">supervisor_task</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">arg</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">EventBits_t</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xEventGroupWaitBits</span><span class="p">(</span><span class="n">alive</span><span class="p">,</span><span class="w"> </span><span class="n">ALL_ALIVE</span><span class="p">,</span><span class="w"> </span><span class="n">pdTRUE</span><span class="p">,</span><span class="w"> </span><span class="n">pdTRUE</span><span class="p">,</span><span class="w"> </span><span class="n">pdMS_TO_TICKS</span><span class="p">(</span><span class="mi">500</span><span class="p">));</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">b</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">ALL_ALIVE</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ALL_ALIVE</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">stack_ok</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">heap_ok</span><span class="p">())</span><span class="w"> </span><span class="n">iwdg_kick</span><span class="p">();</span>
+<span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="n">enter_safe_state</span><span class="p">();</span><span class="w">                       </span><span class="c1">// không nạp → IWDG sẽ reset nếu safe state không đủ</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>Lưu ý khi dùng các đoạn mã ở trên (đã soát lại).</strong></p>
+<ol>
+<li><code>iwdg_init</code>: kẹp <code>timeout_ms</code> vào 2…8192 hoặc đổi <code>PR</code> theo timeout; xác nhận <code>RLR ≤ 4095</code>. Giá trị LSI thật khác danh định (xem Mục 3.A).</li>
+<li><code>reset_cause</code>: các cờ trong <code>RCC-&gt;CSR</code> <strong>không loại trừ nhau</strong>: cờ <code>PINRSTF</code> được đặt cho hầu hết loại reset, và khi bật nguồn cả <code>PORRSTF</code> lẫn (theo mô tả của dòng F4; xác nhận trong RM0390) <code>BORRSTF</code> có thể cùng được đặt. Vì vậy kiểm tra theo thứ tự <strong>cụ thể → chung</strong>: <code>IWDG</code>, <code>WWDG</code>, <code>SFT</code>, <strong><code>POR</code> trước <code>BOR</code></strong>, rồi <code>PIN</code>; kiểm tra <code>BOR</code> trước <code>POR</code> có thể ghi nhầm lần bật nguồn là reset do brown-out. Thứ tự dưới đây đã được sửa theo nguyên tắc đó. Test thực tế bằng 5 loại reset (Lab 23.2) là cách xác nhận.</li>
+<li><code>supervisor_task</code>: <code>stack_ok()</code> và <code>heap_ok()</code> phải là kiểm tra thật (high-water mark, canary), không phải <code>return true</code>.</li>
+</ol>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>HAL: <code>HAL_IWDG_Init/Refresh</code>, <code>HAL_PWR_ConfigPVD</code>; thư viện STL/Class B của ST. Kiểm tra mức bảo vệ RDP bằng <code>HAL_FLASHEx_OBProgram</code>. So sánh với register: kích thước, tính hiển thị của thao tác không đảo ngược (RDP2).</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>23.1</td>
+<td>Watchdog supervisor (IWDG + event group)</td>
+<td>Task treo → reset trong ≤ 1.2 s</td>
+</tr>
+<tr>
+<td>23.2</td>
+<td>Ghi nhật ký nguyên nhân reset vào <code>.noinit</code>/backup</td>
+<td>Đọc đúng sau 5 loại reset</td>
+</tr>
+<tr>
+<td>23.3</td>
+<td>BOR/PVD: giảm điện áp nguồn thử</td>
+<td>Lưu dữ liệu và vào safe state trước khi reset</td>
+</tr>
+<tr>
+<td>23.4</td>
+<td>Safe state của ngõ ra (relay/PWM)</td>
+<td>Mặc định an toàn kể cả khi MCU reset/đang bootloader</td>
+</tr>
+<tr>
+<td>23.5</td>
+<td>FMEA board Module 24</td>
+<td>≥ 20 chế độ lỗi, mỗi ca có test</td>
+</tr>
+<tr>
+<td>23.6</td>
+<td>Fault injection: rút encoder, mất CAN, treo task</td>
+<td>Phản ứng đúng, đo thời gian</td>
+</tr>
+<tr>
+<td>23.7</td>
+<td>Ký/verify image (ECDSA P-256) trong bootloader</td>
+<td>100% ca ký sai/ sửa 1 bit bị từ chối</td>
+</tr>
+<tr>
+<td>23.8</td>
+<td>Anti-rollback bằng version đơn điệu</td>
+<td>Image cũ bị từ chối</td>
+</tr>
+<tr>
+<td>23.9</td>
+<td>RDP Level 1 trên board thử</td>
+<td>Debug không đọc được Flash</td>
+</tr>
+<tr>
+<td>23.10</td>
+<td>Đánh giá EMC sơ bộ (đo nhiễu bằng probe cận trường/ESD gun nếu có)</td>
+<td>Danh sách điểm yếu + cải tiến layout</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>23.1:</em> tạo treo bằng <code>while(1)</code> trong một task; đo thời gian từ lúc treo đến reset bằng GPIO/oscilloscope; lặp lại ở nhiều nhiệt độ/chip nếu có để thấy dung sai LSI.</li>
+<li><em>23.2:</em> tạo 5 loại reset (IWDG, WWDG, nút reset, reset mềm bằng <code>NVIC_SystemReset()</code>, cấp nguồn lại) và ghi bảng &quot;cờ đọc được → kết luận&quot;: phát hiện nếu có tổ hợp cờ không như kỳ vọng.</li>
+<li><em>23.3:</em> dùng nguồn bench giảm áp từ từ; đo thời gian từ PVD đến BOR và dữ liệu lưu được.</li>
+<li><em>23.4:</em> thử reset MCU giữa lúc relay đang bật: ngõ ra phải về trạng thái an toàn do phần cứng (pull-down), kể cả khi đang chạy bootloader.</li>
+<li><em>23.5:</em> mỗi dòng FMEA có &quot;cách tiêm lỗi&quot; và &quot;phản ứng mong đợi&quot;; ít nhất 20 dòng, xếp theo RPN, giữ S cao đứng đầu.</li>
+<li><em>23.7–23.8:</em> bộ test âm: sửa 1 bit image, chữ ký của image khác, version thấp hơn, chữ ký bị cắt; 100% phải bị từ chối.</li>
+<li><em>23.9:</em> làm trên board dự phòng; ghi quy trình gỡ RDP (xóa Flash) để chắc chắn khôi phục được.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Chuyển yêu cầu &quot;E-stop trong ≤ 20 ms&quot; thành thiết kế: mạch phần cứng, ngắt, tắt PWM, chứng minh bằng đo.</li>
+<li>Thiết kế kiến trúc 2 kênh (hai MCU hoặc MCU + watchdog ngoài) cho chức năng an toàn; phân tích diagnostic coverage đơn giản.</li>
+<li>Đọc một mục của IEC 61508/ISO 13849 và viết tóm tắt yêu cầu phần mềm tương ứng với dự án của bạn.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích watchdog, safe state, FMEA, secure boot, các tiêu chuẩn</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự dựng watchdog/safe state/verify chữ ký</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Dùng fault injection chứng minh hệ thống phản ứng đúng</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Hồ sơ an toàn/bảo mật (FMEA, kiến trúc, test) đủ để review bởi người ngoài</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em><code>RLR = 499</code>, <code>PR = /64</code>, LSI 47 kHz: timeout thật?</em> <code>500/(47000/64) ≈ 0.68 s</code>.</li>
+<li><em>Vì sao IWDG nên nạp ở một nơi duy nhất?</em> Để việc nạp chứng minh <em>mọi</em> thành phần còn sống; nạp ở nhiều nơi (đặc biệt ISR) che mất lỗi.</li>
+<li><em>CRC32 đúng có chứng minh image do mình phát hành không?</em> Không; kẻ tấn công tính lại CRC. Cần chữ ký số.</li>
+<li><em>FMEA: RPN thấp nhưng S = 10, có cần biện pháp không?</em> Có; mức nghiêm trọng cao cần xử lý bất kể RPN.</li>
+<li><em>Vì sao không kiểm <code>BORRSTF</code> trước <code>PORRSTF</code>?</em> Khi bật nguồn cả hai cờ có thể được đặt, và sẽ kết luận sai là brown-out.</li>
+<li><em>E-stop có nên chỉ là một chân GPIO đọc bởi firmware?</em> Không; mạch phần cứng phải cắt năng lượng độc lập firmware; GPIO chỉ giám sát/hỗ trợ.</li>
+</ol>
+
+</body>
+</html>

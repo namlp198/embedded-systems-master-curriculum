@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 01. Mathematics for Embedded Systems</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-01-mathematics-for-embedded-systems">Module 01. Mathematics for Embedded Systems</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~20 giờ · <strong>Tiên quyết:</strong> —</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> thư viện bit manipulation và fixed-point (Q15, Q16.16) có unit test trên host; bảng tính timer cho ba tần số clock, kiểm tra chéo bằng script Python.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Chuyển đổi nhị phân/thập phân/hex và số bù hai bằng tay đúng 10/10 bài kiểm tra.</li>
+<li>Thư viện fixed-point pass test với sai số ≤ 1 LSB so với tham chiếu <code>double</code> trên 1000 mẫu ngẫu nhiên.</li>
+<li>Với clock 16, 84 và 180 MHz, bảng PSC/ARR cho PWM 1 kHz, 20 kHz, 50 Hz (servo) khớp script Python.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Biểu diễn và tính toán với số nguyên có dấu/không dấu, hiểu overflow.</li>
+<li>Dùng bitwise operator để đọc, ghi, đảo từng bit và trường bit.</li>
+<li>Dùng fixed-point thay cho float khi cần, biết sai số và dải biểu diễn.</li>
+<li>Tính tần số, chu kỳ, duty cycle, prescaler và auto-reload của timer.</li>
+<li>Giải thích sampling, Nyquist và quantization (nền tảng cho Module 12, 12A).</li>
+<li>Đánh giá nhiễu cảm biến bằng trung bình, phương sai, độ lệch chuẩn.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Đại số cơ bản, hàm số, lượng giác mức phổ thông. Không yêu cầu kiến thức embedded.</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-hệ-cơ-số">3.1. Hệ cơ số</h3>
+<table>
+<thead>
+<tr>
+<th>Thập phân</th>
+<th>Nhị phân</th>
+<th>Hex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>0b1010</td>
+<td>0xA</td>
+</tr>
+<tr>
+<td>255</td>
+<td>0b1111_1111</td>
+<td>0xFF</td>
+</tr>
+<tr>
+<td>4096</td>
+<td>0b1_0000_0000_0000</td>
+<td>0x1000</td>
+</tr>
+</tbody>
+</table>
+<p>Mỗi chữ số hex là đúng 4 bit, nên hex là cách viết gọn của nhị phân (thanh ghi 32 bit = 8 chữ số hex).</p>
+<p><strong>Đổi cơ số bằng tay.</strong></p>
+<ul>
+<li><em>Thập phân → nhị phân:</em> chia liên tiếp cho 2, ghi phần dư từ dưới lên. Cách nhanh hơn khi đã thuộc lũy thừa của 2: trừ dần lũy thừa lớn nhất còn vừa. Ví dụ 173 = 128 + 32 + 8 + 4 + 1 → <code>1010_1101</code> → nhóm 4 bit <code>1010 | 1101</code> → <code>0xAD</code>.</li>
+<li><em>Hex → nhị phân:</em> thay từng chữ số bằng 4 bit. <code>0xDEAD</code> = <code>1101 1110 1010 1101</code>.</li>
+<li><em>Nhị phân → thập phân:</em> cộng các lũy thừa của 2 ở vị trí bit 1. <code>0b1101_0110</code> = 128 + 64 + 16 + 4 + 2 = 214.</li>
+</ul>
+<p>Thuộc lòng các mốc <code>2^8 = 256</code>, <code>2^10 = 1024</code>, <code>2^12 = 4096</code>, <code>2^16 = 65536</code>, <code>2^32 ≈ 4.29·10^9</code> để ước lượng nhanh dải của một thanh ghi hay bộ đếm. Chú ý &quot;KB&quot; trong datasheet STM32 thường là 1024 byte (KiB); F446RE có 512 KiB flash và 128 KiB SRAM.</p>
+<p><strong>Thứ tự byte (endianness).</strong> Cortex-M là <strong>little-endian</strong>: byte có trọng số thấp nằm ở địa chỉ thấp. Giá trị <code>0x12345678</code> lưu tại địa chỉ <code>A</code> thành <code>A: 78  A+1: 56  A+2: 34  A+3: 12</code>. Khi đọc một gói tin nhiều byte từ dây, hoặc dump bộ nhớ trong GDB (<code>x/4xb</code>), phải nhớ điều này; giao thức mạng lại thường dùng big-endian (network order), nên cần chuyển đổi (<code>__REV</code>, <code>htonl</code>) hoặc ghép byte bằng dịch bit.</p>
+<h3 id="32-số-bù-hai-twos-complement">3.2. Số bù hai (two's complement)</h3>
+<p>Với N bit, giá trị của số có dấu: <code>-b[N-1]·2^(N-1) + Σ b[i]·2^i</code>.</p>
+<ul>
+<li>Dải biểu diễn N bit: <code>-2^(N-1) … 2^(N-1)-1</code>. Ví dụ int8_t: −128…127.</li>
+<li>Đảo dấu: đảo mọi bit rồi cộng 1.</li>
+<li>Cộng/trừ dùng cùng mạch cho có dấu và không dấu; khác nhau ở cách diễn giải cờ <strong>C</strong> (carry, tràn không dấu) và <strong>V</strong> (overflow, tràn có dấu) của APSR.</li>
+</ul>
+<p><strong>Vì sao bù hai?</strong> Với cách này, một mạch cộng duy nhất xử lý cả số không dấu và số có dấu, vì các bit kết quả giống hệt nhau; chỉ cách diễn giải khác. Và chỉ có một biểu diễn của số 0.</p>
+<p><em>Ví dụ 8 bit.</em> −5: <code>5 = 0000_0101</code> → đảo <code>1111_1010</code> → +1 = <code>1111_1011</code> = <code>0xFB</code>. Kiểm tra: <code>−128 + 64 + 32 + 16 + 8 + 2 + 1 = −5</code>. Cộng thử <code>5 + (−5)</code>: <code>0000_0101 + 1111_1011 = 1_0000_0000</code>; bit thứ 9 (carry) bị bỏ, còn <code>0</code>. ✓</p>
+<p><em>Mở rộng dấu (sign extension):</em> khi đổi <code>int8_t</code> thành <code>int16_t</code>, nhân bản bit dấu: <code>0xFB</code> → <code>0xFFFB</code> (vẫn là −5). Đổi <code>uint8_t 0xFB</code> (251) thành 16 bit thì thêm số 0: <code>0x00FB</code>. Nhầm hai cách là nguồn lỗi kinh điển khi đọc dữ liệu cảm biến 12/16 bit có dấu.</p>
+<p><em>Cờ C và V (APSR):</em> cùng một phép cộng, hai cờ cho hai câu hỏi khác nhau.</p>
+<table>
+<thead>
+<tr>
+<th>Phép cộng 8 bit</th>
+<th>Kết quả</th>
+<th>C (tràn không dấu)</th>
+<th>V (tràn có dấu)</th>
+<th>Giải thích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x7F + 0x01</code></td>
+<td><code>0x80</code></td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td>127 + 1 = 128, ngoài dải có dấu (thành −128) nhưng vẫn là 128 hợp lệ nếu không dấu</td>
+</tr>
+<tr>
+<td><code>0xFF + 0x01</code></td>
+<td><code>0x00</code></td>
+<td><strong>1</strong></td>
+<td>0</td>
+<td>255 + 1 = 256 tràn không dấu; có dấu thì −1 + 1 = 0 hoàn toàn đúng</td>
+</tr>
+<tr>
+<td><code>0x80 + 0x80</code></td>
+<td><code>0x00</code></td>
+<td><strong>1</strong></td>
+<td><strong>1</strong></td>
+<td>tràn ở cả hai cách diễn giải</td>
+</tr>
+</tbody>
+</table>
+<p><em>Giá trị đặc biệt:</em> <code>−2^(N−1)</code> (ví dụ −128) không có đối dấu trong cùng độ rộng, nên <code>-INT_MIN</code> và <code>abs(INT_MIN)</code> là tràn có dấu (undefined behavior). <em>Phép chia và <code>%</code> có dấu:</em> C99 cắt về 0, nên <code>-7 / 2 = -3</code> và <code>-7 % 2 = -1</code> (khác với Python cho −4 và 1); khi tính chỉ số vòng với số âm phải cẩn thận.</p>
+<h3 id="33-bitwise">3.3. Bitwise</h3>
+<table>
+<thead>
+<tr>
+<th>Thao tác</th>
+<th>Biểu thức C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đặt bit n</td>
+<td><code>r |= (1u &lt;&lt; n)</code></td>
+</tr>
+<tr>
+<td>Xóa bit n</td>
+<td><code>r &amp;= ~(1u &lt;&lt; n)</code></td>
+</tr>
+<tr>
+<td>Đảo bit n</td>
+<td><code>r ^= (1u &lt;&lt; n)</code></td>
+</tr>
+<tr>
+<td>Đọc bit n</td>
+<td><code>(r &gt;&gt; n) &amp; 1u</code></td>
+</tr>
+<tr>
+<td>Ghi trường (pos, width)</td>
+<td><code>r = (r &amp; ~(M &lt;&lt; pos)) | ((v &amp; M) &lt;&lt; pos)</code> với <code>M = (1u&lt;&lt;width)-1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Dùng hậu tố <code>u</code> (hoặc <code>UL</code>) để tránh dịch bit trên số có dấu (undefined behavior khi dịch vào bit dấu).</p>
+<p><strong>Thực hành với thanh ghi thật.</strong> <code>GPIOA-&gt;MODER</code> dành 2 bit mỗi chân; để đặt PA5 thành output (<code>01</code>): trường nằm ở <code>pos = 5·2 = 10</code>, <code>width = 2</code>, <code>M = 0b11</code>.</p>
+<pre><code><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">reg</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">~</span><span class="p">(</span><span class="mh">0x3u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">))</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="mh">0x1u</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x3u</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w">   </span><span class="c1">// xóa 2 bit rồi ghi 01</span>
+</code></pre>
+<p>Ghi <code>reg |= (1u &lt;&lt; 10)</code> đơn thuần <em>sai</em> nếu trường đã có giá trị khác (ví dụ <code>11</code> rồi OR <code>01</code> vẫn là <code>11</code>). Phải <em>xóa trước, ghi sau</em>. Đây chính là hàm <code>bits_set_field</code>.</p>
+<p><strong>Những bẫy hay gặp của toán tử bit.</strong></p>
+<ul>
+<li><strong>Độ ưu tiên:</strong> <code>==</code> mạnh hơn <code>&amp;</code>, nên <code>if (r &amp; 0x4 == 0x4)</code> được hiểu là <code>r &amp; (0x4 == 0x4)</code> = <code>r &amp; 1</code>. Luôn thêm ngoặc: <code>if ((r &amp; 0x4u) == 0x4u)</code>.</li>
+<li><strong>Dịch quá độ rộng:</strong> <code>x &lt;&lt; 32</code> (với <code>x</code> 32 bit) là undefined behavior, không phải &quot;bằng 0&quot;. Gặp khi <code>width = 32</code> trong công thức mặt nạ <code>(1u &lt;&lt; width) - 1</code>. Xử lý riêng trường hợp này.</li>
+<li><strong>Dịch vào bit dấu:</strong> <code>1 &lt;&lt; 31</code> với <code>int</code> là UB; viết <code>1u &lt;&lt; 31</code>.</li>
+<li><strong>Dịch phải số có dấu</strong> do compiler quyết định (thường là dịch số học, giữ bit dấu). Muốn dịch logic, chuyển sang kiểu không dấu trước.</li>
+<li><strong>Phủ định trong mặt nạ:</strong> <code>~(1u &lt;&lt; n)</code> đúng; <code>~(1 &lt;&lt; n)</code> vô tình dùng <code>int</code>, dễ gây cảnh báo và lỗi khi mở rộng sang 64 bit.</li>
+<li><strong>Đếm bit, đảo bit:</strong> GCC có <code>__builtin_popcount</code>, <code>__builtin_clz</code>; Cortex-M3/M4 có lệnh <code>RBIT</code>, <code>CLZ</code> cho đảo bit và đếm số 0 đứng đầu (Module 06).</li>
+</ul>
+<h3 id="34-fixed-point">3.4. Fixed-point</h3>
+<p>Qm.n: m bit nguyên, n bit phân số; giá trị thực = số nguyên / 2^n.</p>
+<ul>
+<li>Q15 (int16_t): dải [−1, 1−2^-15], độ phân giải 2^-15 ≈ 3.05e-5.</li>
+<li>Cộng: cộng thẳng. Nhân Q15×Q15 → Q30 (int32_t), dịch phải 15 để về Q15.</li>
+<li>Cần <strong>saturation</strong> thay cho tràn vòng.</li>
+</ul>
+<p><strong>Ví dụ Q15 từng bước.</strong> Đổi 0.5: <code>0.5 · 32768 = 16384</code>. Đổi 0.25: <code>8192</code>. Nhân: <code>16384 · 8192 = 134 217 728</code> (Q30). Cộng <code>1 &lt;&lt; 14 = 16384</code> để làm tròn rồi dịch phải 15: <code>134 234 112 &gt;&gt; 15 = 4096</code>, tức <code>4096 / 32768 = 0.125</code> ✓. Nếu bỏ bước cộng nửa-LSB thì kết quả bị <strong>cắt</strong> (thiên về −∞), sai số trung bình lệch về một phía; làm tròn cho sai số đối xứng ±½ LSB.</p>
+<p><strong>Vì sao bão hòa là bắt buộc.</strong> <code>(−1.0)·(−1.0)</code>: <code>−32768 · −32768 = 2^30</code>; dịch 15 bit ra <code>32768</code>, không biểu diễn được trong <code>int16_t</code> (tối đa 32767). Không saturation thì kết quả quấn thành −1.0 (đổi dấu hoàn toàn), thảm họa trong bộ lọc/điều khiển. Tương tự <code>q15_from_float(1.0f)</code> cho 32768 → phải kẹp về 32767.</p>
+<p><strong>Cộng, trừ, nhân, chia với các định dạng khác nhau.</strong></p>
+<ul>
+<li>Cộng/trừ chỉ đúng khi hai số cùng Q; khác Q thì dịch về chung trước (Q15 + Q12: dịch Q12 trái 3 bit).</li>
+<li>Nhân hai số <code>Qa.b</code> và <code>Qc.d</code> cho <code>Q(a+c).(b+d)</code>; sau đó dịch để về Q mong muốn. Dùng tích trung gian 32 bit (hoặc 64 bit cho Q31) để không mất bit.</li>
+<li>Chia: <code>(a &lt;&lt; 15) / b</code> cho Q15, chú ý chia 0 và kết quả tràn khi <code>|a| ≥ |b|</code>.</li>
+</ul>
+<p><strong>Q16.16 (<code>int32_t</code>).</strong> Dải ±32768, độ phân giải <code>2^-16 ≈ 1.53·10^-5</code>. Tích Q16.16 × Q16.16 cần <code>int64_t</code>: <code>(int32_t)(((int64_t)a * b) &gt;&gt; 16)</code>. Lệnh <code>SMULL</code> của Cortex-M4 làm điều này một lệnh.</p>
+<p><strong>Chọn float hay fixed-point?</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>float32 (có FPU)</th>
+<th>fixed-point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tốc độ trên F446</td>
+<td>1 chu kỳ cho <code>VMUL</code>/<code>VADD</code></td>
+<td>1 chu kỳ số nguyên; không hơn nhiều so với FPU</td>
+</tr>
+<tr>
+<td>Dải động</td>
+<td>rất rộng</td>
+<td>cố định, phải tự chọn Q</td>
+</tr>
+<tr>
+<td>Độ chính xác</td>
+<td>24 bit định trị; mất chính xác khi cộng số rất khác độ lớn</td>
+<td>đều ở mọi giá trị</td>
+</tr>
+<tr>
+<td>Tính tất định/bit-exact</td>
+<td>phụ thuộc compiler/thư viện</td>
+<td>hoàn toàn tất định</td>
+</tr>
+<tr>
+<td>Khi dùng</td>
+<td>MCU có FPU, thuật toán phức tạp</td>
+<td>MCU không FPU (M0/M3), cần bit-exact (CRC, codec, kiểm chứng), tiết kiệm RAM (int16)</td>
+</tr>
+</tbody>
+</table>
+<p>Quy tắc thực dụng: <em>trên F4 có FPU, dùng float32 trừ khi có lý do cụ thể</em>; dùng fixed-point khi chip không có FPU hoặc cần kết quả giống hệt giữa các nền tảng.</p>
+<h3 id="35-timer">3.5. Timer</h3>
+<pre><code>f_counter = f_timer / (PSC + 1)
+f_update  = f_timer / ((PSC + 1) · (ARR + 1))
+duty      = CCR / (ARR + 1)         (PWM mode 1, tính theo (ARR+1))
+</code></pre>
+<p>Độ phân giải PWM (số mức) = ARR + 1. Chọn PSC nhỏ nhất thỏa ARR ≤ 65535 (timer 16 bit) để có độ phân giải cao nhất.</p>
+<p><strong>Suy ra công thức và độ phân giải.</strong> Bộ đếm tăng 0, 1, …, ARR rồi quay về 0 (sự kiện update), nên một chu kỳ có <code>ARR + 1</code> nhịp đếm, mỗi nhịp dài <code>(PSC + 1) / f_timer</code>. Vì thế <code>f_update = f_timer / ((PSC+1)(ARR+1))</code>. Ở PWM mode 1, chân ra mức 1 khi <code>CNT &lt; CCR</code>, nên duty = <code>CCR / (ARR + 1)</code>, từ 0% (CCR = 0) đến 100% (CCR ≥ ARR + 1).</p>
+<p><strong>Ví dụ có số, đã kiểm bằng script.</strong></p>
+<table>
+<thead>
+<tr>
+<th>f_timer</th>
+<th>Mục tiêu</th>
+<th>PSC</th>
+<th>ARR</th>
+<th>Số mức duty (ARR+1)</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>84 MHz</td>
+<td>1 kHz</td>
+<td>1</td>
+<td>41999</td>
+<td>42000</td>
+<td><code>84e6 / (2 · 42000) = 1000</code> đúng tuyệt đối</td>
+</tr>
+<tr>
+<td>84 MHz</td>
+<td>20 kHz</td>
+<td>0</td>
+<td>4199</td>
+<td>4200</td>
+<td>≈ 12 bit; PWM nhanh thì độ phân giải thấp</td>
+</tr>
+<tr>
+<td>16 MHz</td>
+<td>50 Hz (servo)</td>
+<td>4</td>
+<td>63999</td>
+<td>64000</td>
+<td>nhịp đếm 3.2 MHz = 0.3125 µs</td>
+</tr>
+</tbody>
+</table>
+<p><em>Servo:</em> xung 1–2 ms trong chu kỳ 20 ms. Với nhịp 3.2 MHz, 1 ms = 3200 nhịp, 2 ms = 6400 nhịp, nên điều khiển được ~3200 vị trí; với PSC khác thì số này thay đổi. Điều này chứng tỏ &quot;chọn PSC nhỏ nhất&quot; không cần cho servo, vì ARR 16 bit đã đủ; cái cần là <em>tần số đúng</em> và <em>đủ độ phân giải</em>.</p>
+<p><strong>Thuật toán trong tài liệu chọn PSC nhỏ nhất, chưa chắc sai số nhỏ nhất.</strong> Nó dừng ở PSC đầu tiên cho ARR ≤ 65535, có thể sai số tần số vài phần trăm trong khi PSC lớn hơn cho đúng tuyệt đối. Luôn in sai số và kiểm tra (bản tham khảo trong <code>labs/module-01</code> duyệt hết và chọn nghiệm sai số nhỏ nhất, ưu tiên độ phân giải).</p>
+<p><strong>Xung nhịp timer ≠ SYSCLK.</strong> Trên F4, nếu hệ số chia APB ≠ 1 thì timer chạy ở <strong>2 × PCLK</strong>. Với SYSCLK = 180 MHz, APB1 = 45 MHz thì timer APB1 chạy 90 MHz, APB2 = 90 MHz thì timer APB2 chạy 180 MHz. Đây là lý do bảng tính phải lấy <code>f_timer</code> từ cây clock (Module 09), không phải tần số lõi.</p>
+<p><strong>Thanh ghi preload.</strong> Ghi <code>ARR</code>/<code>CCR</code> khi timer đang chạy có thể tạo xung lỗi nếu giá trị mới có hiệu lực giữa chu kỳ; bật <code>ARPE</code>/<code>OC1PE</code> để giá trị mới chỉ được áp ở sự kiện update tiếp theo (Module 11).</p>
+<h3 id="36-lấy-mẫu-và-lượng-tử-hóa">3.6. Lấy mẫu và lượng tử hóa</h3>
+<ul>
+<li><strong>Nyquist:</strong> f_s &gt; 2·f_max của tín hiệu, nếu không sẽ aliasing.</li>
+<li><strong>Lượng tử hóa ADC N bit, tham chiếu Vref:</strong> LSB = Vref / 2^N; sai số lượng tử ±½ LSB; SNR lý tưởng ≈ 6.02·N + 1.76 dB.</li>
+<li>Ví dụ 12 bit, Vref 3.3 V: LSB ≈ 0.806 mV.</li>
+</ul>
+<p><strong>Aliasing bằng số.</strong> Lấy mẫu <code>f_s = 1000 Hz</code> một tín hiệu 900 Hz: tần số biểu kiến là <code>|900 − 1000| = 100 Hz</code>, dữ liệu sau lấy mẫu không phân biệt được với một sóng 100 Hz thật. Không có cách phục hồi bằng phần mềm; phải lọc anti-alias <em>trước</em> ADC (Module 04) hoặc lấy mẫu nhanh hơn.</p>
+<p><strong>Lượng tử hóa.</strong> Với 12 bit, Vref 3.3 V: LSB = 3.3/4096 = 0.8057 mV. SNR lý tưởng = 6.02·12 + 1.76 ≈ 74 dB. Thực tế nhiễu mạch làm giảm số bit hiệu dụng (ENOB, Module 04). Lấy trung bình 4 mẫu có nhiễu độc lập, đủ lớn (≳ 1 LSB) thì tăng thêm khoảng 1 bit (σ giảm 2 lần): <em>oversampling</em>.</p>
+<p><strong>Ví dụ thống kê.</strong> Mẫu <code>[10, 12, 11, 13, 9]</code>: μ = 11; Σ(x−μ)² = 1+1+0+4+4 = 10; với mẫu dùng <code>N−1 = 4</code> (hiệu chỉnh Bessel, vì μ cũng ước lượng từ mẫu): σ = √(10/4) = 1.58. (Chia cho N cho 1.41, thấp hơn thực.) Giảm nhiễu <code>√N</code> chỉ đúng với nhiễu <strong>độc lập</strong> (trắng); nhiễu chậm như trôi nhiệt hoặc 50 Hz tương quan giữa các mẫu nên trung bình gần như vô ích. Với xung đột biến (spike) dùng <strong>median</strong> thay vì trung bình.</p>
+<h3 id="37-thống-kê-cho-cảm-biến">3.7. Thống kê cho cảm biến</h3>
+<ul>
+<li>Trung bình: <code>μ = (1/N)·Σx</code>.</li>
+<li>Độ lệch chuẩn: <code>σ = sqrt((1/(N-1))·Σ(x-μ)²)</code>.</li>
+<li>Trung bình N mẫu độc lập giảm nhiễu ngẫu nhiên đi <code>√N</code> lần.</li>
+</ul>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-integer-promotion-và-ép-kiểu">4.1. Integer promotion và ép kiểu</h3>
+<pre><code><span class="kt">uint8_t</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w">        </span><span class="c1">// a, b được promote lên int → 300 → bị cắt còn 44</span>
+<span class="kt">int16_t</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w">           </span><span class="c1">// 0xFFFFFFFF: mở rộng dấu rồi diễn giải không dấu</span>
+</code></pre>
+<p>Hệ quả: so sánh <code>int</code> với <code>unsigned</code> đưa <code>int</code> về unsigned; <code>-1 &lt; 1u</code> là <strong>false</strong>.</p>
+<h3 id="42-tràn-số">4.2. Tràn số</h3>
+<ul>
+<li>Tràn số <strong>không dấu</strong>: định nghĩa rõ (modulo 2^N). Dùng được cho bộ đếm thời gian: <code>(uint32_t)(now - start) &gt;= timeout</code> đúng cả khi <code>now</code> đã quay vòng.</li>
+<li>Tràn số <strong>có dấu</strong>: undefined behavior trong C. Compiler được phép giả định không xảy ra.</li>
+</ul>
+<h3 id="43-floating-point-trên-mcu">4.3. Floating-point trên MCU</h3>
+<ul>
+<li>IEEE 754 single: 1 bit dấu, 8 bit mũ, 23 bit định trị (≈7 chữ số thập phân).</li>
+<li>F446 có FPU single precision: <code>float</code> nhanh, <code>double</code> chạy bằng phần mềm (chậm hàng chục lần). Hằng <code>1.0</code> là double, <code>1.0f</code> là float.</li>
+<li>Sai số làm tròn tích lũy: không so sánh <code>==</code> giữa hai float.</li>
+</ul>
+<h3 id="44-tính-pscarr-bằng-thuật-toán">4.4. Tính PSC/ARR bằng thuật toán</h3>
+<p>Với f_timer, f_target và ARR_max = 65535: duyệt PSC từ 0, <code>ARR = round(f_timer / ((PSC+1)·f_target)) - 1</code>, dừng khi ARR ≤ ARR_max; kiểm tra sai số tần số <code>|f_thực - f_target| / f_target</code>.</p>
+<h3 id="45-bảng-lỗi-toán-thường-gặp">4.5. Bảng lỗi toán thường gặp</h3>
+<table>
+<thead>
+<tr>
+<th>Đoạn code</th>
+<th>Vấn đề</th>
+<th>Cách đúng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uint16_t a=60000,b=60000; uint32_t p=a*b;</code></td>
+<td><code>a*b</code> tính ở <code>int</code> 32 bit có dấu: 3.6·10^9 &gt; INT_MAX → tràn có dấu (UB)</td>
+<td><code>(uint32_t)a * b</code></td>
+</tr>
+<tr>
+<td><code>if (x == 0.1f)</code></td>
+<td>0.1 không biểu diễn chính xác (0.100000001490…)</td>
+<td><code>fabsf(x - 0.1f) &lt; eps</code></td>
+</tr>
+<tr>
+<td><code>float f = 16777217;</code></td>
+<td>float chỉ có 24 bit định trị, 2^24 + 1 → 16777216</td>
+<td>dùng <code>uint32_t</code>/<code>double</code> cho bộ đếm lớn</td>
+</tr>
+<tr>
+<td><code>int avg = (a + b) / 2;</code></td>
+<td><code>a + b</code> có thể tràn</td>
+<td><code>a + (b - a) / 2</code></td>
+</tr>
+<tr>
+<td><code>int idx = (i - 1) % N;</code> với <code>i = 0</code></td>
+<td><code>-1 % N</code> = −1 trong C → chỉ số âm</td>
+<td><code>(i + N - 1) % N</code></td>
+</tr>
+<tr>
+<td><code>1 &lt;&lt; 31</code></td>
+<td>UB</td>
+<td><code>1u &lt;&lt; 31</code></td>
+</tr>
+<tr>
+<td><code>abs(INT_MIN)</code></td>
+<td>UB</td>
+<td>kiểm tra trước, hoặc dùng kiểu rộng hơn</td>
+</tr>
+<tr>
+<td><code>x / 1000</code> rồi <code>* 1000</code></td>
+<td>chia nguyên làm mất phần dư</td>
+<td>nhân trước chia sau (cẩn thận tràn) hoặc dùng fixed-point</td>
+</tr>
+</tbody>
+</table>
+<h3 id="46-cách-tự-kiểm-tra-kết-quả">4.6. Cách tự kiểm tra kết quả</h3>
+<p>Luôn có &quot;bản tham chiếu&quot; độc lập: trong lab, so thư viện C với <code>double</code> Python hoặc NumPy trên cùng đầu vào (≥ 1000 mẫu ngẫu nhiên), đặt <code>seed</code> cố định để tái lập, và in <strong>sai số tối đa</strong> chứ không chỉ &quot;pass&quot;. Với số nguyên, thêm kiểm tra biên (0, 1, giá trị lớn nhất, −1, giá trị nhỏ nhất) trước khi thử ngẫu nhiên: lỗi thường nằm ở biên.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Module này chưa dùng phần cứng. Chạy trên host (xem <code>starter/host-test</code>). Các hàm sau sẽ được dùng lại ở Module 09–12A.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Thư viện host <code>bits</code> (xem <code>starter/host-test/src/bits.c</code>) mô phỏng cách thao tác thanh ghi. Mở rộng thành:</p>
+<pre><code><span class="cm">/* fixed_q15.h */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="kt">int16_t</span><span class="w"> </span><span class="n">q15_t</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="nf">q15_sat</span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">32767</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">32767</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">-32768</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">-32768</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="n">q15_t</span><span class="p">)</span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="nf">q15_add</span><span class="p">(</span><span class="n">q15_t</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">q15_sat</span><span class="p">((</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="nf">q15_mul</span><span class="p">(</span><span class="n">q15_t</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">q15_sat</span><span class="p">(((</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">14</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">q15_t</span><span class="w"> </span><span class="nf">q15_from_float</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">q15_sat</span><span class="p">((</span><span class="kt">int32_t</span><span class="p">)(</span><span class="n">f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">32768.0f</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="nf">q15_to_float</span><span class="p">(</span><span class="n">q15_t</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">q</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">32768.0f</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre>
+<p>Script kiểm tra PSC/ARR bằng Python:</p>
+<pre><code><span class="k">def</span><span class="w"> </span><span class="nf">timer_cfg</span><span class="p">(</span><span class="n">f_timer</span><span class="p">,</span> <span class="n">f_target</span><span class="p">,</span> <span class="n">arr_max</span><span class="o">=</span><span class="mi">65535</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">psc</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">65536</span><span class="p">):</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">f_timer</span> <span class="o">/</span> <span class="p">((</span><span class="n">psc</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">f_target</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">arr</span> <span class="o">&lt;=</span> <span class="n">arr_max</span><span class="p">:</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="n">f_timer</span> <span class="o">/</span> <span class="p">((</span><span class="n">psc</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">arr</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">psc</span><span class="p">,</span> <span class="n">arr</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">f_target</span><span class="p">)</span> <span class="o">/</span> <span class="n">f_target</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="k">for</span> <span class="n">ft</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">16e6</span><span class="p">,</span> <span class="mf">84e6</span><span class="p">,</span> <span class="mf">180e6</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1e3</span><span class="p">,</span> <span class="mf">20e3</span><span class="p">,</span> <span class="mi">50</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">ft</span><span class="p">),</span> <span class="n">target</span><span class="p">,</span> <span class="n">timer_cfg</span><span class="p">(</span><span class="n">ft</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
+</code></pre>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<ul>
+<li><code>__HAL_TIM_SET_AUTORELOAD</code>, <code>LL_TIM_SetPrescaler</code>: ghi đúng giá trị PSC/ARR; chúng <strong>không</strong> tính hộ. So kết quả script với giá trị CubeMX sinh ra cho cùng tần số.</li>
+<li>CMSIS-DSP có <code>arm_float_to_q15</code>, <code>arm_mult_q15</code> (saturating). So sánh kết quả và độ chính xác với bản tự viết (Module 12A).</li>
+</ul>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<blockquote>
+<p>Bộ lab chạy được trên PC (spec, test, lời giải): <a href="../../labs/module-01/export/README.html"><code>labs/module-01</code></a>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01.1</td>
+<td>Thư viện bit manipulation (set/clear/toggle/field)</td>
+<td>Unit test pass, kể cả <code>width = 32</code> và <code>pos = 31</code></td>
+</tr>
+<tr>
+<td>01.2</td>
+<td>CLI chuyển đổi Binary/Decimal/Hex, nhận số có dấu</td>
+<td>Đúng với 20 test vector, báo lỗi khi tràn</td>
+</tr>
+<tr>
+<td>01.3</td>
+<td>Thư viện Q15 và Q16.16 (add, sub, mul, div, saturate)</td>
+<td>Sai số ≤ 1 LSB trên 1000 mẫu so với <code>double</code></td>
+</tr>
+<tr>
+<td>01.4</td>
+<td>Script tính PSC/ARR/CCR cho 3 clock × 3 tần số</td>
+<td>Khớp bảng; ghi sai số tần số từng ô</td>
+</tr>
+<tr>
+<td>01.5</td>
+<td>Mô phỏng lấy mẫu sin 1 kHz với f_s = 1.5, 2.5, 10 kHz, vẽ đồ thị</td>
+<td>Chỉ ra aliasing khi f_s &lt; 2 kHz</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Viết hàm đo thời gian trôi qua an toàn khi bộ đếm 32 bit quay vòng; chứng minh bằng test tại biên 0xFFFFFFFF.</li>
+<li>Tính độ phân giải hiệu dụng (ENOB) của một chuỗi dữ liệu ADC giả lập có nhiễu Gauss σ = 2 LSB, rồi kiểm tra oversampling 16× tăng được bao nhiêu bit.</li>
+<li>Cài đặt CRC-8 bằng bitwise rồi bằng bảng tra; so sánh số lệnh.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích bù hai, Nyquist, LSB của ADC</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự viết thư viện bit và fixed-point</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm ra lỗi tràn/promotion trong đoạn code cho trước</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Thư viện có API, test, tài liệu, dùng lại được ở module sau</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Giá trị <code>int8_t</code> của <code>0xC3</code>?</em> <code>0xC3 = 1100_0011</code>; −128 + 64 + 2 + 1 = −61.</li>
+<li><em>Vì sao <code>-1 &lt; 1u</code> là false?</em> So sánh <code>int</code> với <code>unsigned</code> chuyển <code>int</code> thành unsigned: <code>-1</code> thành <code>0xFFFFFFFF</code> &gt; 1.</li>
+<li><em>Với f_timer = 72 MHz, muốn PWM 10 kHz và ≥ 1000 mức duty. PSC và ARR?</em> PSC = 0, <code>ARR + 1 = 72e6 / 10e3 = 7200</code> → ARR = 7199, 7200 mức ✓.</li>
+<li><em><code>q15_mul(0x8000, 0x8000)</code> ra gì nếu không bão hòa?</em> <code>2^30 &gt;&gt; 15 = 32768</code> → ép sang <code>int16_t</code> thành −32768 (sai dấu); có bão hòa cho 32767.</li>
+<li><em>ADC 12 bit Vref 3.3 V cho mã 2048. Điện áp xấp xỉ?</em> <code>2048 · 3.3 / 4096 = 1.65 V</code> (± ½ LSB ≈ 0.4 mV).</li>
+<li><em>Vì sao <code>(uint32_t)(now - start) &gt;= timeout</code> đúng cả khi <code>now</code> quay vòng?</em> Phép trừ không dấu là modulo 2^32, cho đúng khoảng thời gian trôi qua miễn là khoảng đó &lt; 2^31 ms.</li>
+</ol>
+
+</body>
+</html>

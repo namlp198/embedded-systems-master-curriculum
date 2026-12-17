@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 04. Analog Electronics &amp; Sensors</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-04-analog-electronics--sensors">Module 04. Analog Electronics &amp; Sensors</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~30 giờ · <strong>Tiên quyết:</strong> Module 03</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> mạch signal conditioning cho một cảm biến, có tính toán, mô phỏng (LTspice/ngspice, tùy chọn) và số đo nhiễu trước/sau lọc.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Tính được tần số cắt RC và kiểm chứng bằng đo (sai số ≤ 15%).</li>
+<li>Mạch chia áp/khuếch đại đưa tín hiệu cảm biến vào đúng dải 0–3.3 V của ADC.</li>
+<li>Báo cáo nhiễu: σ (LSB) trước và sau lọc, trên ≥ 1000 mẫu.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Thiết kế chia áp, bộ lọc RC bậc 1 và bộ khuếch đại op-amp cơ bản.</li>
+<li>Hiểu comparator, voltage reference.</li>
+<li>Đọc datasheet cảm biến: độ chính xác, offset, độ nhạy, nhiễu, băng thông.</li>
+<li>Chọn cách giao tiếp (analog, I2C, SPI) cho từng loại cảm biến.</li>
+<li>Đo dòng bằng điện trở shunt.</li>
+<li>Phân tích nhiễu và độ phân giải hiệu dụng.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 03 (Ohm, RC, logic), Module 01 (thống kê cơ bản, lượng tử hóa).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-chia-áp-và-trở-kháng">3.1. Chia áp và trở kháng</h3>
+<p>Chia áp <code>Vout = Vin·R2/(R1+R2)</code> chỉ đúng khi tải có trở kháng ≫ R2. ADC của STM32 cần nguồn tín hiệu có trở kháng thấp (datasheet: R_AIN tối đa theo thời gian lấy mẫu); nếu cao phải tăng sampling time hoặc thêm buffer op-amp.</p>
+<p><strong>Tại sao ADC cần nguồn trở kháng thấp.</strong> Khi lấy mẫu, ADC nối tụ lấy mẫu <code>C_ADC</code> (khoảng 4 pF trên F4) với chân vào qua một điện trở nội <code>R_ADC</code> (vài kΩ) trong <em>thời gian lấy mẫu</em> <code>T_s</code>. Tụ phải nạp gần đủ (sai số &lt; ½ LSB) trước khi bị ngắt ra. Nguồn có điện trở <code>R_AIN</code> làm quá trình chậm hơn: <code>R_AIN + R_ADC ≤ T_s / (f_ADC · C_ADC · ln 2^(N+2))</code>. Với ADC 12 bit, <code>f_ADC = 22.5 MHz</code>, <code>C_ADC = 4 pF</code>, <code>R_ADC = 6 kΩ</code> (số ví dụ; đối chiếu datasheet F446 của bạn) và <code>T_s</code> tính theo số chu kỳ ADC:</p>
+<table>
+<thead>
+<tr>
+<th>Sampling time (chu kỳ)</th>
+<th>R nguồn tối đa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>không đạt (âm; ngay cả nguồn lý tưởng cũng không nạp kịp)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>≈ 11 kΩ</td>
+</tr>
+<tr>
+<td>56</td>
+<td>≈ 58 kΩ</td>
+</tr>
+<tr>
+<td>144</td>
+<td>≈ 159 kΩ</td>
+</tr>
+<tr>
+<td>480</td>
+<td>≈ 544 kΩ</td>
+</tr>
+</tbody>
+</table>
+<p>Bài học: chia áp 10 kΩ + 10 kΩ (nguồn tương đương 5 kΩ) cần ≥ 15 chu kỳ; nguồn cao trở như NTC 100 kΩ cần ≥ 144 chu kỳ hoặc một op-amp đệm. Kết quả sai không báo lỗi: mã ADC chỉ bị kéo về mẫu trước (nhiễu chéo kênh khi quét nhiều kênh).</p>
+<p><strong>Mẹo đã dùng rộng rãi:</strong> thêm tụ 10–100 nF từ chân ADC xuống GND (kết hợp điện trở nguồn tạo bộ lọc RC). Tụ lớn hơn <code>C_ADC</code> hàng nghìn lần nên đóng vai &quot;bể điện tích&quot;: mỗi lần lấy mẫu chỉ lấy đi một phần rất nhỏ (<code>4 pF/10 nF = 0.04%</code>) và điện áp tụ hầu như không đổi.</p>
+<p><strong>Tải của chia áp.</strong> Chia áp <code>R1 = R2 = 10 kΩ</code> có nguồn tương đương 5 kΩ và dòng tĩnh 0.17 mA; muốn tiết kiệm pin phải tăng điện trở, nhưng điều đó lại làm nguồn cao trở. Đánh đổi này luôn xuất hiện: giải bằng đệm op-amp.</p>
+<h3 id="32-bộ-lọc-rc">3.2. Bộ lọc RC</h3>
+<ul>
+<li>Thông thấp: <code>f_c = 1 / (2π·R·C)</code>; suy hao −20 dB/decade.</li>
+<li>Thông cao: cùng công thức, hoán đổi R và C.</li>
+<li>Anti-aliasing: lọc trước ADC với <code>f_c ≤ f_s / 2</code> (thực tế thấp hơn nhiều vì bộ lọc bậc 1 dốc chậm).</li>
+<li>Bộ lọc <strong>chủ động</strong> (op-amp, Sallen-Key) dốc hơn (−40 dB/decade bậc 2), có khuếch đại; bộ lọc <strong>thụ động</strong> đơn giản, không khuếch đại.</li>
+</ul>
+<p><strong>Từ mạch đến công thức.</strong> Bộ lọc RC thông thấp là chia áp giữa <code>R</code> và trở kháng tụ <code>1/(jωC)</code>: <code>H(jω) = 1/(1 + jωRC)</code>. Biên độ <code>|H| = 1/√(1 + (f/f_c)²)</code>, pha <code>−arctan(f/f_c)</code>. Tại <code>f = f_c</code>: <code>|H| = 0.707</code> (−3 dB), pha −45°; tại <code>10·f_c</code>: −20 dB; tại <code>100·f_c</code>: −40 dB (suy hao 20 dB mỗi decade). Ví dụ <code>R = 10 kΩ, C = 100 nF</code>: <code>f_c = 159 Hz</code>. Trong miền thời gian đó là đáp ứng bước theo hằng số <code>τ = RC = 1 ms</code> (<code>f_c = 1/(2πτ)</code>).</p>
+<p><strong>Lọc chống alias: con số thực tế.</strong> Với <code>f_s = 10 kHz</code> và yêu cầu suy hao 40 dB ở <code>f_s/2 = 5 kHz</code> (để nhiễu ngoài băng bị nén xuống 1%), RC bậc 1 buộc <code>f_c ≈ 50 Hz</code>, tức chỉ giữ tín hiệu tới vài chục Hz. Nếu cần băng thông rộng hơn thì (1) lấy mẫu nhanh hơn rồi lọc/decimate bằng số, hoặc (2) dùng bộ lọc bậc cao hơn. Hai RC bậc 1 <em>đệm</em> nối tiếp cho suy hao gấp đôi theo dB; bậc 2 như vậy cho phép <code>f_c</code> lớn hơn hơn 10 lần ở cùng yêu cầu. RC thụ động nối tiếp không đệm sẽ &quot;tải&quot; lẫn nhau, hệ số không chính xác bằng tính tay.</p>
+<p><strong>Lọc chủ động (Sallen-Key).</strong> Một op-amp + 2R + 2C cho bộ lọc bậc 2 (−40 dB/decade) với độ lợi 1; chọn tỉ số tụ để có đáp ứng mong muốn. Butterworth (phẳng nhất trong băng thông): <code>Q = 1/√2</code>, thỏa <code>R1 = R2 = R</code>, <code>C1 = 2·C2</code> với <code>C1</code> là tụ hồi tiếp và <code>f_c = 1/(2πR√(C1C2))</code>. Với <code>f_c = 1 kHz</code> và <code>R = 10 kΩ</code>: <code>C2 ≈ 11.25 nF</code>, <code>C1 ≈ 22.5 nF</code>. Dùng giá trị chuẩn gần nhất (C1 = 22 nF, C2 = 10 nF → <code>f_c ≈ 1.07 kHz, Q ≈ 0.74</code>); dung sai tụ ±5–10% làm dịch f_c và Q, nên dùng C0G/NP0 hoặc X7R 5% cho lọc chính xác. <code>Q</code> quá cao gây quá xung (peaking) gần f_c.</p>
+<p><strong>Lọc số tương đương.</strong> Phép lọc <code>y[n] = y[n−1] + α(x[n] − y[n−1])</code> với <code>α = 1 − e^(−2π·f_c/f_s)</code> có đáp ứng bước 63% sau <code>τ</code> mẫu, giống hệt RC (xem <code>labs/module-04</code>). Dùng khi muốn lọc thêm sau ADC mà không thêm linh kiện.</p>
+<h3 id="33-op-amp">3.3. Op-amp</h3>
+<p>Với phản hồi âm và op-amp lý tưởng, hai đầu vào cùng điện thế:</p>
+<ul>
+<li>Buffer (follower): gain = 1, trở kháng vào cao, ra thấp.</li>
+<li>Không đảo: <code>G = 1 + Rf/Rg</code>.</li>
+<li>Đảo: <code>G = -Rf/Rin</code>.</li>
+<li>Cộng/trừ, bộ chuyển dòng-áp.</li>
+</ul>
+<p>Thực tế: nguồn đơn 3.3 V cần op-amp rail-to-rail; có offset, GBW (độ lợi–băng thông) giới hạn, ngõ ra không chạm sát rail.</p>
+<p><strong>Suy ra độ lợi từ &quot;hai đầu vào cùng điện thế&quot;.</strong> Phản hồi âm làm op-amp tự điều chỉnh ngõ ra sao cho <code>V+ = V−</code> (ngắn mạch ảo); dòng vào op-amp lý tưởng bằng 0. <em>Không đảo:</em> <code>V− = Vout·Rg/(Rf + Rg) = Vin</code> → <code>G = 1 + Rf/Rg</code>. <em>Đảo:</em> dòng qua <code>Rin</code> bằng dòng qua <code>Rf</code> (vì nút <code>V− = 0</code>), nên <code>Vout = −Vin·Rf/Rin</code>.</p>
+<p><strong>Ví dụ thiết kế:</strong> cảm biến 0–100 mV cần ra 0–3 V. <code>G ≈ 30</code>: <code>Rf/Rg = 29</code>. Chọn E24 <code>Rg = 1 kΩ</code>, <code>Rf = 27 kΩ</code> → <code>G = 28</code> → đỉnh 2.8 V (có biên an toàn, không chạm rail 3.3 V). Điện trở 1% làm sai số độ lợi cỡ ±1%; muốn tốt hơn dùng 0.1% hoặc hiệu chuẩn bằng phần mềm (Lab 04.4, hai điểm).</p>
+<p><strong>Giới hạn thật của op-amp:</strong></p>
+<ul>
+<li><strong>GBW</strong> (tích độ lợi–băng thông): băng thông mạch ≈ <code>GBW / G</code>. Op-amp 1 MHz với <code>G = 28</code> chỉ còn 36 kHz. Chọn GBW ≥ 10×(G·f_signal).</li>
+<li><strong>Offset <code>V_os</code></strong> cũng bị khuếch đại: 1 mV × 28 = 28 mV ≈ 35 LSB của ADC 12 bit. Cảm biến tín hiệu nhỏ cần op-amp zero-drift hoặc hiệu chuẩn offset.</li>
+<li><strong>Rail-to-rail:</strong> nguồn đơn 3.3 V nên chọn loại RRIO (cả vào và ra); ngõ ra &quot;không chạm sát rail&quot; nghĩa là chỉ tới ~20–50 mV từ rail; thiết kế để tín hiệu nằm trong 0.1–3.2 V.</li>
+<li><strong>Tải điện dung:</strong> tải là dây dài/tụ lớn có thể làm op-amp dao động; thêm điện trở nối tiếp 20–100 Ω ở ngõ ra.</li>
+<li><strong>Dòng bias và trở kháng vào:</strong> op-amp CMOS có dòng vào pA, phù hợp cảm biến cao trở; op-amp BJT có dòng bias lớn hơn.</li>
+</ul>
+<p><strong>Nguồn đơn và mức offset.</strong> Với tín hiệu hai cực (±) trên nguồn 3.3 V, đặt mức tham chiếu giữa dải bằng chia áp đệm (1.65 V) và cộng tín hiệu lên đó: <code>Vout = G·Vin + 1.65 V</code>. Đây là bài toán <code>linear_map</code> trong lab: tìm gain và offset để ánh xạ dải cảm biến vào 0.1–3.2 V.</p>
+<h3 id="34-comparator-và-voltage-reference">3.4. Comparator và voltage reference</h3>
+<ul>
+<li>Comparator so sánh hai áp, ra mức logic; thêm hysteresis (Schmitt) chống rung.</li>
+<li>ADC đo <strong>tỉ lệ</strong> với Vref: nhiễu và sai số Vref đi thẳng vào kết quả. Dùng <code>VREFINT</code> hoặc reference ngoài (LM4040, REF3025) khi cần độ chính xác tuyệt đối.</li>
+</ul>
+<p><strong>Comparator và hysteresis.</strong> Comparator so <code>V+</code> với <code>V−</code>, ngõ ra gần rail. Không có hysteresis, tín hiệu chậm có nhiễu quanh ngưỡng làm ngõ ra rung. Phản hồi dương qua <code>Rf</code> tạo hai ngưỡng. Với dạng không đảo (tham chiếu <code>Vr</code> ở ngõ vào đảo, tín hiệu qua <code>R1</code> vào chân +, <code>Rf</code> từ ngõ ra về chân +): <code>V_H = Vr·(R1 + Rf)/Rf − Vol·R1/Rf</code> và <code>V_L = Vr·(R1 + Rf)/Rf − Voh·R1/Rf</code>. Ví dụ <code>Vr = 1.65 V</code>, <code>R1 = 10 kΩ</code>, <code>Rf = 100 kΩ</code>, <code>Voh = 3.3 V</code>, <code>Vol = 0</code>: <code>V_H = 1.815 V</code>, <code>V_L = 1.485 V</code>, hysteresis 0.33 V. Ngõ vào Schmitt trên chân GPIO STM32 (có hysteresis nội) cũng vận hành tương tự nhưng cố định và nhỏ.</p>
+<p><strong>ADC đo tỉ lệ.</strong> Mã ADC <code>= Vin/Vref · 2^N</code>. Nếu <code>Vref = VDDA</code> (nguồn 3.3 V) dao động 1% thì mọi giá trị đo trôi 1% nếu cảm biến cấp nguồn từ nguồn khác; nhưng nếu cảm biến cấp từ <em>cùng nguồn</em> với Vref (mạch ratiometric như cầu điện trở, biến trở, ACS712 cấp từ nguồn chung) thì sai số triệt tiêu. Khi cần tuyệt đối: dùng tham chiếu ngoài (LM4040, REF3025), hoặc đo <code>VREFINT</code> (tham chiếu bandgap nội ~1.2 V, có giá trị hiệu chuẩn nhà máy trong vùng bộ nhớ hệ thống) để suy ra VDDA thực: <code>VDDA = 3.3 V · VREFINT_CAL / VREFINT_DATA</code> (xem RM0390 để biết địa chỉ chính xác). Tham chiếu ngoài chất lượng cao chủ yếu có giá trị khi ADC ≥ 12 bit và nhiễu nguồn lớn hơn vài LSB.</p>
+<h3 id="35-đặc-tính-cảm-biến">3.5. Đặc tính cảm biến</h3>
+<table>
+<thead>
+<tr>
+<th>Thuộc tính</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Độ nhạy (sensitivity)</td>
+<td>Thay đổi ngõ ra / thay đổi đại lượng đo (mV/°C, mV/g)</td>
+</tr>
+<tr>
+<td>Offset</td>
+<td>Ngõ ra khi đại lượng đo = 0</td>
+</tr>
+<tr>
+<td>Độ phi tuyến</td>
+<td>Lệch so với đường thẳng lý tưởng</td>
+</tr>
+<tr>
+<td>Độ phân giải, độ chính xác</td>
+<td>Khác nhau: phân giải là bước nhỏ nhất, chính xác là sai lệch so với giá trị thật</td>
+</tr>
+<tr>
+<td>Băng thông, thời gian đáp ứng</td>
+<td>Quyết định tần số lấy mẫu cần thiết</td>
+</tr>
+<tr>
+<td>Trôi (drift)</td>
+<td>Thay đổi theo nhiệt độ và thời gian</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Phân biệt bốn thuật ngữ hay bị lẫn.</strong></p>
+<ul>
+<li><em>Độ phân giải</em>: bước nhỏ nhất ADC hoặc cảm biến phân biệt được. <em>Độ chính xác</em>: sai lệch so với giá trị thật. Có thể có độ phân giải cao nhưng kém chính xác. Ví dụ LM35 (10 mV/°C) với ADC 12 bit/3.3 V: LSB = 0.806 mV = 0.08 °C, nhưng LM35 chỉ chính xác ±0.5 °C. Hiển thị &quot;25.37 °C&quot; là vô nghĩa nếu sai số ±0.5.</li>
+<li><em>Độ lặp lại</em> (nhiễu ngắn hạn) khác <em>độ chính xác</em> (sai số hệ thống). Trung bình khắc phục độ lặp lại nhưng không sửa sai lệch cố định.</li>
+<li><em>Offset và gain error</em> là hai tham số của đường thẳng <code>y = G·x + b</code>; sửa bằng hiệu chuẩn hai điểm: đo tại hai giá trị chuẩn rồi giải G và b. Kiểm tra bằng điểm thứ ba để thấy phi tuyến.</li>
+<li><em>Drift:</em> thay đổi theo nhiệt độ và tuổi thọ; quyết định chu kỳ hiệu chuẩn lại.</li>
+</ul>
+<p><strong>Ví dụ NTC 10 kΩ β = 3950 trong chia áp 10 kΩ + NTC (NTC nối GND), 3.3 V:</strong> ở 25 °C <code>Vout = 1.65 V</code>; 0 °C ≈ 2.54 V (R = 33.6 kΩ); 100 °C ≈ 0.22 V (R = 698 Ω). Độ nhạy ở 25 °C ≈ −36.7 mV/°C, tức 1 LSB ≈ 0.022 °C; nhưng độ nhạy giảm mạnh ở hai đầu (đường cong phi tuyến), nên cần công thức β hoặc Steinhart–Hart (<code>labs/module-04</code>) thay vì nội suy tuyến tính. Chọn điện trở cố định bằng R của NTC ở giữa dải cần đo để độ nhạy tối đa.</p>
+<h3 id="36-nhiễu">3.6. Nhiễu</h3>
+<ul>
+<li>Nhiễu nhiệt <code>v_n = sqrt(4·k·T·R·Δf)</code>.</li>
+<li>Nhiễu từ nguồn, ghép từ digital qua mass dùng chung, nhiễu 50/60 Hz.</li>
+<li>Giảm nhiễu: lọc, trung bình, layout (mass analog tách, đường tín hiệu ngắn), vi sai.</li>
+</ul>
+<p><strong>Các nguồn nhiễu và độ lớn so sánh.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nguồn</th>
+<th>Đặc điểm</th>
+<th>Biện pháp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nhiệt (Johnson)</td>
+<td><code>√(4kTRΔf)</code>, phổ phẳng; 10 kΩ, 10 kHz, 300 K → 1.29 µV</td>
+<td>giảm R, giảm băng thông</td>
+</tr>
+<tr>
+<td>Lượng tử</td>
+<td>±½ LSB, ≈ 0.29 LSB rms</td>
+<td>tăng số bit, oversample</td>
+</tr>
+<tr>
+<td>Nguồn cấp / tham chiếu</td>
+<td>gợn từ DC-DC, ADC đo tỉ lệ nên Vref nhiễu đi thẳng vào kết quả</td>
+<td>LDO, lọc LC cho VDDA, tham chiếu riêng</td>
+</tr>
+<tr>
+<td>Ghép từ mạch số</td>
+<td>xung dòng cạnh nhanh qua đất chung</td>
+<td>tách đất analog, layout, giảm tốc cạnh</td>
+</tr>
+<tr>
+<td>50/60 Hz</td>
+<td>điện lưới ghép điện dung/cảm ứng</td>
+<td>lọc, lấy mẫu đồng bộ 50 Hz, che chắn, vi sai</td>
+</tr>
+</tbody>
+</table>
+<p>Nhiễu nhiệt 1.29 µV so với LSB 806 µV là nhỏ hơn ba bậc; nên với mạch vài chục kΩ ở băng thông kHz, nhiễu nhiệt của điện trở <strong>không</strong> là vấn đề. Nhiễu thực của ADC sau lắp mạch thường vài LSB, đến từ nguồn và layout. Vì vậy: <em>đo trước khi tối ưu</em>.</p>
+<p><strong>Nhiễu và ENOB.</strong> Nhiễu lượng tử lý tưởng có <code>σ = 1/√12 ≈ 0.29 LSB</code>. Nếu đo được <code>σ</code> (LSB) tổng, <code>ENOB = N − log2(σ·√12)</code>: <code>σ = 1 LSB</code> ở ADC 12 bit → ENOB 10.2 bit; <code>σ = 4 LSB</code> → 8.2 bit. Trung bình <code>M</code> mẫu nhiễu trắng độc lập giảm <code>σ</code> đi <code>√M</code> lần, thêm <code>½·log2(M)</code> bit: 16 mẫu → +2 bit. Giới hạn: cần nhiễu ≳ 1 LSB để làm &quot;dither&quot; (nếu nhiễu nhỏ hơn thì mọi mẫu giống nhau, trung bình vô ích), và nhiễu phải độc lập; hum 50 Hz và trôi nhiệt thì không.</p>
+<p><strong>Phép đo &quot;nhiễu trước và sau lọc&quot; đúng cách.</strong> Thu ≥ 1000 mẫu đầu vào cố định (nối chân vào nguồn ổn định, không tín hiệu), tính <code>σ</code>, <code>pk-pk</code>, histogram, rồi lặp lại sau khi thêm lọc RC hoặc lọc số. Báo cáo cùng <em>điều kiện</em> (tốc độ lấy mẫu, sampling time, nguồn). <code>σ</code> giảm đúng bằng tỉ lệ băng thông nhiễu giảm; nếu không giảm thì nhiễu nằm trong băng thông của bộ lọc (hum, trôi).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-các-loại-cảm-biến">4.1. Các loại cảm biến</h3>
+<table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Ví dụ</th>
+<th>Giao tiếp phổ biến</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nhiệt độ</td>
+<td>NTC (chia áp), PT100 (cầu/ADC chuyên dụng), thermocouple (MAX31855), LM35</td>
+<td>Analog, SPI, I2C</td>
+</tr>
+<tr>
+<td>Áp suất</td>
+<td>Cầu Wheatstone + khuếch đại, BMP280</td>
+<td>Analog, I2C/SPI</td>
+</tr>
+<tr>
+<td>Dòng</td>
+<td>Shunt + khuếch đại, ACS712 (Hall)</td>
+<td>Analog</td>
+</tr>
+<tr>
+<td>Điện áp</td>
+<td>Chia áp, INA219</td>
+<td>I2C</td>
+</tr>
+<tr>
+<td>Vị trí / Encoder</td>
+<td>Quadrature, AS5600 (từ)</td>
+<td>Pulse, I2C</td>
+</tr>
+<tr>
+<td>IMU</td>
+<td>MPU-6050/6500, ICM-42688, BMI270</td>
+<td>I2C/SPI</td>
+</tr>
+<tr>
+<td>Từ trường</td>
+<td>Hall, magnetometer (QMC5883, LIS3MDL)</td>
+<td>Analog, I2C</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặc điểm từng loại và cách đọc.</strong></p>
+<ul>
+<li><strong>NTC:</strong> rẻ, nhạy, phi tuyến mạnh, đọc bằng chia áp + ADC (Mục 3.5). Tự nóng nếu dòng lớn (giữ dòng &lt; 100 µA).</li>
+<li><strong>LM35 / sensor analog tuyến tính:</strong> 10 mV/°C, nối thẳng ADC (đệm nếu cần); cấp nguồn ≥ 4 V cho dải đầy đủ, nên kiểm tra khi dùng 3.3 V.</li>
+<li><strong>PT100/PT1000:</strong> điện trở bạch kim, 100 Ω ở 0 °C, ≈ 0.385 Ω/°C; rất chính xác và ổn định nhưng tín hiệu nhỏ (ví dụ 1 mA chỉ cho 0.385 mV/°C) nên dùng nguồn dòng + khuếch đại hoặc IC chuyên dụng (MAX31865), đo 3–4 dây để loại điện trở dây.</li>
+<li><strong>Thermocouple:</strong> tạo ~40 µV/°C (loại K), đo <em>chênh lệch</em> giữa đầu nóng và đầu lạnh nên cần bù nhiệt độ mối lạnh; dùng IC (MAX31855) đã tích hợp.</li>
+<li><strong>Cầu Wheatstone (áp suất, load cell):</strong> ngõ ra vi sai cỡ mV/V; cần khuếch đại vi sai/instrumentation amp hoặc ADC 24 bit (HX711).</li>
+<li><strong>Hall (ACS712):</strong> ngõ ra ratiometric quanh Vcc/2 (ở 5 V: 2.5 V ± độ nhạy × dòng); nếu cấp 5 V thì ngõ ra tới 5 V, phải chia áp trước chân 3.3 V (và độ nhạy giảm theo tỉ lệ chia).</li>
+<li><strong>Digital (I2C/SPI):</strong> BMP280, IMU, INA219 đã chứa ADC và hiệu chuẩn; vấn đề chuyển sang giao thức và thời gian (Module 13).</li>
+</ul>
+<p><strong>Chọn analog hay digital?</strong> Analog: tức thời, đơn giản, nhưng nhạy nhiễu, tốn chân ADC, cần tự hiệu chuẩn. Digital: chống nhiễu tốt hơn, hiệu chuẩn sẵn, nhiều cảm biến cùng bus; đổi lại tốc độ lấy mẫu giới hạn bởi bus và cần driver.</p>
+<h3 id="42-đo-dòng-bằng-shunt">4.2. Đo dòng bằng shunt</h3>
+<p><code>V_shunt = I·R_shunt</code>. Chọn R sao cho V_shunt ở dòng tối đa ≈ vài chục mV (low-side, rồi khuếch đại) hoặc dùng current-sense amplifier (INA180/INA240) cho high-side. Công suất tỏa <code>P = I²R</code> phải thấp hơn định mức, kèm tính dải đo và độ phân giải: <code>I_LSB = LSB_ADC / (G·R_shunt)</code>.</p>
+<p><strong>Ví dụ thiết kế đo 0–1 A.</strong> Muốn <code>V_shunt ≈ 100 mV</code> ở 1 A → <code>R = 0.1 Ω</code>, công suất <code>P = I²R = 0.1 W</code> (chọn điện trở 0.25–0.5 W, dung sai 1%, hệ số nhiệt thấp, chân Kelvin nếu có). Khuếch đại <code>G = 20</code> đưa 100 mV thành 2 V trong dải ADC. Phân giải dòng <code>I_LSB = 0.806 mV/(20·0.1 Ω) = 0.4 mA</code>. Nhưng sai số offset op-amp <code>V_os = 1 mV</code> tương ứng <code>1 mV/0.1 Ω = 10 mA</code> sai số dòng đầu vào, chiếm 1% toàn thang; nên với dòng nhỏ cần shunt lớn hơn hoặc op-amp zero-drift/IC chuyên dụng (INA180/INA240). Đánh đổi chính: shunt lớn → tín hiệu lớn, ít nhiễu tương đối, nhưng sụt áp (tải mất điện áp) và nóng nhiều hơn.</p>
+<p><strong>Low-side hay high-side.</strong> <em>Low-side:</em> shunt giữa tải và GND, ngõ ra đo so với GND; đơn giản, nhưng đẩy mức GND của tải lên <code>I·R</code> (có thể phá tín hiệu chung với phần còn lại) và không phát hiện ngắn mạch tới GND. <em>High-side:</em> shunt giữa nguồn và tải, đo vi sai ở điện áp cao; cần current-sense amplifier chịu điện áp chung (common-mode) cao; không làm lệch GND tải.</p>
+<p><strong>Hiệu chuẩn.</strong> Đo hai dòng chuẩn bằng ampe kế (ví dụ 0.1 A và 1 A), tính gain và offset thực tế; sai số ≤ 5% so với ampe kế (tiêu chí Lab 04.3) đạt được chủ yếu nhờ hiệu chuẩn, vì điện trở shunt, độ lợi và offset đều sai lệch.</p>
+<h3 id="43-imu">4.3. IMU</h3>
+<p>Gia tốc kế đo gia tốc + trọng lực; con quay đo vận tốc góc, tích phân sinh trôi góc (drift); từ kế sửa góc yaw. Cần calibration offset, scale, hiệu chỉnh nhiệt, và hợp nhất (complementary/Madgwick/Kalman, Module 12A).</p>
+<p><strong>Ví dụ sai số của con quay.</strong> Gyro có <em>bias</em> (offset khi đứng yên) 0.5 °/s (điển hình cho MEMS giá rẻ chưa hiệu chuẩn). Tích phân vận tốc góc thành góc: sau 60 s sai số 30°, và tiếp tục tăng tuyến tính (drift); hiệu chuẩn bias lúc khởi động (trung bình vài trăm mẫu khi đứng yên) giảm được nhưng không triệt tiêu vì bias đổi theo nhiệt độ.</p>
+<p><strong>Gia tốc kế ngược lại:</strong> góc nghiêng <code>roll = atan2(ay, az)</code> không trôi, nhưng chứa nhiễu và bị ảnh hưởng gia tốc chuyển động (rung, tăng tốc), nên chỉ đáng tin khi vật gần đứng yên. Vì thế <strong>hợp nhất cảm biến</strong>: lọc bù (complementary) <code>θ = α·(θ + ω·dt) + (1 − α)·θ_acc</code> với <code>α ≈ 0.98</code> dùng gyro cho động học nhanh và gia tốc kế cho giá trị trung bình dài hạn (Module 12A). Từ kế sửa yaw nhưng nhạy với sắt từ và dòng điện gần đó.</p>
+<p><strong>Hiệu chuẩn tối thiểu:</strong> offset gia tốc kế bằng sáu tư thế (mỗi trục hướng lên và xuống: đọc ≈ ±1 g, nửa hiệu là offset, nửa tổng là độ nhạy); bias gyro khi đứng yên. Chọn tốc độ dữ liệu (ODR), dải đo (±2/4/8 g, ±250–2000 °/s) và bộ lọc số trong IC theo băng thông cần; dải rộng hơn thì độ phân giải LSB lớn hơn.</p>
+<h3 id="44-encoder">4.4. Encoder</h3>
+<p>Quadrature A/B cho hướng và số xung; độ phân giải ×4 khi đếm cả hai kênh, cả hai cạnh. Index (Z) để tham chiếu.</p>
+<p><strong>Tính độ phân giải và tốc độ tối đa.</strong> Encoder 600 xung/vòng/kênh (PPR); đếm ×4 → 2400 đếm/vòng → 0.15°/đếm. Một động cơ 3000 vòng/phút = 50 vòng/s → 120 000 đếm/s, tức tần số đếm 120 kHz. Chế độ timer encoder của STM32 (Module 11) xử lý tới hàng MHz bằng phần cứng; đọc bằng ngắt GPIO từng cạnh thì CPU sẽ quá tải ở tốc độ này.</p>
+<p><strong>Giải mã.</strong> Hai kênh A, B lệch pha 90°. Chuỗi trạng thái <code>(A,B)</code> thuận: 00 → 10 → 11 → 01 → 00; ngược: 00 → 01 → 11 → 10. Bảng chuyển trạng thái cho +1, −1, 0 hoặc lỗi (cả hai bit đổi cùng lúc, tức bỏ mất một bước vì lấy mẫu chậm). <code>labs/module-04/reference/src/quad.c</code> thực hiện đúng bảng này (và đã có test cho cả 16 chuyển trạng thái, rung quanh một cạnh, và tràn số 32 bit).</p>
+<p><strong>Giao tiếp với STM32.</strong> Encoder có ngõ ra open-collector thường kéo lên 5 V qua điện trở. Chân STM32 3.3 V: kéo lên 3.3 V (không phải 5 V) cho cảm biến open-collector là đủ, vì nó chỉ kéo xuống; nếu push-pull 5 V thì chia áp hoặc dùng chân FT. Dây dài: thêm lọc RC nhỏ + Schmitt (hoặc bộ lọc số trong timer <code>ICxF</code>), và dùng ngõ ra vi sai (RS-422) khi cáp dài; xung chỉ mục Z để tham chiếu vị trí tuyệt đối mỗi vòng.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Module này chủ yếu phần điện tử. Chuẩn bị cho Module 12:</p>
+<ul>
+<li>Chọn chân ADC (ví dụ PA0 = ADC1_IN0 trên F446), Vref+ = 3.3 V (VDDA).</li>
+<li>Ước tính tần số lấy mẫu <code>f_s ≥ 2·f_max</code> và R_AIN cho sampling time.</li>
+</ul>
+<p><strong>Chọn tần số lấy mẫu và sampling time.</strong> <code>f_s ≥ 2·f_max</code> là giới hạn lý thuyết; thực tế dùng 5–10 lần <code>f_max</code> để lọc anti-alias đơn giản đủ dùng. Ngoài ra thời gian một lần chuyển đổi = <code>(sampling cycles + 12 cycles) / f_ADC</code> (với 12 bit); <code>T_s</code> chọn theo bảng R nguồn ở 3.1. Ví dụ <code>f_ADC = 22.5 MHz</code>, 144 chu kỳ lấy mẫu: <code>(144 + 12)/22.5 MHz = 6.9 µs</code>, tối đa ~144 ksps, dư cho tín hiệu vài kHz. Nối VDDA qua lọc LC hoặc ferrite + tụ 1 µF/100 nF để cách ly nhiễu số.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Chưa viết driver ADC. Viết script Python phân tích dữ liệu ADC thu bằng UART/CSV:</p>
+<blockquote>
+<p>Đoạn dưới cần <code>numpy</code> (chưa chắc có sẵn); bản chỉ dùng thư viện chuẩn, có test, là <code>labs/module-04/reference/tools/adc_analysis.py</code>.</p>
+</blockquote>
+<pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">"adc_raw.csv"</span><span class="p">)</span>              <span class="c1"># mã ADC 12 bit</span>
+<span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean=</span><span class="si">{</span><span class="n">mu</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> LSB  sigma=</span><span class="si">{</span><span class="n">sigma</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> LSB  pk-pk=</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"ENOB ≈"</span><span class="p">,</span> <span class="mi">12</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="n">sigma</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">12</span><span class="p">)))</span>   <span class="c1"># xấp xỉ khi nhiễu là Gauss</span>
+</code></pre>
+<p>Phiên bản dùng numpy trên chỉ chạy nếu cài numpy; bản chỉ cần thư viện chuẩn (<code>statistics</code>, <code>math</code>), có test, nằm ở <code>labs/module-04/reference/tools/adc_analysis.py</code> với <code>stats</code>, <code>enob</code>, <code>histogram_codes</code>, <code>block_average</code>, bộ lọc số.</p>
+<p>Vài lưu ý khi đọc kết quả: dùng <code>ddof=1</code> (độ lệch chuẩn mẫu); <code>ENOB</code> tính từ σ chỉ đúng khi nhiễu gần Gauss và trung bình đúng; histogram nhiều đỉnh hoặc lệch cho thấy nhiễu có hài tuần hoàn (ví dụ 50 Hz) hay mã bị mất (DNL).</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Chưa áp dụng. Chuẩn bị: đọc phần &quot;ADC characteristics&quot; trong datasheet F446 và ghi lại R_AIN, C_ADC, thời gian lấy mẫu tối thiểu theo R nguồn.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<blockquote>
+<p>Bộ lab chạy được trên PC (tính toán, phân tích nhiễu, giải mã encoder, có test): <a href="../../labs/module-04/export/README.html"><code>labs/module-04</code></a>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>04.1</td>
+<td>Đọc cảm biến analog (NTC + chia áp) bằng đồng hồ vạn năng và oscilloscope</td>
+<td>Bảng điện áp theo nhiệt độ; công thức tính nhiệt (Steinhart–Hart hoặc β)</td>
+</tr>
+<tr>
+<td>04.2</td>
+<td>Bộ lọc RC thông thấp, đo biên độ theo tần số</td>
+<td>Đồ thị bode đo, f_c đo vs tính</td>
+</tr>
+<tr>
+<td>04.3</td>
+<td>Đo dòng bằng shunt 0.1 Ω + op-amp khuếch đại</td>
+<td>Đo dòng 0–1 A, sai số ≤ 5% so với ampe kế</td>
+</tr>
+<tr>
+<td>04.4</td>
+<td>Mạch chuyển đổi tín hiệu cảm biến vào dải 0–3.3 V</td>
+<td>Tính offset/gain, kiểm tra tại 3 điểm</td>
+</tr>
+<tr>
+<td>04.5</td>
+<td>Thu thập dữ liệu ADC (sau này bằng Module 12) và phân tích nhiễu</td>
+<td>Báo cáo σ, histogram, ENOB</td>
+</tr>
+</tbody>
+</table>
+<p>Lab 04.5 bản đầy đủ (driver ADC tự viết) làm sau Module 12. Muốn làm sớm, có hai cách lấy dữ liệu:</p>
+<ul>
+<li>Firmware ADC + UART sinh bằng CubeMX (chỉ để thu mẫu, chưa cần hiểu driver) in CSV ra cổng COM ảo: phân tích được ADC thật của MCU.</li>
+<li>Xuất CSV từ oscilloscope: dùng để tập phân tích nhiễu của tín hiệu analog. Oscilloscope thường chỉ 8–12 bit và có nhiễu riêng nên kết quả <strong>không</strong> phải ENOB của ADC MCU.</li>
+</ul>
+<p><strong>Gợi ý thực hiện từng lab</strong> (phần tính toán và phân tích có test trong <code>labs/module-04</code>):</p>
+<ul>
+<li><em>04.1 NTC:</em> đo <code>R_NTC</code> bằng đồng hồ ở 3–5 nhiệt độ (nước đá ≈ 0 °C, phòng, nước ấm) cùng nhiệt kế chuẩn; ghi bảng <code>T</code>, <code>R</code>, <code>Vout</code>; dùng <code>ntc_temperature</code> (β) và <code>steinhart_hart_fit</code> (3 điểm) rồi so sai số giữa hai công thức.</li>
+<li><em>04.2 Lọc RC:</em> tạo sóng sin biên độ không đổi, quét 10 Hz–100 kHz (≥ 8 điểm/decade), đo biên độ ra bằng oscilloscope; <code>bode_fc</code> cho <code>f_c</code> từ số đo, sai số so với <code>1/(2πRC)</code> thường ≤ 15% nếu dùng linh kiện 5%; chú ý trở kháng của probe/nguồn sóng làm sai lệch.</li>
+<li><em>04.3 Shunt:</em> đo <code>V_shunt</code> bằng đồng hồ trước khi khuếch đại; tải 10 Ω hoặc dòng đặt sẵn, ampe kế nối tiếp; vẽ dòng đo vs dòng chuẩn tại ≥ 5 điểm và tính sai số lớn nhất.</li>
+<li><em>04.4 Dải 0–3.3 V:</em> dùng <code>linear_map</code> để tính G và offset, chọn R chuẩn, rồi đo ở 3 điểm (min, giữa, max) bằng đồng hồ; đảm bảo ngõ ra không chạm rail op-amp.</li>
+<li><em>04.5 Nhiễu:</em> thu ≥ 1000 mẫu từ ADC với đầu vào cố định; tính <code>σ</code>, <code>pk-pk</code>, <code>ENOB</code>; lặp lại sau khi thêm RC hoặc trung bình 16 mẫu và so (σ giảm xấp xỉ 4 lần với nhiễu độc lập).</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Thiết kế bộ lọc Sallen-Key bậc 2 f_c = 1 kHz, mô phỏng và đo.</li>
+<li>Tính ngân sách sai số cho phép đo nhiệt độ (sai số cảm biến + Vref + ADC + điện trở).</li>
+<li>Thiết kế mạch đọc encoder từ cảm biến 5 V open-collector vào STM32 3.3 V.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích chia áp, RC, op-amp, ngân sách nhiễu</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự thiết kế mạch conditioning cho một cảm biến</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm nguyên nhân sai số/nhiễu trong mạch cho sẵn bằng đo đạc</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Tài liệu mạch đủ để sản xuất lại, kèm ngân sách sai số</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>RC 10 kΩ và 100 nF có <code>f_c</code> bao nhiêu và suy hao bao nhiêu dB ở 1.59 kHz?</em> <code>f_c = 159 Hz</code>; 1.59 kHz = 10·f_c → −20 dB.</li>
+<li><em>Cảm biến 0–50 mV cần ra 0–3 V. Độ lợi?</em> 60; <code>Rf = 59·Rg</code> (ví dụ <code>Rg = 1 kΩ</code>, <code>Rf = 59 kΩ</code> ≈ 56 kΩ + 3 kΩ), cẩn thận offset 1 mV thành 60 mV.</li>
+<li><em>Vì sao ADC đo giá trị sai khi nguồn là NTC 100 kΩ mà sampling time ngắn?</em> Tụ lấy mẫu không nạp đủ qua <code>R_AIN</code>; tăng sampling time hoặc thêm đệm/tụ.</li>
+<li><em>Shunt 50 mΩ, dòng tối đa 4 A. Công suất và V_shunt?</em> <code>V = 0.2 V</code>, <code>P = 16·0.05 = 0.8 W</code>.</li>
+<li><em>Gyro bias 0.2 °/s. Sai số góc sau 5 phút?</em> <code>0.2 · 300 = 60°</code>.</li>
+<li><em>Encoder 1000 PPR, đếm ×4, quay 600 vòng/phút. Tần số đếm?</em> <code>10 vòng/s · 4000 = 40 kHz</code>.</li>
+<li><em>Vì sao trung bình 16 mẫu không giảm được nhiễu hum 50 Hz khi lấy mẫu 1 kHz trong 16 ms?</em> Hum là tương quan và chu kỳ 20 ms; 16 mẫu chỉ phủ phần của chu kỳ nên trung bình không về 0; cần cửa sổ gồm nguyên số chu kỳ hum.</li>
+</ol>
+
+</body>
+</html>

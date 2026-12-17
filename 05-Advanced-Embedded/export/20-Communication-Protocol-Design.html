@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 20. Embedded Communication Protocol Design</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-20-embedded-communication-protocol-design">Module 20. Embedded Communication Protocol Design</h1>
+<blockquote>
+<p><strong>Track:</strong> Advanced · <strong>Thời lượng:</strong> ~30 giờ · <strong>Tiên quyết:</strong> Module 13, 15</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> protocol spec dạng tài liệu; implementation có fuzz test trên host; test chéo giữa UART và CAN.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Spec đủ để người khác viết client độc lập và giao tiếp được (kiểm chứng bằng một bản implementation Python viết theo spec, không xem code C).</li>
+<li>Parser chịu fuzz 10⁷ đầu vào ngẫu nhiên: không crash, không treo, không tràn buffer.</li>
+<li>Cùng một payload chạy được trên UART và CAN (có segmentation); đo goodput và độ trễ mỗi transport.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Thiết kế khung truyền: framing, địa chỉ, message ID, sequence, ACK, timeout, retransmission.</li>
+<li>Chọn kiểm tra lỗi (CRC) và xử lý lỗi/đồng bộ lại.</li>
+<li>Thiết kế versioning và tương thích ngược.</li>
+<li>Chạy cùng protocol trên nhiều transport.</li>
+<li>Viết spec và test (fuzz, test chéo ngôn ngữ).</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 13 (UART, CAN), Module 13B.B (nếu dùng Ethernet), Module 15 (parser, CRC).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-phân-tầng">3.1. Phân tầng</h3>
+<pre><code>Application  : lệnh/ trạng thái (Message ID, payload)
+Session/Reliability : sequence, ACK, retry, flow control   (tùy chọn)
+Framing + Integrity : SOF, LEN, CRC
+Transport    : UART / CAN / Ethernet (UDP/TCP)
+</code></pre>
+<p><strong>Mỗi tầng giải quyết đúng một vấn đề.</strong> Framing trả lời &quot;khung bắt đầu và kết thúc ở đâu?&quot;; integrity trả lời &quot;dữ liệu có nguyên vẹn không?&quot;; reliability trả lời &quot;bên kia có nhận được không?&quot;; application trả lời &quot;nó có nghĩa gì?&quot;. Tách tầng giúp thay transport (UART → CAN → UDP) mà không đụng message, và test từng tầng riêng (parser khung test bằng byte thô, session test bằng mô hình mất gói). Lỗi thiết kế phổ biến là trộn tầng: ví dụ để ID message quyết định cách tách khung, nên khi thêm message mới parser phải sửa.</p>
+<p><strong>Chọn mức tin cậy theo dữ liệu, không theo thói quen.</strong> Telemetry nhiệt độ gửi mỗi 100 ms: mất 1 gói chẳng sao, không cần ACK. Lệnh <code>ESTOP</code>: cần ACK hoặc lặp lại đến khi xác nhận. Trạng thái (<code>STATE</code>) gửi định kỳ có thể không ACK vì gói sau thay thế gói trước. Quy tắc: <em>lệnh thay đổi trạng thái thế giới thật cần xác nhận; dữ liệu định kỳ thì không</em>.</p>
+<h3 id="32-khung-ví-dụ">3.2. Khung ví dụ</h3>
+<pre><code>+--------+--------+--------+--------+---------+-------+
+| SOF    | ID     | LEN    | SEQ    | PAYLOAD | CRC   |
+| 1 byte | 1 byte | 1 byte | 1 byte | 0..N    | 2 byte|
++--------+--------+--------+--------+---------+-------+
+</code></pre>
+<ul>
+<li><code>SOF</code> đánh dấu đầu khung; có thể xuất hiện trong dữ liệu → cần <strong>byte-stuffing/COBS</strong> hoặc dựa vào <code>LEN</code> + <code>CRC</code> để đồng bộ lại.</li>
+<li><code>LEN</code> không vượt <code>MAX_PAYLOAD</code>.</li>
+<li><code>CRC</code> bao phủ từ <code>ID</code> đến hết payload (không gồm SOF).</li>
+<li>Endianness cố định trong spec (khuyến nghị little-endian cho nội bộ, big-endian nếu cần &quot;network order&quot;).</li>
+</ul>
+<p><strong>Ví dụ byte-by-byte (đã chạy và kiểm tra).</strong> Quy ước: <code>SOF = 0x7E</code>, CRC-16/CCITT-FALSE (đa thức <code>0x1021</code>, init <code>0xFFFF</code>, không phản chiếu, xorout 0; giá trị kiểm tra của chuỗi <code>&quot;123456789&quot;</code> là <code>0x29B1</code>), CRC gửi <strong>little-endian</strong> (byte thấp trước). Khung <code>ID=0x10</code>, <code>SEQ=7</code>, payload <code>01 02 03 04</code>:</p>
+<pre><code>7E  10  04  07  01 02 03 04  C3 AA
+SOF ID  LEN SEQ payload      CRC=0xAAC3 (byte thấp C3 trước)
+</code></pre>
+<p>CRC tính trên <code>10 04 07 01 02 03 04</code> (không gồm SOF và không gồm CRC). Đưa ví dụ này vào spec làm test vector: mọi bên cài đặt (C, Python, Rust...) phải sinh đúng 10 byte này.</p>
+<p><strong>Overhead của khung.</strong> Overhead cố định = SOF + ID + LEN + SEQ + CRC(2) = 6 byte. Hiệu suất = payload/(payload + 6): 4 byte → 40%; 16 byte → 72.7%; 32 byte → 84.2%. Với khung ngắn, overhead lớn; chấp nhận được nếu độ tin cậy quan trọng hơn băng thông, hoặc gộp nhiều mẫu vào một khung (<code>SAMPLE_BATCH</code>). Thời gian truyền khung 10 byte (8N1, 10 bit/byte): 0.87 ms ở 115200 baud; 0.11 ms ở 921600 baud, tức tối đa ≈ 9 200 khung/s ở 921600 (mới tính truyền, chưa tính xử lý).</p>
+<p><strong>Vì sao cần LEN giới hạn và timeout giữa byte.</strong> Nếu LEN = 255 do nhiễu mà parser tin, nó sẽ nuốt 255 byte kế tiếp (có thể gồm cả khung hợp lệ). Giới hạn <code>MAX_PAYLOAD</code> (phản ánh RAM) và timeout giữa byte (ví dụ 20 ms ở UART tốc độ vừa) giới hạn tổn thất của một lỗi.</p>
+<h3 id="33-độ-tin-cậy">3.3. Độ tin cậy</h3>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequence number</td>
+<td>Phát hiện mất/trùng/đảo gói</td>
+</tr>
+<tr>
+<td>ACK/NAK</td>
+<td>Xác nhận nhận được</td>
+</tr>
+<tr>
+<td>Timeout + retry</td>
+<td>Gửi lại khi không có ACK; giới hạn số lần</td>
+</tr>
+<tr>
+<td>Flow control</td>
+<td>Tránh tràn buffer bên nhận (window, credit, XON/XOFF)</td>
+</tr>
+<tr>
+<td>Heartbeat</td>
+<td>Phát hiện mất kết nối (Project 09)</td>
+</tr>
+</tbody>
+</table>
+<p>Chọn theo kênh: UART ngắn không ACK được (telemetry mất vài gói chấp nhận); lệnh điều khiển cần ACK; CAN đã có ACK mức bit nhưng không có ACK mức ứng dụng.</p>
+<p><strong>Toán độ tin cậy của retry (đã tính).</strong> Mất gói độc lập với xác suất <code>p</code>, tối đa <code>k</code> lần gửi. Chỉ tính chiều đi: <code>P_thành_công = 1 − p^k</code>: với <code>p = 10%</code>, <code>k = 3</code> → 99.9%; với <code>p = 30%</code>, <code>k = 3</code> → 97.3%, <code>k = 5</code> → 99.757%. Nhưng gói đi <em>và</em> ACK về đều phải đến nơi: xác suất một vòng thành công <code>q = (1−p)²</code>; <code>p = 10%</code>: <code>q = 81%</code>, <code>k = 3</code> → 99.31%, <code>k = 5</code> → 99.98%; <code>p = 30%</code>: <code>q = 49%</code>, <code>k = 3</code> → 86.7%, <code>k = 5</code> → 96.6%. Do đó mục tiêu Lab 20.5 (&quot;mất 10–30% gói vẫn đạt độ tin cậy&quot;) phải <em>chọn rõ số lần retry và định nghĩa độ tin cậy</em>; ở 30% mất mỗi chiều, 3 lần thử chưa đủ nếu yêu cầu 99.9%.</p>
+<p><strong>Mất ACK ≠ mất dữ liệu.</strong> Nếu ACK mất, bên gửi gửi lại <em>cùng</em> <code>SEQ</code>; bên nhận phải nhận ra bản trùng (so với <code>SEQ</code> cuối đã xử lý), <strong>không thực thi lệnh lần hai</strong> nhưng vẫn <em>gửi lại ACK</em>. Lệnh <code>SET_SPEED</code> lặp vô hại, nhưng <code>INCREMENT_COUNTER</code> hay <code>FW_DATA</code> ghi flash thì không: thiết kế lệnh <em>idempotent</em> (đặt giá trị tuyệt đối, không &quot;tăng thêm 1&quot;) giảm lỗi này. <code>SEQ</code> 8 bit quay vòng sau 256; chỉ dùng được với cửa sổ nhỏ (stop-and-wait chỉ cần 1 bit).</p>
+<p><strong>Chọn timeout.</strong> Timeout ≥ thời gian khung + xử lý bên nhận + thời gian ACK + dự phòng; đặt quá ngắn gây gửi lại không cần thiết (thêm tải, tạo bản trùng), quá dài làm chậm phục hồi. Dùng <em>backoff</em> (tăng gấp đôi sau mỗi lần) khi kênh có thể nghẽn, và giới hạn tổng thời gian (watchdog ứng dụng).</p>
+<h3 id="34-crc">3.4. CRC</h3>
+<p>CRC-16/CCITT hoặc MODBUS cho khung ngắn; CRC-32 cho ảnh firmware (Module 19). Khả năng phát hiện lỗi của CRC-16 phụ thuộc đa thức và độ dài khung (xem ghi chú bên dưới). Ghi <strong>biến thể chính xác</strong> (đa thức, init, refin/refout, xorout) trong spec và test vector.</p>
+<p><strong>Lưu ý về khả năng phát hiện lỗi.</strong> Với lỗi ngẫu nhiên &quot;nặng&quot; (khung bị thay bằng rác), xác suất CRC-16 vẫn đúng một cách tình cờ ≈ 2⁻¹⁶ ≈ 1.5×10⁻⁵ trên mỗi khung rác; muốn thấp hơn cần CRC-32 hoặc kiểm tra thêm (LEN hợp lệ, ID hợp lệ, <code>SEQ</code> hợp lý). Khả năng phát hiện lỗi <em>bit đơn/burst ngắn</em> phụ thuộc đa thức và độ dài khung (Hamming distance thay đổi theo chiều dài); tra bảng của đa thức bạn chọn thay vì giả định một con số. Tất cả bên phải đồng ý <em>chính xác</em> biến thể: CRC-16/CCITT-FALSE (init <code>0xFFFF</code>) khác XMODEM (init 0) và khác MODBUS (đa thức phản chiếu <code>0xA001</code>, init <code>0xFFFF</code>, check value <code>&quot;123456789&quot;</code> = <code>0x4B37</code>). Sai một tham số cho kết quả khác hoàn toàn. Test vector <code>&quot;123456789&quot;</code> → <code>0x29B1</code> (CCITT-FALSE) là cách kiểm nhanh nhất.</p>
+<h3 id="35-versioning-và-tương-thích">3.5. Versioning và tương thích</h3>
+<ul>
+<li>Trường <code>PROTO_VER</code> ở handshake hoặc trong header.</li>
+<li>Quy tắc: thêm trường vào <strong>cuối</strong> payload; bên cũ bỏ qua phần thừa (dựa vào <code>LEN</code>); bên mới dùng giá trị mặc định khi thiếu.</li>
+<li>ID message chỉ <strong>thêm</strong>, không tái sử dụng; đánh dấu deprecated.</li>
+<li>Thay đổi phá vỡ → tăng MAJOR, hỗ trợ song song hoặc negotiation.</li>
+</ul>
+<p><strong>Ví dụ tương thích ngược (v1.0 ↔ v1.1).</strong> <code>SET_SPEED</code> v1.0: payload <code>rpm:int16</code> (2 byte). v1.1 thêm <code>ramp_ms:uint16</code> ở <em>cuối</em> → 4 byte. Thiết bị v1.0 nhận khung từ host v1.1: đọc 2 byte đầu, bỏ qua phần thừa (dựa vào <code>LEN</code>) → vẫn chạy (không có ramp). Thiết bị v1.1 nhận từ host v1.0 (<code>LEN = 2</code>): thiếu trường → dùng mặc định <code>ramp_ms = 0</code>. Nếu thay đổi <em>kiểu</em> hoặc <em>thứ tự</em> trường (phá vỡ), phải tăng MAJOR và không được trộn. Quy tắc cứng: <em>không đổi nghĩa của trường đã phát hành; chỉ thêm ở cuối; ID chỉ thêm</em>. Handshake <code>HELLO{proto_major, proto_minor}</code> cho phép hai bên chọn mức chung thấp nhất.</p>
+<h3 id="36-phục-hồi-lỗi">3.6. Phục hồi lỗi</h3>
+<p>Mất đồng bộ: quét lại từ SOF kế tiếp; reset parser sau timeout giữa byte; thống kê lỗi (CRC fail, len fail, timeout, seq gap) để chẩn đoán.</p>
+<p><strong>Thống kê để chẩn đoán.</strong> Duy trì bộ đếm: <code>crc_err</code>, <code>len_err</code>, <code>timeout</code>, <code>seq_gap</code>, <code>dup</code>, <code>resync</code>, <code>rx_overrun</code> (UART). Quan sát tương quan giúp xác định nguyên nhân: nhiều <code>crc_err</code> + <code>resync</code> → nhiễu/baud lệch (kiểm sai số baud Module 13); nhiều <code>seq_gap</code> mà ít <code>crc_err</code> → mất gói do tràn buffer/ngắt chậm; nhiều <code>timeout</code> → đường về hỏng hoặc đối tác treo; <code>rx_overrun</code> → ISR/DMA không kịp. Gửi bộ đếm qua message <code>STATS</code> để đọc từ xa.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-can-không-có-khung-dài">4.1. CAN không có khung dài</h3>
+<p>Frame CAN chỉ 8 byte (64 với CAN FD): để chạy protocol trên CAN dùng ID để mã hóa <code>message ID + nguồn/đích + ưu tiên</code> và thêm <strong>segmentation</strong>. Tham khảo ISO-TP (ISO 15765-2): Single Frame / First Frame / Consecutive Frame / Flow Control. Với J1939/CANopen: có sẵn quy ước ID, cân nhắc dùng chuẩn có sẵn thay vì tự chế khi cần tương thích công nghiệp.</p>
+<p><strong>Số khung ISO-TP cho 20 byte trên CAN cổ điển.</strong> First Frame mang 6 byte dữ liệu (2 byte header: loại + độ dài 12 bit), mỗi Consecutive Frame mang 7 byte (1 byte header: loại + chỉ số 4 bit). 20 byte → 1 FF (6) + 2 CF (7 + 7) = <strong>3 khung</strong>; Flow Control do bên nhận gửi sau FF (cho phép gửi tiếp bao nhiêu khung, khoảng cách tối thiểu giữa các CF). Một khung CAN 8 byte tiêu chuẩn chiếm xấp xỉ 111 bit (chưa tính bit stuffing) ≈ 222 µs ở 500 kbit/s; bus bận bởi các node khác sẽ kéo dài hơn. Tránh gửi gói dài trên bus điều khiển thời gian thực nếu không cần: cân nhắc <em>ưu tiên thấp</em> (ID cao) cho dữ liệu lớn để không chặn khung điều khiển (arbitration: ID thấp thắng).</p>
+<h3 id="42-ethernet">4.2. Ethernet</h3>
+<p>UDP: nhẹ, không đảm bảo, tự thêm sequence/ACK nếu cần; TCP: tin cậy nhưng luồng byte (cần framing độ dài); multicast cho phát hiện thiết bị.</p>
+<h3 id="43-thiết-kế-message">4.3. Thiết kế message</h3>
+<table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command</td>
+<td><code>SET_SPEED</code>, <code>ESTOP</code>, <code>RESET</code></td>
+</tr>
+<tr>
+<td>Status</td>
+<td><code>STATE</code>, <code>FAULT</code>, <code>HEARTBEAT</code></td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>GET_PARAM</code>, <code>SET_PARAM</code></td>
+</tr>
+<tr>
+<td>Data stream</td>
+<td><code>SAMPLE_BATCH</code></td>
+</tr>
+<tr>
+<td>Bootloader</td>
+<td><code>FW_START</code>, <code>FW_DATA</code>, <code>FW_END</code> (nối Module 19)</td>
+</tr>
+</tbody>
+</table>
+<p>Mỗi message: ID, hướng (host→device/ngược), payload (kiểu, đơn vị, phạm vi), tần suất, phản hồi, hành vi khi lỗi. Nên sinh code C và tài liệu từ <strong>một nguồn mô tả</strong> (YAML/JSON) để spec và code không lệch.</p>
+<h3 id="44-fuzz-và-kiểm-chứng-spec">4.4. Fuzz và kiểm chứng spec</h3>
+<ul>
+<li>Fuzz parser (libFuzzer/AFL) bằng đầu vào ngẫu nhiên và biến dị của khung hợp lệ.</li>
+<li><strong>Client độc lập bằng Python</strong> viết chỉ từ spec — nếu không giao tiếp được, spec chưa đủ.</li>
+<li>Replay log thực để regression.</li>
+</ul>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>Protocol stack tách: <code>proto_frame.c</code> (khung/CRC), <code>proto_session.c</code> (seq/ACK/retry), <code>proto_msg.c</code> (message), <code>transport_uart.c</code>, <code>transport_can.c</code>, <code>transport_udp.c</code>.</li>
+<li>Transport implement interface: <code>send(buf, len)</code>, <code>poll()</code>/callback <code>on_bytes(buf, len)</code>.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">S_SOF</span><span class="p">,</span><span class="w"> </span><span class="n">S_ID</span><span class="p">,</span><span class="w"> </span><span class="n">S_LEN</span><span class="p">,</span><span class="w"> </span><span class="n">S_SEQ</span><span class="p">,</span><span class="w"> </span><span class="n">S_PAYLOAD</span><span class="p">,</span><span class="w"> </span><span class="n">S_CRC0</span><span class="p">,</span><span class="w"> </span><span class="n">S_CRC1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">rx_state_t</span><span class="p">;</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">rx_state_t</span><span class="w"> </span><span class="n">st</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">seq</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="n">MAX_PAYLOAD</span><span class="p">];</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">crc</span><span class="p">,</span><span class="w"> </span><span class="n">rx_crc</span><span class="p">;</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">last_ms</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">rx_t</span><span class="p">;</span>
+
+<span class="kt">bool</span><span class="w"> </span><span class="nf">rx_feed</span><span class="p">(</span><span class="n">rx_t</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">now_ms</span><span class="p">,</span><span class="w"> </span><span class="n">frame_cb_t</span><span class="w"> </span><span class="n">cb</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">S_SOF</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">now_ms</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">last_ms</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">RX_BYTE_TIMEOUT_MS</span><span class="p">)</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_SOF</span><span class="p">;</span><span class="w">   </span><span class="c1">// timeout giữa byte</span>
+<span class="w">    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">last_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now_ms</span><span class="p">;</span>
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">S_SOF</span><span class="p">:</span><span class="w">     </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SOF</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_ID</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xFFFF</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">S_ID</span><span class="p">:</span><span class="w">      </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">crc16_step</span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_LEN</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">S_LEN</span><span class="p">:</span><span class="w">     </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">MAX_PAYLOAD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_SOF</span><span class="p">;</span><span class="w"> </span><span class="n">stats</span><span class="p">.</span><span class="n">len_err</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">                    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">crc16_step</span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_SEQ</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">S_SEQ</span><span class="p">:</span><span class="w">     </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">seq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">crc16_step</span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">len</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">S_PAYLOAD</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">S_CRC0</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">S_PAYLOAD</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">n</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">crc16_step</span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_CRC0</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">S_CRC0</span><span class="p">:</span><span class="w">    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">rx_crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_CRC1</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">S_CRC1</span><span class="p">:</span><span class="w">    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">rx_crc</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)</span><span class="n">b</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_SOF</span><span class="p">;</span>
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">rx_crc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">cb</span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">seq</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">len</span><span class="p">);</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">                    </span><span class="n">stats</span><span class="p">.</span><span class="n">crc_err</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Cải tiến: khi CRC sai, <strong>quét lại</strong> các byte đã nhận (từ byte sau SOF cũ) để tìm SOF thật — cần buffer lùi.</p>
+<p><strong>Cải tiến &quot;quét lại&quot; (resync) — đã cài và chạy trên host.</strong> Parser ở trên, khi CRC sai hoặc <code>LEN</code> quá lớn, bỏ toàn bộ byte đã nhận và quay về <code>S_SOF</code>; nếu byte <code>SOF</code> <em>thật</em> của khung kế tiếp nằm trong các byte vừa bỏ, khung kế tiếp mất theo. Giải pháp: giữ lại các byte thô của khung đang nhận (<code>raw[]</code>, tối đa <code>MAX_PAYLOAD + 6</code> byte); khi lỗi, <strong>bỏ SOF cũ rồi nạp lại</strong> các byte còn lại qua chính parser:</p>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">rx_fail</span><span class="p">(</span><span class="n">rx_t</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">frame_cb_t</span><span class="w"> </span><span class="n">cb</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">RAW_MAX</span><span class="p">];</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">rawn</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1u</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memcpy</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">raw</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">n</span><span class="p">);</span><span class="w">               </span><span class="c1">// bỏ SOF cũ</span>
+<span class="w">    </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_SOF</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">rawn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">stats</span><span class="p">.</span><span class="n">resync</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">rx_step</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">cb</span><span class="p">);</span><span class="w">   </span><span class="c1">// nạp lại từ byte sau SOF cũ</span>
+<span class="p">}</span>
+</code></pre>
+<p>(Mỗi byte nhận vào <code>raw[]</code> khi <code>st != S_SOF</code>; <code>rx_fail</code> được gọi ở nhánh <code>len &gt; MAX_PAYLOAD</code> và nhánh CRC sai; đệ quy bị chặn vì mỗi lần nạp lại ít hơn ít nhất 1 byte.) Kết quả đo (biên dịch bằng gcc host với <code>-Wall -Wextra -Wconversion -Wshadow -Wpedantic -Werror</code>, mô hình đầu vào mô phỏng):</p>
+<table>
+<thead>
+<tr>
+<th>Kịch bản (1000 khung 10 byte)</th>
+<th>Parser cơ bản</th>
+<th>Parser có resync</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rác ngẫu nhiên 0–4 byte chèn giữa các khung</td>
+<td>nhận 996/1000</td>
+<td><strong>1000/1000</strong></td>
+</tr>
+<tr>
+<td>500 khung bị cắt 2 byte cuối, nối liền khung kế</td>
+<td>nhận <strong>9</strong>/500 hoàn chỉnh</td>
+<td><strong>500</strong>/500</td>
+</tr>
+<tr>
+<td>10⁷ byte ngẫu nhiên</td>
+<td>—</td>
+<td>0 khung bị chấp nhận nhầm; không lỗi biên bộ nhớ quan sát được (không chạy sanitizer: MSYS2 ở đây thiếu thư viện asan/ubsan)</td>
+</tr>
+</tbody>
+</table>
+<p>Giá phải trả: thêm <code>raw[]</code> (≤ 38 byte với <code>MAX_PAYLOAD = 32</code>) và CPU nạp lại khi lỗi (chỉ khi lỗi, nên không ảnh hưởng đường thường). Parser này chưa chạy trên MCU; kiểm tra thời gian ISR/DMA bằng DWT khi đưa lên chip.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Không có tương ứng HAL; so sánh với giao thức công nghiệp: <strong>Modbus</strong> (đơn giản, RTU/TCP), <strong>CANopen</strong> (object dictionary, PDO/SDO), <strong>J1939</strong>, <strong>MQTT-SN/CoAP</strong> (IoT). Ghi bảng ưu/nhược để biện minh khi tự thiết kế protocol riêng.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20.1</td>
+<td>Viết protocol spec v1.0 (khung, message, lỗi, version)</td>
+<td>Có ví dụ byte-by-byte và test vector CRC</td>
+</tr>
+<tr>
+<td>20.2</td>
+<td>Parser + serializer C, test host</td>
+<td>100% test vector pass</td>
+</tr>
+<tr>
+<td>20.3</td>
+<td>Client Python độc lập theo spec</td>
+<td>Giao tiếp được với MCU, không đọc code C</td>
+</tr>
+<tr>
+<td>20.4</td>
+<td>Fuzz parser</td>
+<td>10⁷ đầu vào không lỗi</td>
+</tr>
+<tr>
+<td>20.5</td>
+<td>Session: seq, ACK, retry, timeout</td>
+<td>Mất 10–30% gói ngẫu nhiên vẫn đạt độ tin cậy</td>
+</tr>
+<tr>
+<td>20.6</td>
+<td>Chạy trên UART, CAN (segmentation), UDP</td>
+<td>Bảng goodput/độ trễ từng transport</td>
+</tr>
+<tr>
+<td>20.7</td>
+<td>Nâng cấp v1.1 (thêm trường)</td>
+<td>Thiết bị v1.0 và host v1.1 vẫn giao tiếp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>20.1:</em> spec phải có: sơ đồ khung, bảng message (ID, hướng, payload, đơn vị, phạm vi), biến thể CRC chính xác, endianness, timeout/retry mặc định, quy tắc version, <em>ít nhất 3 ví dụ byte-by-byte</em> và test vector CRC <code>&quot;123456789&quot;</code>. Cho người khác đọc và tự viết client mà không hỏi bạn: nếu họ phải hỏi, spec thiếu.</li>
+<li><em>20.2:</em> test host: khung hợp lệ, CRC sai từng bit, LEN = 0/MAX/MAX+1, khung bị cắt, rác đầu/cuối, hai khung liền nhau, SOF trong payload.</li>
+<li><em>20.3:</em> viết client Python <em>chỉ từ spec</em> (không đọc C); xung đột phát hiện là lỗi spec hoặc lỗi code, ghi lại.</li>
+<li><em>20.4:</em> fuzz với libFuzzer/AFL (Linux/WSL) hoặc fuzzer Python tự viết trên host; chạy với sanitizer (ASan/UBSan) nếu có; nơi MSYS2 không có thư viện thì chạy trong WSL.</li>
+<li><em>20.5:</em> mô hình mất gói (random drop 10–30% mỗi chiều) trong test host trước, rồi mới thử trên dây; so kết quả với công thức <code>1 − (1 − (1−p)²)^k</code>.</li>
+<li><em>20.6:</em> đo goodput = payload hữu ích/giây, độ trễ trung bình và p99; so UART/CAN/UDP cùng tải; cần board có CAN transceiver/Ethernet (NUCLEO-F446RE chỉ UART trực tiếp; CAN cần transceiver ngoài).</li>
+<li><em>20.7:</em> test chéo v1.0↔v1.1 cả hai chiều, theo ví dụ <code>SET_SPEED</code> ở trên.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Sinh code C + tài liệu + client Python từ một file YAML mô tả message.</li>
+<li>Triển khai ISO-TP và so sánh với segmentation tự chế.</li>
+<li>Đo sát biên: tốc độ tối đa mà parser không mất gói ở 921600 baud với tải gói ngắn.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích framing, seq/ACK, versioning, ISO-TP</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự thiết kế và cài protocol chạy trên 2 transport</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Chẩn đoán mất gói/đồng bộ bằng thống kê và log</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Spec + implementation + fuzz + client độc lập</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Khung <code>7E 10 04 07 01 02 03 04 C3 AA</code> hợp lệ không? CRC bao phủ những byte nào?</em> Hợp lệ (CRC-16/CCITT-FALSE = 0xAAC3, gửi byte thấp trước); CRC phủ <code>ID, LEN, SEQ, payload</code>, không gồm SOF và CRC.</li>
+<li><em>Vì sao bên nhận phải gửi lại ACK khi nhận bản trùng?</em> Vì ACK trước đó có thể đã mất; nếu im lặng bên gửi sẽ gửi lại mãi.</li>
+<li><em>Tỷ lệ thành công nếu mất 10% mỗi chiều, tối đa 3 lần thử?</em> <code>q = 0.81</code>; <code>1 − 0.19³ ≈ 99.31%</code>.</li>
+<li><em>Vì sao <code>SET_SPEED</code> an toàn hơn <code>INCREMENT_SPEED</code> khi gửi lại?</em> Đặt giá trị tuyệt đối là idempotent.</li>
+<li><em>Tại sao không đổi nghĩa của trường đã phát hành?</em> Bên cũ vẫn dùng nghĩa cũ; đổi nghĩa phá tương thích; chỉ thêm trường ở cuối.</li>
+<li><em>Gửi 20 byte qua CAN cổ điển bằng ISO-TP cần bao nhiêu khung?</em> 3 (1 FF + 2 CF) cộng 1 Flow Control từ bên nhận.</li>
+<li><em>Nhiều <code>seq_gap</code> nhưng ít <code>crc_err</code> gợi ý gì?</em> Mất gói (tràn buffer/ISR chậm), không phải nhiễu bit.</li>
+</ol>
+
+</body>
+</html>

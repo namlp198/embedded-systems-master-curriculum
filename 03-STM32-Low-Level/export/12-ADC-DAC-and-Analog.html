@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 12. ADC, DAC &amp; Analog Peripherals</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-12-adc-dac--analog-peripherals">Module 12. ADC, DAC &amp; Analog Peripherals</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~30 giờ · <strong>Tiên quyết:</strong> Module 04, 11, 11A</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> ADC driver lấy mẫu 3 kênh ở 10 kHz bằng timer trigger + DMA, không mất mẫu trong 10 phút; báo cáo nhiễu (độ lệch chuẩn, histogram).</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Chu kỳ lấy mẫu đều: jitter ≤ 1 µs (đo bằng GPIO toggle ở ISR half/full).</li>
+<li>Điện áp tính ra khớp đồng hồ vạn năng ≤ 1% ở 5 điểm sau hiệu chỉnh offset/gain.</li>
+<li>Phân tích nhiễu: σ (LSB) và ENOB trước/sau trung bình hoặc oversampling.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Hiểu kiến trúc SAR ADC, độ phân giải, sampling time, thời gian chuyển đổi.</li>
+<li>Chọn sampling time theo trở kháng nguồn; tính tần số lấy mẫu.</li>
+<li>Cấu hình scan mode, continuous mode, trigger bằng timer, DMA.</li>
+<li>Hiệu chỉnh offset/gain; dùng VREFINT, cảm biến nhiệt nội.</li>
+<li>Đọc DAC; hiểu analog watchdog, comparator, op-amp (tùy dòng).</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 04 (chia áp, RC, nhiễu), Module 11 (timer TRGO), Module 11A (DMA circular).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-sar-adc">3.1. SAR ADC</h3>
+<p>Tụ lấy mẫu <code>C_S</code> nạp qua trở kháng nguồn + trở kháng switch trong thời gian <em>sampling</em>; sau đó bộ xấp xỉ liên tiếp (successive approximation) so sánh từng bit (12 chu kỳ clock ADC cho 12 bit). Mã ra: <code>code = round(Vin / Vref · (2^N − 1))</code>.</p>
+<p>Thời gian chuyển đổi tổng = <code>t_sample + t_convert</code> (F446: 12-bit = 12 chu kỳ). Sampling time chọn trong {3, 15, 28, 56, 84, 112, 144, 480} chu kỳ (SMPx). Tần số clock ADC tối đa ≈ 36 MHz (kiểm tra datasheet); từ PCLK2 qua <code>ADCPRE</code> (/2,/4,/6,/8).</p>
+<p><strong>SAR từng bước.</strong> Bộ xấp xỉ liên tiếp chơi trò &quot;đoán số&quot; nhị phân: đặt bit cao nhất = 1, so sánh điện áp DAC nội với <code>Vin</code>; nếu <code>DAC ≤ Vin</code> giữ bit 1, ngược lại xóa; tiếp tục với bit kế tiếp. 12 bit → 12 chu kỳ clock ADC. Hệ quả: <em>tín hiệu phải đứng yên trong lúc chuyển đổi</em> (tụ lấy mẫu giữ giá trị), nên <code>sampling time</code> quyết định chất lượng và <code>12 chu kỳ</code> quyết định tốc độ.</p>
+<p><strong>Thời gian chuyển đổi và tốc độ tối đa</strong> (ADC clock 22.5 MHz, 12 bit; tính từ <code>(t_s + 12)/f_ADC</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Sampling (chu kỳ)</th>
+<th>Thời gian/chuyển đổi</th>
+<th>Tốc độ một kênh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>0.67 µs</td>
+<td>1.5 MSPS</td>
+</tr>
+<tr>
+<td>15</td>
+<td>1.20 µs</td>
+<td>833 kSPS</td>
+</tr>
+<tr>
+<td>56</td>
+<td>3.02 µs</td>
+<td>331 kSPS</td>
+</tr>
+<tr>
+<td>84</td>
+<td>4.27 µs</td>
+<td>234 kSPS</td>
+</tr>
+<tr>
+<td>144</td>
+<td>6.93 µs</td>
+<td>144 kSPS</td>
+</tr>
+<tr>
+<td>480</td>
+<td>21.9 µs</td>
+<td>45.7 kSPS</td>
+</tr>
+</tbody>
+</table>
+<p>Quét <code>n</code> kênh chia tốc độ đó cho <code>n</code>. Quan hệ ngược: <em>tốc độ cao ⇒ sampling time ngắn ⇒ nguồn tín hiệu phải trở kháng thấp</em> (bảng R_AIN ở Module 04). Mã ra: <code>code = round(Vin/Vref · (2^N − 1))</code>, tối đa 4095 ứng với <code>Vref</code>; LSB = <code>3.3/4096 = 0.806 mV</code>.</p>
+<h3 id="32-sai-số">3.2. Sai số</h3>
+<table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offset</td>
+<td>Lệch khi Vin = 0</td>
+</tr>
+<tr>
+<td>Gain</td>
+<td>Sai độ dốc</td>
+</tr>
+<tr>
+<td>INL/DNL</td>
+<td>Phi tuyến tích phân/vi phân</td>
+</tr>
+<tr>
+<td>Nhiễu</td>
+<td>Nhiễu nhiệt, nguồn, ghép từ digital</td>
+</tr>
+<tr>
+<td>Lượng tử</td>
+<td>±½ LSB</td>
+</tr>
+</tbody>
+</table>
+<p>Trở kháng nguồn cao + sampling time ngắn → <code>C_S</code> chưa nạp đầy → kết quả thấp, phụ thuộc kênh trước (crosstalk giữa các kênh scan).</p>
+<p><strong>Đọc các loại sai số từ đồ thị truyền đạt.</strong> Vẽ mã ra theo <code>Vin</code>: đường lý tưởng là bậc thang đều. <em>Offset</em>: toàn bộ dịch lên/xuống; <em>gain error</em>: độ dốc sai (chỉ rõ ở đầu thang đo cao); <em>DNL</em>: độ rộng bậc lệch khỏi 1 LSB (DNL &lt; −1 là <em>mất mã</em>); <em>INL</em>: độ cong tích lũy so với đường thẳng. Datasheet F446 cho các giá trị cỡ ± vài LSB cho offset/gain/INL ở điều kiện chuẩn (kiểm bảng ADC characteristics); thực tế <em>độ chính xác tuyệt đối</em> của phép đo 12 bit trên MCU thường chỉ đạt 8–10 bit hiệu dụng khi tính cả nhiễu và sai số tham chiếu, nên đừng mong tuyệt đối chính xác từ 4096 mức.</p>
+<p><strong>Crosstalk trong scan.</strong> Khi chuyển kênh, tụ <code>C_S</code> còn điện tích của kênh trước; nếu nguồn kênh sau có trở kháng cao và sampling ngắn, giá trị mới bị &quot;kéo&quot; về kênh cũ. Cách kiểm: nối một kênh vào 0 V, kênh kế vào 3.3 V, đo kênh 0 V (phải ≈ 0, nếu thấy vài chục LSB là crosstalk) (lab 12.2). Cách giảm: tăng sampling time, đặt tụ 10–100 nF/op-amp đệm, hoặc xen kẽ một kênh &quot;đệm&quot; nối đất giữa hai kênh.</p>
+<h3 id="33-trigger-và-chế-độ">3.3. Trigger và chế độ</h3>
+<ul>
+<li><strong>Single / Continuous:</strong> một lần / liên tục.</li>
+<li><strong>Scan:</strong> chuyển đổi tuần tự nhiều kênh theo sequence (<code>SQRx</code>, <code>L</code>).</li>
+<li><strong>Trigger ngoài:</strong> timer TRGO/CC, EXTI → lấy mẫu <strong>đều theo thời gian</strong> (không phụ thuộc phần mềm).</li>
+<li><strong>Injected:</strong> nhóm kênh ưu tiên cao, chèn vào giữa regular (dùng đo dòng đồng bộ PWM).</li>
+<li><strong>Analog watchdog:</strong> ngắt khi giá trị ra ngoài ngưỡng.</li>
+<li><strong>Oversampling</strong> (phần cứng ở G4/H7; F4 làm bằng phần mềm): cộng N mẫu → tăng thêm <code>½·log2(N)</code> bit nếu nhiễu ≥ ½ LSB và không tương quan.</li>
+</ul>
+<p><strong>Chọn chế độ theo ứng dụng.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ứng dụng</th>
+<th>Chế độ</th>
+<th>Lý do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đọc một giá trị thỉnh thoảng (pin, nhiệt độ)</td>
+<td>Single + polling</td>
+<td>Đơn giản</td>
+</tr>
+<tr>
+<td>Lấy mẫu liên tục, không cần đều</td>
+<td>Continuous + DMA</td>
+<td>Ít CPU, nhưng chu kỳ phụ thuộc cấu hình (không chính xác theo thời gian)</td>
+</tr>
+<tr>
+<td>Lấy mẫu <em>đều</em> cho lọc/FFT/điều khiển</td>
+<td>Trigger bằng timer + DMA</td>
+<td>Jitter bằng phần cứng, tần số chính xác</td>
+</tr>
+<tr>
+<td>Đo dòng đồng bộ với PWM</td>
+<td>Injected + trigger timer</td>
+<td>Lấy mẫu đúng thời điểm trong chu kỳ chuyển mạch</td>
+</tr>
+<tr>
+<td>Cảnh báo vượt ngưỡng</td>
+<td>Analog watchdog + ngắt</td>
+<td>Không cần xử lý từng mẫu</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Vì sao &quot;đều&quot; quan trọng.</strong> Bộ lọc số, FFT và điều khiển PID giả định chu kỳ lấy mẫu không đổi; jitter làm tăng nhiễu hiệu dụng: với tín hiệu <code>A·sin(2πft)</code>, jitter <code>Δt</code> gây sai số khoảng <code>2π f A Δt</code>. Ví dụ tín hiệu 1 kHz, biên độ nửa thang đo (≈ 2048 LSB) và jitter 1 µs: sai số cỡ <code>2π·1000·2048·1e-6 ≈ 12.9 LSB</code>: vượt quá nhiễu ADC. Vì vậy dùng trigger phần cứng.</p>
+<p><strong>Oversampling phần mềm với F4.</strong> Cộng 16 mẫu 12 bit (tổng tối đa 65 520, vừa 16 bit) rồi dịch phải 2 → 14 bit hiệu dụng <em>nếu</em> nhiễu trắng ≳ 1 LSB và độc lập (đã kiểm số học: <code>16·4095 = 65520</code>, <code>&gt;&gt;2 = 16380</code>). Đổi lại: tốc độ ra giảm 16 lần và độ trễ tăng. Nếu nhiễu thấp hơn 1 LSB, thêm dither (nhiễu có chủ đích) hoặc không có lợi (Module 04, Mục 3.6).</p>
+<h3 id="34-vref-và-hiệu-chuẩn">3.4. Vref và hiệu chuẩn</h3>
+<p>ADC đo <strong>tỷ lệ</strong> với VDDA. <code>VREFINT</code> (≈ 1.21 V, giá trị hiệu chuẩn lúc sản xuất nằm trong vùng system memory, tra RM/datasheet) đo được để suy ra VDDA thực: <code>VDDA = 3.3 V · VREFINT_CAL / ADC(VREFINT)</code>. Cảm biến nhiệt nội có độ chính xác thấp (±1.5 °C đến ±5 °C); dùng cho giám sát, không đo chính xác.</p>
+<p><strong>Đo VDDA qua VREFINT: ví dụ.</strong> Giả sử hiệu chuẩn nhà máy ở 3.3 V cho <code>VREFINT_CAL ≈ 1502</code> (= 1.21 V/3.3 V · 4095; chỉ là <em>số minh họa</em>, đọc giá trị thật của chip). Khi VDDA thực = 3.0 V, ADC đo VREFINT được <code>≈ 1652</code>; tính <code>VDDA = 3.3 · 1502/1652 = 3.0 V</code> ✓. Từ đó chuyển mọi kênh sang điện áp tuyệt đối: <code>V = code/4095 · VDDA</code>. Địa chỉ <code>VREFINT_CAL</code> trên F4 nằm trong vùng system memory (thường <code>0x1FFF7A2A</code>); xác minh trong datasheet DS10693 hoặc RM0390 trước khi dùng; cần chọn sampling time đủ dài cho kênh VREFINT (datasheet nêu tối thiểu, thường vài µs).</p>
+<p><strong>Cảm biến nhiệt nội:</strong> <code>T = (V_sense − V25)/Avg_Slope + 25</code>, với <code>V25 ≈ 0.76 V</code>, <code>Avg_Slope ≈ 2.5 mV/°C</code> (xem datasheet cho giá trị chính xác của họ chip). Ví dụ <code>V_sense = 0.85 V</code> → 61 °C. 1 LSB (0.806 mV) ≈ 0.32 °C, nhưng sai số <em>tuyệt đối</em> ±1.5…±5 °C do chênh lệch giữa các chip, nên chỉ dùng để giám sát (quá nhiệt, trôi), và đo <em>nhiệt độ chip</em>, không phải môi trường. Kênh nhiệt độ và VBAT dùng chung đầu vào ADC1 (kiểm RM0390) nên không đọc cùng lúc nếu không đổi bit <code>TSVREFE</code>/<code>VBATE</code>.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-chọn-sampling-time">4.1. Chọn sampling time</h3>
+<p>Cần <code>t_s ≥ (R_AIN + R_ADC) · C_ADC · ln(2^(N+2))</code> (công thức trong RM). Ví dụ 12-bit: <code>ln(2^14) ≈ 9.7</code>. Với R_nguồn 10 kΩ và C_ADC 4 pF, R_ADC 6 kΩ → <code>t_s ≈ 16 kΩ·4 pF·9.7 ≈ 0.62 µs</code>. Với ADC clock 22.5 MHz (44 ns/chu kỳ) chọn ≥ 15 chu kỳ; có margin chọn 56. Thêm tụ 100 nF ở ngõ vào ADC khi nguồn trở kháng cao.</p>
+<h3 id="42-lấy-mẫu-đều">4.2. Lấy mẫu đều</h3>
+<p>Timer TRGO (update) kích ADC → thời điểm lấy mẫu do phần cứng quyết định. Với scan N kênh: chu kỳ timer phải lớn hơn <code>N · (t_s + t_c)</code>. DMA ghi vào mảng; ngắt half/full để xử lý (Module 11A).</p>
+<h3 id="43-căn-hàng-dữ-liệu">4.3. Căn hàng dữ liệu</h3>
+<p><code>CR2.ALIGN</code> = 0: căn phải (12 bit thấp), 1: căn trái. Dùng căn phải với DMA 16 bit; <code>DDS</code> (DMA disable selection) = 1 để DMA tiếp tục sau mỗi chuyển đổi ở chế độ scan liên tục.</p>
+<h3 id="44-hiệu-chỉnh">4.4. Hiệu chỉnh</h3>
+<p>Đo 2–3 điểm chuẩn (0 V, ~½ Vref, ~Vref bằng nguồn/vạn năng chính xác) → hồi quy tuyến tính <code>V = a·code + b</code>; lưu <code>a, b</code> vào vùng calibration (Module 13B.C).</p>
+<h3 id="45-dac">4.5. DAC</h3>
+<p>DAC 12-bit (F446: 2 kênh, PA4/PA5) có trigger bằng timer và DMA → phát waveform (sin, tam giác); bật buffer ngõ ra để cấp tải nhỏ. PA5 trùng LD2.</p>
+<p><strong>DAC: nguyên tắc và ví dụ.</strong> DAC 12 bit: <code>Vout = code/4096 · Vref</code> (LSB = 0.806 mV ở 3.3 V). Bật <em>output buffer</em> nếu tải nhỏ hơn vài chục kΩ (bộ đệm cũng làm ngõ ra không đạt sát 0 V/Vref: tra datasheet). Phát sin 1 kHz bằng timer + DMA: chọn 32 mẫu/chu kỳ → tần số cập nhật 32 kHz → timer TRGO ở 32 kHz (90 MHz/32 kHz = 2812.5: không chia hết! chọn chu kỳ 2813 tick (<code>ARR = 2812</code>) → 31.99 kHz, sai số 0.02%, tần số sin 999.8 Hz; hoặc chọn 30 mẫu hay 36 mẫu và PSC/ARR phù hợp). Đây là bài học: luôn kiểm tra tần số timer có chia hết không. Bảng sin: <code>code[i] = round(2047.5 + 2047.5·sin(2π·i/N))</code> (tránh tràn ngoài 0–4095). Để mượt hơn thêm bộ lọc RC sau DAC (Module 04) có <code>f_c</code> ≈ 3–5 lần tần số sin nhưng thấp hơn một nửa tần số cập nhật.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Cấu hình đề xuất:</p>
+<ul>
+<li>ADC1, kênh IN0 (PA0), IN1 (PA1), IN4 (PA4); sequence 3 kênh.</li>
+<li>Trigger: TIM2 TRGO (update) ở 10 kHz.</li>
+<li>DMA2 Stream0 Channel0, circular, halfword, buffer <code>uint16_t buf[2][3*K]</code>.</li>
+<li>ADCPRE = /4 (PCLK2 90 MHz → 22.5 MHz).</li>
+</ul>
+<p><strong>Giải bài toán lấy mẫu ba kênh ở 10 kHz (Mục 5).</strong> Mỗi kênh <code>84 + 12 = 96</code> chu kỳ ADC = 4.27 µs; ba kênh = 12.8 µs; chu kỳ trigger 100 µs → tải 12.8%, dư nhiều. Buffer circular <code>buf[2][3*K]</code>: ví dụ <code>K = 64</code> → mỗi nửa chứa 64 vòng quét (192 mẫu); HT xảy ra mỗi <code>64 × 100 µs = 6.4 ms</code>. Thứ tự mẫu trong buffer: <code>ch0, ch1, ch4, ch0, ch1, ch4, ...</code> (interleaved); tách bằng <code>buf[i*3 + k]</code>. <em>DDS = 1</em> đảm bảo DMA tiếp tục yêu cầu sau mỗi chuyển đổi (không dừng sau chuyển đổi cuối của chuỗi).</p>
+<p><strong>Lưu ý chân và xung đột.</strong> PA4 là <code>ADC1_IN4</code> <em>và</em> <code>DAC1_OUT</code>: không dùng đồng thời (và nếu dùng PA4 làm analog thì đừng đặt chức năng khác). PA5 vừa là DAC2 vừa là LED LD2 trên Nucleo: LED sẽ tải đầu ra DAC. Mọi chân ADC phải ở chế độ <em>analog</em> (<code>MODER = 11</code>): đoạn mã Mục 6 chưa đặt, nhớ thêm (cho PA0/PA1/PA4) và bật clock GPIOA.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<pre><code><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">APB2ENR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">RCC_APB2ENR_ADC1EN</span><span class="p">;</span>
+<span class="n">ADC</span><span class="o">-&gt;</span><span class="n">CCR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ADC_CCR_ADCPRE_Pos</span><span class="p">);</span><span class="w">            </span><span class="c1">// /4</span>
+
+<span class="n">ADC1</span><span class="o">-&gt;</span><span class="n">SMPR2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">4u</span><span class="o">&lt;&lt;</span><span class="mi">0</span><span class="p">)</span><span class="o">|</span><span class="p">(</span><span class="mi">4u</span><span class="o">&lt;&lt;</span><span class="mi">3</span><span class="p">)</span><span class="o">|</span><span class="p">(</span><span class="mi">4u</span><span class="o">&lt;&lt;</span><span class="mi">12</span><span class="p">);</span><span class="w">           </span><span class="c1">// IN0, IN1, IN4: 84 chu kỳ</span>
+<span class="n">ADC1</span><span class="o">-&gt;</span><span class="n">SQR1</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">2u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ADC_SQR1_L_Pos</span><span class="p">);</span><span class="w">             </span><span class="c1">// 3 chuyển đổi</span>
+<span class="n">ADC1</span><span class="o">-&gt;</span><span class="n">SQR3</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0u</span><span class="o">&lt;&lt;</span><span class="mi">0</span><span class="p">)</span><span class="o">|</span><span class="p">(</span><span class="mi">1u</span><span class="o">&lt;&lt;</span><span class="mi">5</span><span class="p">)</span><span class="o">|</span><span class="p">(</span><span class="mi">4u</span><span class="o">&lt;&lt;</span><span class="mi">10</span><span class="p">);</span>
+<span class="n">ADC1</span><span class="o">-&gt;</span><span class="n">CR1</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">ADC_CR1_SCAN</span><span class="p">;</span>
+<span class="n">ADC1</span><span class="o">-&gt;</span><span class="n">CR2</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">ADC_CR2_DMA</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ADC_CR2_DDS</span>
+<span class="w">            </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ADC_CR2_EXTEN_Pos</span><span class="p">)</span><span class="w">           </span><span class="c1">// cạnh lên</span>
+<span class="w">            </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mi">6u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ADC_CR2_EXTSEL_Pos</span><span class="p">);</span><span class="w">         </span><span class="c1">// TIM2_TRGO (kiểm tra RM0390, mục EXTSEL)</span>
+<span class="n">ADC1</span><span class="o">-&gt;</span><span class="n">CR2</span><span class="w">  </span><span class="o">|=</span><span class="w"> </span><span class="n">ADC_CR2_ADON</span><span class="p">;</span>
+
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">PSC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">ARR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8999</span><span class="p">;</span><span class="w">                  </span><span class="c1">// 90 MHz / 9000 = 10 kHz</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CR2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">2u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TIM_CR2_MMS_Pos</span><span class="p">);</span><span class="w">              </span><span class="c1">// TRGO = update</span>
+<span class="n">TIM2</span><span class="o">-&gt;</span><span class="n">CR1</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">TIM_CR1_CEN</span><span class="p">;</span>
+</code></pre>
+<p>Chuyển mã sang điện áp: <code>V = code · VDDA / 4095</code>. Với VREFINT:</p>
+<pre><code><span class="kt">float</span><span class="w"> </span><span class="n">vdda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.3f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)(</span><span class="o">*</span><span class="n">VREFINT_CAL_ADDR</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">adc_vrefint</span><span class="p">;</span>
+</code></pre>
+<p>(giá trị <code>VREFINT_CAL</code> tại địa chỉ ghi trong datasheet; chỉ có trên một số dòng, tra đúng dòng chip).</p>
+<p><strong>Giải thích đoạn code ADC.</strong> <code>ADC-&gt;CCR</code> (chung cho ADC1–3) đặt tiền chia clock <code>ADCPRE</code> (/4 → 22.5 MHz, thấp hơn giới hạn 36 MHz nên đủ chính xác); <code>SMPR2</code> chứa 3 bit sampling cho mỗi kênh 0–9 (<code>SMPR1</code> cho 10–18); <code>SQR1.L = 2</code> nghĩa là 3 chuyển đổi (giá trị <code>L + 1</code>); <code>SQR3</code> chứa thứ tự <code>SQ1…SQ6</code> (mỗi trường 5 bit); <code>CR1.SCAN</code> bật quét; <code>EXTEN = 01</code> (cạnh lên) và <code>EXTSEL = 6</code> chọn nguồn trigger ngoài là TIM2_TRGO (xác minh trong RM0390 vì giá trị khác nhau theo ADC/timer); <code>CR2.DMA</code> bật yêu cầu DMA, <code>DDS</code> cho DMA liên tục; cuối cùng <code>ADON</code>. Timer: <code>TIM2-&gt;CR2.MMS = 010</code> đặt TRGO = update (UEV), nên ADC được kích mỗi khi <code>CNT</code> tràn. Thứ tự khuyến nghị: cấu hình DMA → ADC → cuối cùng bật timer. Một cạm bẫy: nếu <code>ADC1-&gt;SR.OVR</code> (overrun) xảy ra, DMA có thể dừng; xóa cờ và khởi động lại.</p>
+<p><strong>Chuyển đổi mã → đơn vị.</strong> Luôn dùng số nguyên ở đường nóng (ISR/DMA callback) và chuyển sang đơn vị vật lý khi cần: ví dụ <code>mV = code·3300/4095</code> (nhớ dùng <code>uint32_t</code> để không tràn: <code>4095·3300 = 13 513 500</code>, vượt 16 bit nhưng vừa 32 bit). Dùng <code>float</code> chỉ ngoài vòng nóng (Module 06 về lazy stacking).</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>HAL: <code>HAL_ADC_Start_DMA</code>, <code>HAL_ADC_ConvHalfCpltCallback</code>; LL: <code>LL_ADC_*</code>. So sánh: jitter lấy mẫu của ADC dùng HAL chạy liên tục (không trigger timer) và bản trigger timer; ghi σ và jitter đo được.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12.1</td>
+<td>Đọc ADC một kênh (polling)</td>
+<td>Hiển thị mã và điện áp, so với vạn năng</td>
+</tr>
+<tr>
+<td>12.2</td>
+<td>ADC nhiều kênh (scan)</td>
+<td>Không crosstalk &gt; 1 LSB khi một kênh đổi 0→3.3 V</td>
+</tr>
+<tr>
+<td>12.3</td>
+<td>ADC + timer trigger</td>
+<td>Jitter lấy mẫu ≤ 1 µs</td>
+</tr>
+<tr>
+<td>12.4</td>
+<td>ADC + DMA circular + half/full</td>
+<td>Không mất mẫu 10 phút</td>
+</tr>
+<tr>
+<td>12.5</td>
+<td>Đo điện áp và dòng (shunt, Module 04)</td>
+<td>Sai số ≤ 2% sau hiệu chỉnh</td>
+</tr>
+<tr>
+<td>12.6</td>
+<td>Moving average / oversampling 16×</td>
+<td>σ giảm ≈ 4×; ENOB tăng ≈ 2 bit (đo thực)</td>
+</tr>
+<tr>
+<td>12.7</td>
+<td>Đọc cảm biến, xử lý noise, ghi thành CSV qua UART</td>
+<td>Biểu đồ trước/sau lọc</td>
+</tr>
+<tr>
+<td>12.8</td>
+<td>DAC phát sin 1 kHz bằng timer + DMA</td>
+<td>Đo bằng oscilloscope, méo hài chấp nhận được</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>12.1:</em> dùng nguồn biến trở (tối thiểu 3 điểm) và vạn năng; ghi bảng <code>code, V_tính, V_đo</code>; tính sai số tuyệt đối theo LSB.</li>
+<li><em>12.2:</em> mô hình kiểm: kênh A nối 3.3 V, kênh B nối GND; đo σ và trung bình của B ở sampling 3 và 84; ghi chênh lệch.</li>
+<li><em>12.3:</em> đo jitter bằng cách đảo chân GPIO tại EOC/DMA callback và đo bằng logic analyzer so với tín hiệu timer (hoặc dùng tín hiệu sin biên độ lớn và đo sai số).</li>
+<li><em>12.4:</em> sinh tín hiệu thử là đếm từ DAC/PWM hoặc dùng cảm biến; kiểm tra số mẫu mỗi giây = tần số trigger × số kênh; dùng biến đếm <code>pending</code> (Module 11A).</li>
+<li><em>12.5:</em> dùng hiệu chỉnh hai điểm (Module 04, Lab 04.3) và đối chiếu bằng ampe kế chuẩn.</li>
+<li><em>12.6:</em> đo σ trước và sau oversampling 16×; kỳ vọng giảm khoảng 4 lần nếu nhiễu độc lập; nếu không giảm, nhiễu tương quan hoặc quá nhỏ (không đủ dither).</li>
+<li><em>12.7:</em> in CSV <code>t, raw, filtered</code> qua UART (tốc độ baud đủ cho tần số mẫu); vẽ bằng Python.</li>
+<li><em>12.8:</em> đo tần số và méo bằng oscilloscope FFT; kiểm tra lớp bảng sin <code>N</code> mẫu/chu kỳ và bộ lọc RC.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Tối ưu sampling time cho từng kênh (nguồn trở kháng khác nhau) và chứng minh bằng đo.</li>
+<li>Xây hệ thống đo nhiệt độ chính xác ±0.5 °C với NTC: tính ngân sách sai số, hiệu chỉnh 2 điểm, kiểm chứng.</li>
+<li>Dùng injected channel đo dòng pha đồng bộ giữa chu kỳ PWM center-aligned (nối Module 11 và Project 04).</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích sampling time, quantization, offset/gain, VREFINT</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự cấu hình ADC + timer + DMA ở mức register</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm nguyên nhân kết quả sai/nhiễu/crosstalk bằng đo</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Driver ADC có API, hiệu chuẩn, test, tài liệu</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>ADC clock 22.5 MHz, sampling 56 chu kỳ, 12 bit. Thời gian một chuyển đổi?</em> <code>(56 + 12)/22.5 MHz = 3.02 µs</code>.</li>
+<li><em>Quét 4 kênh, mỗi kênh 84 chu kỳ: tần số lấy mẫu tối đa mỗi kênh?</em> <code>1/(4·4.27 µs) ≈ 58.6 kHz</code>.</li>
+<li><em>Mã ADC = 2048 khi VDDA = 3.3 V; điện áp?</em> <code>2048/4095·3.3 ≈ 1.650 V</code>.</li>
+<li><em>Nguồn trở kháng cao đọc thấp hơn giá trị thật và phụ thuộc kênh trước: nguyên nhân?</em> Sampling quá ngắn: <code>C_S</code> chưa nạp đầy.</li>
+<li><em>Vì sao dùng trigger timer thay vì <code>continuous</code> cho lọc số?</em> Chu kỳ lấy mẫu chính xác, jitter nhỏ.</li>
+<li><em>VDDA thực = 3.0 V mà bạn tính điện áp bằng 3.3: sai bao nhiêu %?</em> Đọc cao hơn 10%.</li>
+</ol>
+
+</body>
+</html>

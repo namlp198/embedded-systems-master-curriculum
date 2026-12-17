@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Module 00 – Toolchain, Debug, Test &amp; Workflow</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="lab-module-00--toolchain-debug-test--workflow">Lab Module 00 – Toolchain, Debug, Test &amp; Workflow</h1>
+<p>Lý thuyết: <a href="../../../01-Engineering-Fundamentals/export/00-Toolchain-Debug-Test-Workflow.html">Module 00</a>. Nộp báo cáo theo <a href="../../../templates/LAB-REPORT-TEMPLATE.md">LAB-REPORT-TEMPLATE</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Thư mục</th>
+<th>Dùng cho</th>
+<th>Cần board</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lab-00-1/</code></td>
+<td>Quan sát các bước biên dịch</td>
+<td>Không</td>
+</tr>
+<tr>
+<td><code>blink/</code></td>
+<td>Build, nạp, debug (00.2, 00.3, Challenge 1, 3, 4)</td>
+<td>Build: không · Nạp/debug: NUCLEO-F446RE</td>
+</tr>
+<tr>
+<td><code>tools/test_size_report.py</code></td>
+<td>Đặc tả cho Challenge 2</td>
+<td>Không</td>
+</tr>
+<tr>
+<td><code>reference/</code></td>
+<td>Lời giải và số đo tham khảo, <strong>chỉ mở sau khi đã tự làm</strong></td>
+<td>Không</td>
+</tr>
+</tbody>
+</table>
+<p>Hãy copy thư mục cần dùng sang repo portfolio của bạn rồi làm ở đó. <code>blink/</code> chỉ cần thêm file <code>starter/cmake/arm-none-eabi.cmake</code>.</p>
+<h2 id="chuẩn-bị-windows">Chuẩn bị (Windows)</h2>
+<p>Từ thư mục gốc của repo, trong PowerShell:</p>
+<pre><code><span class="p">.</span> <span class="p">.\</span><span class="n">tools</span><span class="p">\</span><span class="n">env</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre>
+<p>Script tìm công cụ trong STM32CubeIDE (<code>C:\ST</code>), Visual Studio và MSYS2, thêm vào PATH của <strong>phiên hiện tại</strong> và in ra công cụ nào còn <code>THIEU</code>. Trên Linux, cài <code>gcc-arm-none-eabi cmake ninja-build openocd gdb-multiarch</code> bằng trình quản lý gói.</p>
+<h2 id="lab-001--từ-c-đến-file-chạy-30-phút">Lab 00.1 – Từ <code>.c</code> đến file chạy (30 phút)</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>labs/module-00/lab-00-1
+gcc<span class="w"> </span>-save-temps<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>sum.c<span class="w"> </span>-o<span class="w"> </span>sum
+</code></pre>
+<ol>
+<li>So sánh <code>sum.i</code> với <code>sum.c</code>: chuyện gì xảy ra với <code>#include</code>, <code>N</code>, <code>SQUARE</code> và chú thích?</li>
+<li>Trong <code>sum.s</code>, tìm nhãn <code>sum_squares</code> và lệnh gọi <code>printf</code>.</li>
+<li>Chạy <code>nm sum.o</code>. Vì sao <code>printf</code> có chữ <code>U</code>, còn <code>sum_squares</code> là <code>t</code> thường chứ không phải <code>T</code>?</li>
+<li>Thêm <code>-O2</code> rồi xem lại <code>sum.s</code>: <code>sum_squares</code> còn là một hàm riêng không?</li>
+</ol>
+<p><strong>Đạt khi:</strong> nêu được 3 khác biệt giữa <code>.i</code> và <code>.c</code>, và trả lời được câu 3.</p>
+<h2 id="lab-002--build-và-nạp-blink-12-giờ">Lab 00.2 – Build và nạp blink (1–2 giờ)</h2>
+<pre><code><span class="nb">cd</span><span class="w"> </span>labs/module-00/blink
+cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-G<span class="w"> </span>Ninja<span class="w"> </span>-DCMAKE_TOOLCHAIN_FILE<span class="o">=</span>../../../starter/cmake/arm-none-eabi.cmake
+cmake<span class="w"> </span>--build<span class="w"> </span>build
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>flash
+</code></pre>
+<p>Lần đầu cần mạng: CMake tải CMSIS header và startup của ST (không có HAL), đúng phiên bản ghi trong <code>CMakeLists.txt</code>.</p>
+<p>Trước khi nạp, kiểm tra file ELF ngay trên PC:</p>
+<pre><code>arm-none-eabi-objdump<span class="w"> </span>-s<span class="w"> </span>-j<span class="w"> </span>.isr_vector<span class="w"> </span>--stop-address<span class="o">=</span>0x08000010<span class="w"> </span>build/blink.elf
+arm-none-eabi-nm<span class="w"> </span>build/blink.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Reset_Handler|_estack"</span>
+</code></pre>
+<ol>
+<li>Từ đầu tiên của vector table là gì? (Nhớ: little-endian.)</li>
+<li>Từ thứ hai lệch 1 so với địa chỉ <code>Reset_Handler</code>. Vì sao?</li>
+<li>Từ output của <code>size</code>, tính lượng Flash và RAM tĩnh đã dùng.</li>
+</ol>
+<p><strong>Đạt khi:</strong> một lệnh build không có cảnh báo, một lệnh nạp, LD2 đổi trạng thái mỗi 500 ms.</p>
+<blockquote>
+<p>OpenOCD kèm STM32CubeIDE cần <code>interface/stlink-dap.cfg</code>; dùng <code>interface/stlink.cfg</code> sẽ báo &quot;Infinite eval recursion&quot;. OpenOCD bản gốc dùng <code>interface/stlink.cfg</code>. Target <code>flash</code> tự chọn giúp bạn.</p>
+</blockquote>
+<h2 id="lab-003--debug-bằng-gdb-12-giờ">Lab 00.3 – Debug bằng GDB (1–2 giờ)</h2>
+<p>Cửa sổ 1 (OpenOCD của CubeIDE; với bản gốc thay bằng <code>interface/stlink.cfg</code>):</p>
+<pre><code>openocd<span class="w"> </span>-f<span class="w"> </span>interface/stlink-dap.cfg<span class="w"> </span>-f<span class="w"> </span>target/stm32f4x.cfg
+</code></pre>
+<p>Cửa sổ 2, trong <code>labs/module-00/blink</code>:</p>
+<pre><code>arm-none-eabi-gdb<span class="w"> </span>-x<span class="w"> </span>debug.gdb<span class="w"> </span>build/blink.elf
+</code></pre>
+<p><code>debug.gdb</code> dừng ở <code>main</code> rồi in <code>pc</code>, <code>sp</code>, <code>lr</code>, VTOR và một biến toàn cục. Làm tiếp:</p>
+<ol>
+<li><code>next</code> qua dòng ghi <code>BSRR</code>, đọc ODR của GPIOA: <code>x/1wx 0x40020014</code>. Bit nào đổi?</li>
+<li><code>watch g_blink_count</code>, rồi <code>continue</code>. GDB dừng ở đâu?</li>
+<li><code>set var g_half_period_ms = 100</code>, xóa watchpoint (<code>delete</code>), <code>continue</code>. LED thay đổi thế nào dù không nạp lại?</li>
+<li><code>lr</code> tại <code>main</code> trỏ vào hàm nào? Kiểm tra bằng <code>info symbol $lr</code>.</li>
+</ol>
+<p><strong>Đạt khi:</strong> có ảnh chụp phiên GDB và giải thích được từng giá trị.</p>
+<h2 id="lab-004--unit-test-trên-pc-12-giờ">Lab 00.4 – Unit test trên PC (1–2 giờ)</h2>
+<p>Bắt đầu từ <a href="../../../starter/README.md"><code>starter/host-test</code></a>, vốn có 2 test. Viết <strong>thêm ít nhất 5 test</strong> cho <code>bits_*</code>. Gợi ý cho trường hợp biên:</p>
+<ul>
+<li>bit 31 và bit 0;</li>
+<li>giá trị rộng hơn field: có tràn sang bit bên cạnh không?</li>
+<li>field rộng 32 bit;</li>
+<li>gọi <code>toggle</code> hai lần.</li>
+</ul>
+<p>Sau đó kiểm tra chính các test của bạn: tạm sửa hỏng <code>bits.c</code> (ví dụ bỏ <code>&amp; m</code> trong <code>bits_set_field</code>, hoặc đổi <code>&gt;= 32u</code> thành <code>&gt; 32u</code>). Test nào phát hiện được? Nếu không test nào fail, bộ test còn lỗ hổng.</p>
+<p><strong>Đạt khi:</strong> <code>ctest</code> pass với <code>-Werror</code>, và test của bạn bắt được lỗi bỏ <code>&amp; m</code>.</p>
+<h2 id="lab-005--repo-portfolio-30-phút">Lab 00.5 – Repo portfolio (30 phút)</h2>
+<p>Tạo repo Git riêng, có <code>.gitignore</code> (<code>build/</code>, <code>*.elf</code>, <code>*.map</code>, <code>*.i</code>, <code>*.s</code> sinh ra từ lab 00.1...), commit từng lab riêng, gắn tag <code>m00-done</code>.</p>
+<p><strong>Đạt khi:</strong> ≥ 4 commit có message rõ ràng; clone sang thư mục khác vẫn build và test được chỉ theo README của bạn.</p>
+<h2 id="engineering-challenges">Engineering Challenges</h2>
+<ol>
+<li><strong><code>-Og</code> và <code>-O2</code>:</strong> build hai thư mục với <code>-DCMAKE_BUILD_TYPE=Debug</code> và <code>Release</code>, so sánh <code>size</code> và assembly của <code>main</code> (<code>arm-none-eabi-objdump -d --disassemble=main</code>).</li>
+<li><strong><code>size_report.py</code>:</strong> viết <code>tools/size_report.py</code> có <code>parse_size</code>, <code>parse_nm</code>, <code>over_limit</code> thỏa <code>python tools/test_size_report.py -v</code>, rồi thêm phần dòng lệnh gọi <code>arm-none-eabi-size</code> và <code>nm</code>.</li>
+<li><strong>Nạp một lệnh:</strong> đọc target <code>flash</code> trong <code>blink/CMakeLists.txt</code>, thêm target <code>erase</code>.</li>
+<li><strong>Thiếu <code>volatile</code>:</strong> build với <code>-DCMAKE_BUILD_TYPE=Release -DDEMO_NO_VOLATILE=ON</code>. Tìm trong assembly của <code>main</code> bằng chứng vòng chờ không bao giờ thoát. Vì sao bản Debug/Release có <code>volatile</code> không bị?</li>
+</ol>
+
+</body>
+</html>

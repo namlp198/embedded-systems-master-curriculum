@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 00. Toolchain, Debug, Test &amp; Workflow</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-00-toolchain-debug-test--workflow">Module 00. Toolchain, Debug, Test &amp; Workflow</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~25 giờ · <strong>Tiên quyết:</strong> biết lập trình cơ bản bằng một ngôn ngữ bất kỳ</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> repo <code>portfolio/</code> có <code>CMakeLists.txt</code>, build sạch bằng một lệnh từ bản clone mới; unit test host chạy bằng một lệnh; README hướng dẫn nạp và debug.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li><code>cmake -S . -B build &amp;&amp; cmake --build build</code> thành công, không cảnh báo với <code>-Wall -Wextra -Werror</code>.</li>
+<li><code>ctest</code> chạy ≥ 5 test và pass.</li>
+<li>Dừng được chương trình bằng GDB qua SWD, đọc được <code>pc</code>, <code>sp</code>, <code>lr</code> và một biến toàn cục.</li>
+</ul>
+<p>Module này đặt đầu chương trình vì Module 02, 05 và 07 đều dùng công cụ ở đây. Phần nâng cao (SWO/ITM/ETM, HIL, coverage, CI/CD) nằm ở Module 22.</p>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<p>Sau module, người học có thể:</p>
+<ol>
+<li>Giải thích preprocess → compile → assemble → link, và file nào sinh ra ở bước nào.</li>
+<li>Tự build project C cho PC và cho Cortex-M bằng CMake + <code>arm-none-eabi-gcc</code>.</li>
+<li>Nạp firmware bằng OpenOCD hoặc STM32CubeProgrammer CLI mà không dùng IDE.</li>
+<li>Debug bằng GDB: breakpoint, step, xem register/memory, backtrace.</li>
+<li>Viết unit test bằng Unity cho logic thuần, chạy trên host.</li>
+<li>Dùng Git hằng ngày: commit nhỏ, branch, tag.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<ul>
+<li>Biết biến, vòng lặp, hàm bằng một ngôn ngữ bất kỳ.</li>
+<li>Biết dùng terminal (bash hoặc PowerShell).</li>
+<li>Đã cài: <code>arm-none-eabi-gcc</code>, CMake ≥ 3.20, Ninja, OpenOCD, Git, GDB (<code>arm-none-eabi-gdb</code> hoặc <code>gdb-multiarch</code>), Python 3.</li>
+<li>Một board NUCLEO-F446RE (ST-LINK onboard).</li>
+</ul>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-từ-source-đến-firmware">3.1. Từ source đến firmware</h3>
+<pre><code>main.c ──preprocess──► main.i ──compile──► main.s ──assemble──► main.o ─┐
+startup.s ───────────────────────────────────────────► startup.o ───────┤ link (linker script)
+                                                                        ▼
+                                                                  firmware.elf ──objcopy──► .bin / .hex
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Chứa gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.o</code> (ELF relocatable)</td>
+<td>Code và dữ liệu của một translation unit, địa chỉ chưa cố định</td>
+</tr>
+<tr>
+<td><code>.elf</code></td>
+<td>Code đã gán địa chỉ + symbol + debug info (GDB đọc file này)</td>
+</tr>
+<tr>
+<td><code>.bin</code></td>
+<td>Ảnh thô để nạp vào flash, không có địa chỉ, không có symbol</td>
+</tr>
+<tr>
+<td><code>.hex</code></td>
+<td>Ảnh có địa chỉ (Intel HEX), dùng khi nhiều vùng</td>
+</tr>
+<tr>
+<td><code>.map</code></td>
+<td>Bản đồ: symbol nào ở địa chỉ nào, section nào chiếm bao nhiêu</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Giải thích từng bước.</strong></p>
+<ol>
+<li><strong>Preprocess</strong> (<code>gcc -E</code>): chỉ xử lý văn bản. Thay <code>#include</code> bằng nội dung file, mở rộng <code>#define</code>, cắt bỏ nhánh <code>#if</code> sai, xóa comment. Kết quả <code>.i</code> vẫn là C, thường dài gấp hàng chục lần <code>.c</code>. Hai hệ quả: (a) macro không có kiểu, <code>#define SQUARE(x) x*x</code> sai với <code>SQUARE(a+1)</code> vì chỉ là thay chữ; (b) lỗi &quot;không tìm thấy header&quot; xảy ra ở bước này.</li>
+<li><strong>Compile</strong> (<code>gcc -S</code>): dịch từng <strong>translation unit</strong> (một <code>.c</code> sau preprocess) thành assembly. Compiler chỉ biết những gì nhìn thấy trong file đó: một hàm ở file khác chỉ cần <em>khai báo</em> (prototype) để compiler biết kiểu tham số, còn <em>định nghĩa</em> nằm nơi khác. Đây là bước chịu ảnh hưởng của <code>-O</code>: tối ưu có thể xóa biến, gộp vòng lặp, đổi thứ tự lệnh.</li>
+<li><strong>Assemble</strong> (<code>as</code>): assembly thành mã máy trong <code>.o</code>. Địa chỉ của hàm/biến ở file khác chưa biết nên để chỗ trống kèm <strong>relocation entry</strong> (&quot;chỗ này cần điền địa chỉ của <code>uart_send</code>&quot;).</li>
+<li><strong>Link</strong> (<code>ld</code>): ghép mọi <code>.o</code>, giải quyết symbol (mỗi symbol được dùng phải có đúng một định nghĩa), điền relocation, và đặt từng <strong>section</strong> vào địa chỉ theo linker script (<code>.text</code> vào flash, <code>.data</code> vào RAM với bản gốc trong flash...). Hai lỗi kinh điển: <code>undefined reference to 'foo'</code> (đã khai báo nhưng không ai định nghĩa, hoặc quên thêm file vào build) và <code>multiple definition of 'foo'</code> (định nghĩa trong header được include ở hai nơi; sửa bằng <code>static</code>/<code>inline</code> hoặc để định nghĩa trong một <code>.c</code>).</li>
+</ol>
+<p>Trên PC, <code>gcc</code> tự thêm <code>crt0</code> (đoạn code chạy trước <code>main</code>: chuẩn bị stack, gọi <code>main</code>, rồi <code>exit</code>). Trên MCU không có hệ điều hành, vai trò đó thuộc <strong>startup code</strong> do bạn cung cấp (Module 07): đặt stack pointer, copy <code>.data</code>, xóa <code>.bss</code>, gọi <code>SystemInit</code> rồi <code>main</code>. Vì vậy link với <code>-nostartfiles</code> để không kéo <code>crt0</code> của PC vào.</p>
+<p>Ví dụ lỗi link thường gặp, kèm cách đọc:</p>
+<pre><code>main.c:  int main(void){ return add(1,2); }      // add khai báo trong util.h
+util.c:  int add(int a,int b){ return a+b; }
+$ arm-none-eabi-gcc main.c -o fw.elf
+undefined reference to `add&#x27;     # quên util.c trong lệnh/CMake -&gt; thêm vào add_executable
+</code></pre>
+<p><strong>Vì sao phải có <code>.elf</code> rồi mới sinh <code>.bin</code>?</strong> <code>.elf</code> mang đủ thông tin cho <em>người và công cụ</em> (symbol, dòng source, kích thước từng section). <code>.bin</code> chỉ là byte thô cho <em>chip</em>. GDB phải nạp <code>.elf</code>; nếu đưa <code>.bin</code> thì không đặt được breakpoint theo tên hàm và không thấy biến cục bộ.</p>
+<h3 id="32-cờ-biên-dịch-quan-trọng">3.2. Cờ biên dịch quan trọng</h3>
+<table>
+<thead>
+<tr>
+<th>Cờ</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-mcpu=cortex-m4 -mthumb</code></td>
+<td>Sinh lệnh Thumb-2 cho Cortex-M4</td>
+</tr>
+<tr>
+<td><code>-mfloat-abi=hard -mfpu=fpv4-sp-d16</code></td>
+<td>Dùng FPU phần cứng single precision</td>
+</tr>
+<tr>
+<td><code>-O0 / -Og / -O2 / -Os</code></td>
+<td>Mức tối ưu: debug dễ nhất → nhanh/nhỏ nhất</td>
+</tr>
+<tr>
+<td><code>-g3</code></td>
+<td>Thông tin debug đầy đủ (gồm macro)</td>
+</tr>
+<tr>
+<td><code>-ffunction-sections -fdata-sections</code> + <code>-Wl,--gc-sections</code></td>
+<td>Loại bỏ code/dữ liệu không dùng</td>
+</tr>
+<tr>
+<td><code>-Wall -Wextra -Wconversion -Wshadow -Werror</code></td>
+<td>Cảnh báo nghiêm ngặt, coi cảnh báo là lỗi</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Giải thích các cờ.</strong></p>
+<ul>
+<li><strong><code>-mcpu=cortex-m4 -mthumb</code></strong>: Cortex-M chỉ chạy tập lệnh Thumb/Thumb-2; không có chế độ ARM 32 bit. Quên <code>-mthumb</code> cho lỗi lạ ngay lúc link hoặc chạy.</li>
+<li><strong><code>-mfloat-abi</code></strong> có ba giá trị. <code>soft</code>: mọi phép float gọi thư viện (chậm, không cần FPU). <code>softfp</code>: dùng lệnh FPU nhưng truyền tham số float qua thanh ghi số nguyên (tương thích với code <code>soft</code>). <code>hard</code>: dùng lệnh FPU <em>và</em> truyền float qua thanh ghi FPU (nhanh nhất). Trộn object <code>hard</code> với object <code>soft</code> cho lỗi link kiểu <code>uses VFP register arguments, ... does not</code>. Mọi thư viện phải build cùng ABI. F446 có FPU <code>fpv4-sp-d16</code> (chỉ single precision: <code>double</code> vẫn chạy bằng phần mềm và rất chậm, nên dùng hậu tố <code>f</code>, ví dụ <code>1.0f</code>).</li>
+<li><strong>Mức tối ưu</strong>: <code>-O0</code> giữ nguyên từng dòng source (dễ debug, chậm, lớn); <code>-Og</code> tối ưu vừa phải mà vẫn debug được, là lựa chọn debug tốt; <code>-O2</code> nhanh; <code>-Os</code> tối ưu kích thước (hay dùng khi flash eo hẹp). Không có mức nào &quot;sai&quot;, nhưng <strong>phải test đúng mức tối ưu sẽ phát hành</strong>.</li>
+<li><strong><code>-ffunction-sections -fdata-sections</code> + <code>--gc-sections</code></strong>: mỗi hàm/biến vào section riêng để linker vứt đi những cái không ai tham chiếu. Thiếu cặp cờ này, một thư viện lớn kéo cả khối vào firmware.</li>
+<li><strong><code>--specs=nano.specs</code></strong>: dùng newlib-nano (libc nhỏ hơn nhiều). Đổi lại <code>printf(&quot;%f&quot;)</code> mặc định không in được float; cần thêm <code>-u _printf_float</code> (tốn vài KB flash). <strong><code>--specs=nosys.specs</code></strong> cung cấp các hàm hệ thống rỗng (<code>_write</code>, <code>_sbrk</code>...) để link qua khi chưa có hệ điều hành.</li>
+<li><strong><code>-Wconversion</code></strong> bắt lỗi thu hẹp kiểu ngầm, ví dụ <code>uint8_t x = a + b;</code> với <code>a</code>, <code>b</code> là <code>int</code> (mất bit cao). Thoạt đầu gây nhiều cảnh báo, nhưng chính là loại lỗi gây hỏng dữ liệu âm thầm (ví dụ cộng hai <code>uint8_t</code> rồi gán lại vào <code>uint8_t</code> mất bit cao).</li>
+<li><strong><code>-Werror</code></strong>: cảnh báo bị bỏ qua sẽ tích lũy thành hàng trăm dòng và che mất cảnh báo thật. Bắt đầu strict từ đầu rẻ hơn nhiều so với siết sau.</li>
+</ul>
+<h3 id="33-gỡ-lỗi-qua-swd">3.3. Gỡ lỗi qua SWD</h3>
+<p>SWD (Serial Wire Debug) dùng 2 dây SWDIO/SWCLK. Debug unit trong lõi (Cortex-M có DWT, FPB, ITM) cho phép dừng CPU, đặt breakpoint phần cứng (FPB, thường 6–8 cái), watchpoint (DWT). GDB nói chuyện với OpenOCD qua TCP; OpenOCD nói chuyện với ST-LINK qua USB.</p>
+<pre><code>arm-none-eabi-gdb ──TCP :3333──► OpenOCD ──USB──► ST-LINK ──SWD──► MCU
+</code></pre>
+<p><strong>Cơ chế bên trong.</strong> Cortex-M có sẵn khối debug nằm trong lõi, hoạt động độc lập với phần mềm đang chạy:</p>
+<ul>
+<li><strong>Giao thức SWD</strong> gồm hai tầng: <strong>DP</strong> (Debug Port, nhận lệnh từ ST-LINK) và <strong>AP</strong> (Access Port, một AP là cổng truy cập bus nội bộ của chip). Nhờ AP, debugger đọc/ghi <em>bộ nhớ và ngoại vi</em> như thể là CPU, kể cả khi CPU đang chạy; đó là cách xem biến &quot;live&quot; mà không dừng chương trình.</li>
+<li><strong>Halt</strong>: debugger đặt bit <code>C_DEBUGEN</code> + <code>C_HALT</code> trong <code>DHCSR</code>; CPU dừng sau lệnh hiện tại. Khi dừng, ngoại vi vẫn chạy (timer vẫn đếm, ngắt vẫn pending) trừ khi đã cấu hình <code>DBGMCU</code> để đóng băng chúng. Đó là lý do một chương trình PWM vẫn xuất xung khi bạn đang dừng ở breakpoint, hoặc watchdog vẫn reset board trong lúc đang debug (cấu hình <code>DBGMCU_APB1_FZ</code> để dừng watchdog theo CPU).</li>
+<li><strong>Breakpoint phần cứng (FPB)</strong>: so sánh địa chỉ lệnh, nên đặt được cả trên flash (không sửa nội dung). Cortex-M4 chỉ có khoảng 6 điểm; hết thì GDB báo lỗi hoặc tự chuyển sang breakpoint phần mềm (ghi lệnh <code>BKPT</code> vào RAM, không dùng được trên flash).</li>
+<li><strong>Watchpoint (DWT)</strong>: dừng khi <em>dữ liệu</em> tại một địa chỉ bị đọc/ghi; thường có 4 comparator. Rất hợp để tìm &quot;ai ghi đè biến này&quot;.</li>
+<li><strong><code>monitor reset halt</code></strong>: reset chip rồi dừng ngay tại lệnh đầu tiên (Reset_Handler), trước khi bất cứ code nào chạy. Dùng khi cần debug từ lúc khởi động.</li>
+<li><strong>Không kết nối được</strong> (<code>init mode failed</code>/<code>target not halted</code>) thường do: firmware tắt chân SWD (cấu hình PA13/PA14 thành GPIO) hoặc đưa MCU vào sleep sâu. Cách cứu: giữ nút RESET rồi nối (<code>connect under reset</code>), hoặc dùng STM32CubeProgrammer chế độ &quot;Hardware reset&quot; để xóa flash.</li>
+<li><strong>Semihosting</strong> (printf qua debugger) làm chương trình dừng vĩnh viễn nếu không có debugger nối vì lệnh <code>BKPT</code> không được xử lý. Đừng để sót trong bản phát hành.</li>
+</ul>
+<h3 id="34-unit-test-trên-host">3.4. Unit test trên host</h3>
+<p>Logic không phụ thuộc phần cứng (bit manipulation, ring buffer, parser, CRC, filter) nên tách thành thư viện C thuần và test trên PC. Vòng phản hồi vài giây thay vì phút nạp board. Mẫu: arrange – act – assert.</p>
+<p><strong>Chi tiết một unit test.</strong> Unity là framework một-file-header: mỗi test là một hàm <code>void test_xxx(void)</code>, dùng <code>TEST_ASSERT_EQUAL_UINT32(expected, actual)</code> (thứ tự <em>expected trước</em>), và <code>RUN_TEST</code> trong <code>main</code>. <code>setUp()</code>/<code>tearDown()</code> chạy trước/sau mỗi test để dựng/hủy trạng thái, nên các test không ảnh hưởng nhau.</p>
+<pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">test_set_field_masks_oversized_value</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0u</span><span class="p">;</span>
+<span class="w">    </span><span class="n">bits_set_field</span><span class="p">(</span><span class="o">&amp;</span><span class="n">reg</span><span class="p">,</span><span class="w"> </span><span class="cm">/*pos*/</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="cm">/*width*/</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="cm">/*value*/</span><span class="mh">0xFFu</span><span class="p">);</span><span class="w">   </span><span class="c1">// chỉ 3 bit thấp của value được ghi</span>
+<span class="w">    </span><span class="n">TEST_ASSERT_EQUAL_HEX32</span><span class="p">(</span><span class="mh">0x70u</span><span class="p">,</span><span class="w"> </span><span class="n">reg</span><span class="p">);</span><span class="w">                          </span><span class="c1">// không tràn sang bit khác</span>
+
+<span class="w">    </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xFFFFFFFFu</span><span class="p">;</span>
+<span class="w">    </span><span class="n">bits_set_field</span><span class="p">(</span><span class="o">&amp;</span><span class="n">reg</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">0u</span><span class="p">);</span><span class="w">                               </span><span class="c1">// xóa đúng 3 bit, giữ nguyên phần còn lại</span>
+<span class="w">    </span><span class="n">TEST_ASSERT_EQUAL_HEX32</span><span class="p">(</span><span class="mh">0xFFFFFF8Fu</span><span class="p">,</span><span class="w"> </span><span class="n">reg</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p>Một test tốt kiểm tra <strong>hành vi ở biên</strong>: giá trị 0, giá trị lớn nhất, độ rộng 32 bit (nơi <code>1u &lt;&lt; 32</code> là hành vi không xác định), đầu vào sai. Chạy test trên host còn có lợi thế: bật được <code>-fsanitize=address,undefined</code> (Linux/WSL) để bắt tràn mảng và undefined behavior mà board không báo.</p>
+<p><strong>Không phải gì cũng test được trên host.</strong> Test host cho logic thuần (bit, parser, CRC, bộ lọc, máy trạng thái). Phần chạm thanh ghi, ngắt, thời gian thực, DMA phải thử trên board hoặc qua mô phỏng; cách tách phần cứng bằng giao diện (con trỏ hàm) để vẫn test được logic điều khiển là chủ đề của Module 02 và Module 22.</p>
+<p><strong>Vì sao <code>-Werror</code> khi build test?</strong> Một cảnh báo <code>-Wconversion</code> trong code test thường chỉ ra đúng lỗi biên mà test nên bắt (ví dụ ép <code>int</code> âm sang <code>uint8_t</code>).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-đọc-output-size">4.1. Đọc output <code>size</code></h3>
+<pre><code>$ arm-none-eabi-size firmware.elf
+   text    data     bss     dec     hex filename
+   3120      24    1056    4200    1068 firmware.elf
+</code></pre>
+<ul>
+<li>Flash dùng = <code>text + data</code> (data nằm trong flash dưới dạng giá trị khởi tạo, được copy sang RAM khi boot).</li>
+<li>RAM dùng tĩnh = <code>data + bss</code> (chưa tính heap và stack).</li>
+</ul>
+<h3 id="42-objdump-nm-readelf">4.2. <code>objdump</code>, <code>nm</code>, <code>readelf</code></h3>
+<pre><code>arm-none-eabi-objdump<span class="w"> </span>-d<span class="w"> </span>-S<span class="w"> </span>firmware.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>less<span class="w">      </span><span class="c1"># disassembly xen kẽ source</span>
+arm-none-eabi-nm<span class="w"> </span>--size-sort<span class="w"> </span>-S<span class="w"> </span>firmware.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w">  </span><span class="c1"># symbol lớn nhất</span>
+arm-none-eabi-readelf<span class="w"> </span>-S<span class="w"> </span>firmware.elf<span class="w">                </span><span class="c1"># danh sách section</span>
+</code></pre>
+<h3 id="43-debug-build-và-release-build">4.3. Debug build và release build</h3>
+<p><code>-O0</code> làm biến bị &quot;optimized out&quot; ít nhất, nhưng timing và kích thước khác bản release. Quy tắc: lỗi chỉ xuất hiện ở <code>-O2</code> thường là lỗi của code (thiếu <code>volatile</code>, undefined behavior), không phải lỗi compiler.</p>
+<h3 id="44-git-cho-embedded">4.4. Git cho embedded</h3>
+<ul>
+<li><code>.gitignore</code>: <code>build/</code>, <code>*.elf</code>, <code>*.map</code>.</li>
+<li>Commit nhỏ, một ý một commit; message dạng <code>module-09: add GPIO driver</code>.</li>
+<li>Tag mốc: <code>git tag m09-done</code>.</li>
+<li>Không commit file sinh ra của IDE nếu build được bằng CMake.</li>
+</ul>
+<h3 id="45-đọc-file-map-và-lỗi-thường-gặp">4.5. Đọc file <code>.map</code> và lỗi thường gặp</h3>
+<p>Thêm <code>-Wl,-Map=firmware.map</code> khi link. Hai đoạn đáng xem trước:</p>
+<pre><code>.text           0x08000000     0x7d4         &lt;- vùng code bắt đầu ở đầu flash, dài 0x7d4 byte
+ .isr_vector    0x08000000     0x1c4         &lt;- bảng vector nằm ĐẦU TIÊN (CPU đọc ở đây khi reset)
+ .text.main     0x08000314      0x88          &lt;- hàm main chiếm 136 byte
+.bss            0x20000000      0x8
+ .bss.tick      0x20000000      0x4           &lt;- biến toàn cục `tick` ở RAM 0x20000000
+</code></pre>
+<p>Dùng nó để trả lời &quot;vì sao flash đầy?&quot; (xem <code>*(.text.*)</code> nào lớn), &quot;biến này ở đâu?&quot; và &quot;bảng vector có đúng ở 0x08000000 không?&quot;.</p>
+<table>
+<thead>
+<tr>
+<th>Hiện tượng</th>
+<th>Nguyên nhân thường gặp</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>undefined reference to ...</code></td>
+<td>Quên file <code>.c</code> trong CMake; khai báo mà không định nghĩa; thứ tự thư viện sai</td>
+<td>Thêm nguồn; kiểm tra tên; đặt thư viện sau object cần nó</td>
+</tr>
+<tr>
+<td><code>multiple definition of ...</code></td>
+<td>Định nghĩa biến/hàm trong header</td>
+<td>Chuyển vào <code>.c</code>, header chỉ <code>extern</code>/khai báo</td>
+</tr>
+<tr>
+<td><code>region 'FLASH' overflowed by N bytes</code></td>
+<td>Code lớn hơn flash</td>
+<td><code>-Os</code>, <code>--gc-sections</code>, bỏ <code>printf</code> float, xem map</td>
+</tr>
+<tr>
+<td>Board không chạy sau nạp, LED không nháy</td>
+<td>Sai địa chỉ bảng vector, thiếu startup, sai clock</td>
+<td><code>monitor reset halt</code> rồi <code>x/2wx 0x08000000</code> (word 0 = đỉnh stack, word 1 = địa chỉ <code>Reset_Handler</code> lẻ)</td>
+</tr>
+<tr>
+<td>GDB: <code>Cannot access memory at address ...</code></td>
+<td>Truy cập ngoại vi khi chưa bật clock của nó</td>
+<td>Bật clock RCC rồi mới đọc</td>
+</tr>
+<tr>
+<td>Biến <code>&lt;optimized out&gt;</code></td>
+<td>Đang ở <code>-O2</code></td>
+<td>Debug bằng <code>-Og</code>/<code>-O0</code></td>
+</tr>
+<tr>
+<td>Test host pass, board sai</td>
+<td>Khác <code>sizeof(int)</code>, endianness, hoặc căn hàng</td>
+<td>Dùng kiểu có kích thước (<code>uint32_t</code>), <code>_Static_assert</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="46-git-các-lệnh-dùng-hằng-ngày">4.6. Git, các lệnh dùng hằng ngày</h3>
+<pre><code>git<span class="w"> </span>status<span class="w">                       </span><span class="c1"># thay đổi nào chưa commit</span>
+git<span class="w"> </span>add<span class="w"> </span>-p<span class="w">                       </span><span class="c1"># chọn từng mảng thay đổi cần commit (giữ commit nhỏ, một ý)</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"module-09: add gpio_set/clear via BSRR"</span>
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>fix/uart-overrun<span class="w">   </span><span class="c1"># nhánh riêng cho một sửa lỗi</span>
+git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>--graph<span class="w">        </span><span class="c1"># nhìn lịch sử</span>
+git<span class="w"> </span>bisect<span class="w"> </span>start<span class="p">;</span><span class="w"> </span>git<span class="w"> </span>bisect<span class="w"> </span>bad<span class="p">;</span><span class="w"> </span>git<span class="w"> </span>bisect<span class="w"> </span>good<span class="w"> </span>m09-done<span class="w">   </span><span class="c1"># tìm commit gây lỗi bằng tìm nhị phân</span>
+</code></pre>
+<p><code>git bisect</code> đặc biệt hữu ích với firmware: lỗi &quot;đột nhiên xuất hiện&quot; thường tìm ra trong ~log2(N) lần build thay vì đọc cả lịch sử. Muốn dùng được, mỗi commit nên <em>build được</em> và <em>đủ nhỏ</em>.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Module 00 chưa yêu cầu tự viết startup/linker (đó là Module 07). Project blink hoàn chỉnh nằm ở <a href="../../labs/module-00/export/README.html"><code>labs/module-00/blink</code></a>, dùng startup và header CMSIS của ST (tải tự động, không có HAL) cùng một linker script viết sẵn, chỉ để học quy trình build và debug.</p>
+<pre><code>labs/module-00/blink/
+├── CMakeLists.txt                 # tải CMSIS, build, sinh .bin, target flash
+├── src/main.c                     # LD2 nháy bằng SysTick
+├── src/init_stub.c                # _init() rỗng vì link với -nostartfiles
+├── ld/STM32F446RETx_FLASH.ld
+└── debug.gdb
+</code></pre>
+<p>Phần cốt lõi của <code>CMakeLists.txt</code>:</p>
+<pre><code><span class="nb">add_executable</span><span class="p">(</span><span class="s">blink.elf</span><span class="w"> </span><span class="s">src/main.c</span><span class="w"> </span><span class="s">src/init_stub.c</span><span class="w"> </span><span class="s">&lt;system_stm32f4xx.c&gt;</span><span class="w"> </span><span class="s">&lt;startup_stm32f446xx.s&gt;</span><span class="p">)</span>
+<span class="nb">target_link_options</span><span class="p">(</span><span class="s">blink.elf</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">-T</span><span class="o">${</span><span class="nv">LD_SCRIPT</span><span class="o">}</span><span class="w"> </span><span class="s">-nostartfiles</span><span class="p">)</span>
+<span class="nb">add_custom_command</span><span class="p">(</span><span class="s">TARGET</span><span class="w"> </span><span class="s">blink.elf</span><span class="w"> </span><span class="s">POST_BUILD</span>
+<span class="w">    </span><span class="s">COMMAND</span><span class="w"> </span><span class="o">${</span><span class="nv">CMAKE_OBJCOPY</span><span class="o">}</span><span class="w"> </span><span class="s">-O</span><span class="w"> </span><span class="s">binary</span><span class="w"> </span><span class="s">blink.elf</span><span class="w"> </span><span class="s">blink.bin</span>
+<span class="w">    </span><span class="s">COMMAND</span><span class="w"> </span><span class="o">${</span><span class="nv">CMAKE_SIZE</span><span class="o">}</span><span class="w"> </span><span class="s">blink.elf</span><span class="p">)</span>
+</code></pre>
+<p>Build và nạp:</p>
+<pre><code><span class="nb">cd</span><span class="w"> </span>labs/module-00/blink
+cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-G<span class="w"> </span>Ninja<span class="w"> </span>-DCMAKE_TOOLCHAIN_FILE<span class="o">=</span>../../../starter/cmake/arm-none-eabi.cmake
+cmake<span class="w"> </span>--build<span class="w"> </span>build
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>flash
+</code></pre>
+<p>Target <code>flash</code> gọi OpenOCD; lệnh tương đương với OpenOCD bản gốc (OpenOCD đi kèm STM32CubeIDE cần <code>interface/stlink-dap.cfg</code>; <code>stlink.cfg</code> ở đó báo &quot;Infinite eval recursion&quot;. Cách chọn tự động nằm trong <code>CMakeLists.txt</code> của blink):</p>
+<pre><code>openocd<span class="w"> </span>-f<span class="w"> </span>interface/stlink.cfg<span class="w"> </span>-f<span class="w"> </span>target/stm32f4x.cfg<span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>-c<span class="w"> </span><span class="s2">"program build/blink.elf verify reset exit"</span>
+</code></pre>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Chưa tự viết register code ở module này. <code>main.c</code> mẫu dùng CMSIS header (<code>stm32f446xx.h</code>) chỉ để có <code>main</code> chạy; Module 09 sẽ viết GPIO ở mức register.</p>
+<p>Phần &quot;register&quot; duy nhất cần làm quen: xem register bằng GDB.</p>
+<pre><code>(gdb) target extended-remote :3333
+(gdb) monitor reset halt
+(gdb) info registers
+(gdb) x/4wx 0x40020014          # ODR của GPIOA (word, hex)
+(gdb) p/x *(uint32_t*)0xE000ED08  # VTOR
+(gdb) break main
+(gdb) continue
+(gdb) bt
+</code></pre>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Không áp dụng cho module này. Ghi lại cỡ binary của bản blink dùng HAL để so sánh với bản register ở Module 09:</p>
+<table>
+<thead>
+<tr>
+<th>Bản</th>
+<th>text</th>
+<th>data</th>
+<th>bss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HAL (<code>-Os</code>)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Register (Module 09)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<p>Hướng dẫn từng bước, mã nền và lời giải tham khảo: <a href="../../labs/module-00/export/README.html"><code>labs/module-00</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00.1</td>
+<td>Build một chương trình C cho PC bằng <code>gcc -save-temps</code>, xem <code>.i</code>, <code>.s</code>, <code>.o</code></td>
+<td>Giải thích được 3 khác biệt giữa <code>.i</code> và <code>.c</code></td>
+</tr>
+<tr>
+<td>00.2</td>
+<td>Build blink cho F446 bằng CMake + Ninja, nạp bằng OpenOCD</td>
+<td>Một lệnh build, một lệnh nạp; LED nháy</td>
+</tr>
+<tr>
+<td>00.3</td>
+<td>GDB: break tại <code>main</code>, step, xem <code>pc/sp/lr</code>, đọc ODR</td>
+<td>Chụp màn hình phiên GDB, giải thích từng giá trị</td>
+</tr>
+<tr>
+<td>00.4</td>
+<td>Viết thêm 5 unit test cho <code>bits_*</code> bằng Unity (bắt đầu từ <code>starter/host-test</code>)</td>
+<td><code>ctest</code> pass, build <code>-Werror</code></td>
+</tr>
+<tr>
+<td>00.5</td>
+<td>Tạo repo Git cho toàn chương trình, commit lab 00.1–00.4</td>
+<td>≥ 4 commit có message rõ ràng, có <code>.gitignore</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Cùng một chương trình, build ở <code>-O0</code> và <code>-O2</code>, đo kích thước và so sánh assembly của một vòng lặp. Giải thích khác biệt.</li>
+<li>Viết script Python gọi <code>arm-none-eabi-size</code> và <code>nm</code> để in 10 symbol lớn nhất và cảnh báo khi flash vượt 80%.</li>
+<li>Làm lệnh <code>make flash</code> / target CMake <code>flash</code> để nạp một lệnh.</li>
+<li>Cố tình tạo lỗi chỉ thể hiện ở <code>-O2</code> (biến thiếu <code>volatile</code> trong vòng chờ) và chứng minh bằng assembly.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 – Understand</td>
+<td>Giải thích được từng bước build và vai trò file <code>.elf</code>, <code>.bin</code>, <code>.map</code></td>
+</tr>
+<tr>
+<td>L2 – Implement</td>
+<td>Tự dựng project CMake build ra firmware chạy được</td>
+</tr>
+<tr>
+<td>L3 – Debug</td>
+<td>Dùng GDB tìm giá trị sai của biến và register</td>
+</tr>
+<tr>
+<td>L4 – Engineer</td>
+<td>Repo build tái lập được trên máy khác, có test và README</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Hàm <code>foo</code> khai báo trong <code>a.h</code>, định nghĩa trong <code>a.c</code>; <code>main.c</code> gọi <code>foo</code> nhưng build báo <code>undefined reference</code>. Lỗi nằm ở bước nào và kiểm tra gì?</em> Ở bước link. Kiểm tra <code>a.c</code> có trong danh sách nguồn của CMake không, và chữ ký khai báo/định nghĩa có khớp (nhất là <code>extern &quot;C&quot;</code> nếu lẫn C++).</li>
+<li><em><code>size</code> cho text = 3120, data = 24, bss = 1056. Flash và RAM tĩnh dùng bao nhiêu?</em> Flash = 3120 + 24 = 3144 byte; RAM tĩnh = 24 + 1056 = 1080 byte (chưa tính heap và stack).</li>
+<li><em>Vì sao chương trình đang dừng ở breakpoint mà LED PWM vẫn sáng?</em> Ngoại vi tiếp tục chạy khi CPU bị halt, trừ khi <code>DBGMCU</code> được cấu hình đóng băng timer đó.</li>
+<li><em>Một vòng chờ <code>while (!flag);</code> chạy ở <code>-O0</code> nhưng treo ở <code>-O2</code>. Nguyên nhân?</em> <code>flag</code> thiếu <code>volatile</code>; compiler nạp <code>flag</code> một lần ngoài vòng lặp rồi lặp vô hạn (Challenge 4).</li>
+<li><em>Vì sao link với <code>-mfloat-abi=hard</code> nhưng thư viện build với <code>soft</code> bị lỗi?</em> ABI truyền tham số float khác nhau (thanh ghi FPU và thanh ghi số nguyên); linker từ chối trộn.</li>
+</ol>
+
+</body>
+</html>

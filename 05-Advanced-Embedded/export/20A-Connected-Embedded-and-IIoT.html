@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 20A. Connected Embedded &amp; IIoT Communication</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-20a-connected-embedded--iiot-communication">Module 20A. Connected Embedded &amp; IIoT Communication</h1>
+<blockquote>
+<p><strong>Track:</strong> Elective · <strong>Thời lượng:</strong> ~35 giờ · <strong>Tiên quyết:</strong> Module 13B, 17, 20</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> một node IIoT gửi telemetry và nhận lệnh qua MQTT trên TLS, chịu được mất mạng; hoặc cấu hình tại chỗ qua BLE.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Rút cáp mạng 10 phút: dữ liệu được đệm và gửi bù khi có mạng lại, số bản ghi mất (nếu có) được đếm và báo.</li>
+<li>Trong lúc handshake TLS, kết nối lại hoặc mất mạng, task điều khiển không trễ deadline đã đặt (đo bằng GPIO hoặc trace).</li>
+<li>Thiết bị từ chối server có chứng chỉ sai.</li>
+</ul>
+<p>Module tự chọn cho người làm thiết bị kết nối. Không nằm trên đường găng; bỏ qua được nếu chỉ làm điều khiển máy và fieldbus nội bộ. Code trong module đã test trên PC; phần mạng <strong>chưa chạy trên board</strong>.</p>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Tách miền điều khiển thời gian thực khỏi miền mạng.</li>
+<li>Dùng MQTT đúng: topic, QoS, retain, Last Will, keep-alive.</li>
+<li>Đưa TLS lên MCU và hiểu chi phí RAM, entropy, chứng chỉ, thời gian.</li>
+<li>Thiết kế store-and-forward và kết nối lại không gây dồn tải.</li>
+<li>Biết cấu trúc cơ bản của BLE GATT.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 13B (Ethernet, lưu trữ), Module 17 (task, queue), Module 20 (message, ACK, versioning). Cập nhật firmware từ xa cần thêm Module 19 và chữ ký số (Module 23).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-kiến-trúc-thiết-bị-kết-nối">3.1. Kiến trúc thiết bị kết nối</h3>
+<table>
+<thead>
+<tr>
+<th>Mô hình</th>
+<th>Ví dụ</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MCU chạy stack mạng</td>
+<td>STM32H755 + Ethernet + LwIP + mbedTLS</td>
+<td>Kiểm soát toàn bộ, tốn RAM/flash</td>
+</tr>
+<tr>
+<td>MCU + network co-processor</td>
+<td>UART/SPI tới module Wi-Fi hoặc cellular (AT, PPP)</td>
+<td>MCU nhẹ hơn; phải xử lý module treo, firmware module cần cập nhật riêng</td>
+</tr>
+<tr>
+<td>SoC không dây</td>
+<td>STM32WB / WBA (BLE, 802.15.4)</td>
+<td>Một chip; stack radio chiếm tài nguyên và có ràng buộc riêng</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quy tắc chính:</strong> miền điều khiển không bao giờ chờ miền mạng. Giao tiếp qua queue không chặn; queue đầy thì bỏ và đếm. Lệnh từ mạng là dữ liệu <strong>không tin cậy</strong>: kiểm độ dài, dải giá trị, trạng thái máy trước khi thực thi. Dừng khẩn cấp không được phụ thuộc đường mạng.</p>
+<h3 id="32-mqtt">3.2. MQTT</h3>
+<p>Client kết nối tới <strong>broker</strong>; publish/subscribe theo topic.</p>
+<table>
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QoS 0</td>
+<td>Gửi tối đa một lần, không xác nhận</td>
+</tr>
+<tr>
+<td>QoS 1</td>
+<td>Ít nhất một lần, có <code>PUBACK</code>; <strong>có thể trùng</strong> nên message phải idempotent hoặc có <code>seq</code></td>
+</tr>
+<tr>
+<td>QoS 2</td>
+<td>Đúng một lần giữa client và broker; 4 bước, tốn trạng thái</td>
+</tr>
+<tr>
+<td>Retain</td>
+<td>Broker giữ message cuối cho subscriber mới; hợp với trạng thái, không hợp với lệnh</td>
+</tr>
+<tr>
+<td>Last Will</td>
+<td>Broker publish hộ khi client mất kết nối bất thường (ví dụ <code>offline</code>)</td>
+</tr>
+<tr>
+<td>Keep-alive</td>
+<td>Broker ngắt client nếu quá 1,5 lần khoảng này không nhận được gói nào</td>
+</tr>
+</tbody>
+</table>
+<p>Cây topic gợi ý: <code>site/{site}/device/{id}/state</code>, <code>.../telemetry</code>, <code>.../command</code>, <code>.../ack</code>. Đưa phiên bản schema vào payload. QoS 1 chỉ xác nhận <strong>broker</strong> đã nhận, không phải ứng dụng phía sau đã xử lý; cần xác nhận đầu cuối thì dùng <code>ack</code> ở tầng ứng dụng.</p>
+<h3 id="33-tls-trên-vi-điều-khiển">3.3. TLS trên vi điều khiển</h3>
+<ul>
+<li>TLS cho mã hóa, toàn vẹn và xác thực server. <strong>mTLS</strong> xác thực thêm thiết bị bằng chứng chỉ riêng của từng thiết bị.</li>
+<li>Phải <strong>kiểm chứng chỉ server</strong> và tên server. Tắt kiểm (<code>VERIFY_NONE</code>) chỉ để thử, không bao giờ để trong bản phát hành.</li>
+<li>RAM: mbedTLS mặc định cấp buffer record vào và ra khoảng 16 KB mỗi chiều, chưa kể handshake. Giảm được bằng cấu hình và tiện ích max fragment length nếu server hỗ trợ; đo đỉnh heap thay vì đoán.</li>
+<li><strong>Entropy:</strong> cần nguồn ngẫu nhiên phần cứng. STM32F446 không có khối RNG; không thay bằng <code>rand()</code> hay giá trị ADC chưa đánh giá. Kiểm datasheet của chip được chọn.</li>
+<li><strong>Thời gian:</strong> kiểm hạn chứng chỉ cần giờ đúng (RTC đồng bộ qua SNTP hoặc nguồn tin cậy).</li>
+<li>Khóa riêng: hạn chế đọc ra (RDP, secure element), và có kế hoạch đổi chứng chỉ trước khi hết hạn.</li>
+</ul>
+<h3 id="34-ble-nhận-biết">3.4. BLE (nhận biết)</h3>
+<p>Peripheral quảng bá (advertising), central kết nối; dữ liệu tổ chức theo GATT: service → characteristic (đọc, ghi, notify). ATT MTU mặc định 23 byte, tức tối đa 20 byte dữ liệu mỗi notify cho tới khi hai bên thương lượng MTU lớn hơn. Connection interval ngắn thì trễ thấp nhưng tốn điện. Dùng cho commissioning và chẩn đoán: yêu cầu pairing có xác thực trước khi cho ghi cấu hình.</p>
+<h3 id="35-serialization">3.5. Serialization</h3>
+<p>JSON dễ đọc nhưng dài; CBOR nhị phân, tự mô tả; Protocol Buffers (<code>nanopb</code>) gọn và có schema, hai bên phải quản lý phiên bản <code>.proto</code>.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-state-machine-kết-nối">4.1. State machine kết nối</h3>
+<p><code>DOWN → LINK_UP → IP_OK → TCP_OK → TLS_OK → MQTT_OK</code>. Lỗi ở tầng nào thì đóng đúng cách và quay lại trạng thái thấp hơn; mỗi bước có timeout. Lưu nguyên nhân lỗi cuối cùng và bộ đếm kết nối lại.</p>
+<p><strong>Backoff có jitter.</strong> Sau mất điện diện rộng, hàng nghìn thiết bị cùng kết nối lại sẽ đánh sập broker. Tăng thời gian chờ theo hàm mũ và lấy ngẫu nhiên trong khoảng đó; đặt lại bộ đếm chỉ khi kết nối đã ổn định một lúc.</p>
+<pre><code><span class="cm">/* Exponential backoff với "full jitter": chờ ngẫu nhiên trong [0, min(max, base*2^attempt)]. */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">backoff_ms</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">attempt</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">base_ms</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">max_ms</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">random</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">lim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base_ms</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">attempt</span><span class="o">--</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">lim</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">max_ms</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">lim</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lim</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">max_ms</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">lim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">max_ms</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)(</span><span class="n">random</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="p">(</span><span class="n">lim</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre>
+<p><code>random</code> lấy từ RNG hoặc PRNG được seed khác nhau cho từng thiết bị; cùng seed thì jitter vô tác dụng.</p>
+<h3 id="42-store-and-forward">4.2. Store-and-forward</h3>
+<p>Bản ghi có <code>seq</code> và timestamp; chỉ xóa khi đã được xác nhận; server loại trùng theo <code>seq</code>. Bộ đệm hữu hạn nên phải quyết định trước khi đầy thì bỏ gì (cũ nhất cho telemetry; từ chối mới cho nhật ký sự kiện) và đếm số đã bỏ.</p>
+<pre><code><span class="cm">/* Store-and-forward: chỉ bỏ bản ghi khi server đã xác nhận. */</span>
+<span class="cp">#define SF_CAP 4u                        </span><span class="cm">/* lũy thừa của 2 */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">seq</span><span class="p">;</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">value</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">sample_t</span><span class="p">;</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">sample_t</span><span class="w"> </span><span class="n">q</span><span class="p">[</span><span class="n">SF_CAP</span><span class="p">];</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">head</span><span class="p">,</span><span class="w"> </span><span class="n">tail</span><span class="p">,</span><span class="w"> </span><span class="n">next_seq</span><span class="p">,</span><span class="w"> </span><span class="n">dropped</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">sf_t</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">sf_push</span><span class="p">(</span><span class="n">sf_t</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">value</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">tail</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SF_CAP</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">tail</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">dropped</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="cm">/* đầy: bỏ cũ nhất, có đếm */</span>
+<span class="w">    </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">q</span><span class="p">[</span><span class="n">s</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">SF_CAP</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">sample_t</span><span class="p">){</span><span class="w"> </span><span class="p">.</span><span class="n">seq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">next_seq</span><span class="o">++</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">head</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">sf_peek</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">sf_t</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">sample_t</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">tail</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="o">*</span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">q</span><span class="p">[</span><span class="n">s</span><span class="o">-&gt;</span><span class="n">tail</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">SF_CAP</span><span class="p">];</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">sf_ack</span><span class="p">(</span><span class="n">sf_t</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">seq</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">tail</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">q</span><span class="p">[</span><span class="n">s</span><span class="o">-&gt;</span><span class="n">tail</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">SF_CAP</span><span class="p">].</span><span class="n">seq</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">seq</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">tail</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>Bản này nằm trong RAM, mất khi reset. Bản bền dùng ring log trên LittleFS (Module 13B), ghi theo lô để giảm mòn flash, và lưu <code>seq</code> kế tiếp qua reset. Hàm không tự an toàn giữa nhiều task: cho một task sở hữu, task khác gửi qua queue.</p>
+<h3 id="43-ota-qua-mạng">4.3. OTA qua mạng</h3>
+<p>Tải theo từng khối vào slot phụ, tiếp tục được sau khi mất mạng, kiểm hash và <strong>chữ ký</strong> toàn ảnh, rồi giao cho bootloader (Module 19) với rollback. TLS bảo vệ đường truyền, không thay cho chữ ký firmware.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<table>
+<thead>
+<tr>
+<th>Phương án</th>
+<th>Phần cứng</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ethernet</td>
+<td>NUCLEO-H755ZI-Q</td>
+<td>LwIP + mbedTLS; có RNG</td>
+</tr>
+<tr>
+<td>Co-processor</td>
+<td>NUCLEO-F446RE + module Wi-Fi/cellular qua UART</td>
+<td>Để TLS chạy trong module; kiểm tài liệu module về việc xác thực chứng chỉ</td>
+</tr>
+<tr>
+<td>BLE</td>
+<td>NUCLEO-WB55RG</td>
+<td>Dùng stack của ST</td>
+</tr>
+</tbody>
+</table>
+<p>Phân task: <code>control</code> (ưu tiên cao, không gọi API mạng), <code>net</code> (TCP/TLS/MQTT, một mình sở hữu socket), <code>store</code> (ghi flash, ưu tiên thấp). Ghi flash nội làm CPU dừng đọc lệnh: dùng flash ngoài cho bộ đệm (Module 13B).</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Không yêu cầu tự viết stack mạng từ thanh ghi. Phần nên tự làm một lần để hiểu giao thức là đóng gói gói MQTT. Code đã biên dịch bằng gcc host với <code>-Wall -Wextra -Wconversion -Wshadow -Wpedantic -Werror</code> và so với gói tính tay; chưa thử với broker thật (lab 20A.1 làm việc đó).</p>
+<pre><code><span class="cm">/* Đóng gói PUBLISH của MQTT 3.1.1, QoS 0 hoặc 1. Trả số byte, 0 nếu không đủ chỗ/tham số sai. */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="nf">mqtt_publish</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">cap</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">topic</span><span class="p">,</span>
+<span class="w">                           </span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">payload</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">qos</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">packet_id</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">tl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strlen</span><span class="p">(</span><span class="n">topic</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">qos</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">qos</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">tl</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">tl</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mh">0xFFFFu</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mh">0x0FFFFFFFu</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">qos</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">packet_id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">               </span><span class="cm">/* id 0 không hợp lệ */</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">rem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">qos</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">2u</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0u</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rem</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mh">0x0FFFFFFFu</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len_bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rem</span><span class="p">;</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">127</span><span class="p">;</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">&gt;&gt;=</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">len_bytes</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cap</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">len_bytes</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="mh">0x30</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">qos</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rem</span><span class="p">;</span>
+<span class="w">    </span><span class="k">do</span><span class="w"> </span><span class="p">{</span><span class="w">                                                        </span><span class="cm">/* remaining length: 7 bit mỗi byte */</span>
+<span class="w">        </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">v</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x7Fu</span><span class="p">);</span>
+<span class="w">        </span><span class="n">v</span><span class="w"> </span><span class="o">&gt;&gt;=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">        </span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">v</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="mh">0x80u</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+<span class="w">    </span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">tl</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+<span class="w">    </span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)</span><span class="n">tl</span><span class="p">;</span>
+<span class="w">    </span><span class="n">memcpy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">topic</span><span class="p">,</span><span class="w"> </span><span class="n">tl</span><span class="p">);</span>
+<span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">tl</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">qos</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">packet_id</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)</span><span class="n">packet_id</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">memcpy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">payload</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Lớp</th>
+<th>Lựa chọn</th>
+<th>Cân nhắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MQTT</td>
+<td>client trong LwIP, coreMQTT, Eclipse Paho Embedded C</td>
+<td>Hỗ trợ QoS, cách tích hợp TLS, có chặn không</td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>mbedTLS, wolfSSL</td>
+<td>RAM/flash, giấy phép, dùng được bộ tăng tốc phần cứng</td>
+</tr>
+<tr>
+<td>Stack trong module</td>
+<td>AT command có TLS</td>
+<td>Ít code, khó chẩn đoán, phụ thuộc firmware module</td>
+</tr>
+</tbody>
+</table>
+<p>Kiểm giấy phép và phiên bản đang được bảo trì trên trang dự án trước khi chọn.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20A.1</td>
+<td>Đóng gói CONNECT/PUBLISH trên PC, gửi tới Mosquitto cục bộ</td>
+<td>Broker chấp nhận; Wireshark giải mã đúng</td>
+</tr>
+<tr>
+<td>20A.2</td>
+<td>MQTT client trên board (không TLS, mạng lab)</td>
+<td>Telemetry 1 Hz, nhận lệnh, Last Will hoạt động khi rút cáp</td>
+</tr>
+<tr>
+<td>20A.3</td>
+<td>Bật TLS có xác thực</td>
+<td>Kết nối được; chứng chỉ sai hoặc hết hạn bị từ chối; ghi lại đỉnh heap</td>
+</tr>
+<tr>
+<td>20A.4</td>
+<td>Store-and-forward</td>
+<td>Rút cáp 10 phút, gửi bù đủ theo <code>seq</code>; jitter task điều khiển trong ngưỡng</td>
+</tr>
+<tr>
+<td>20A.5</td>
+<td>(Tùy chọn) Tải firmware vào slot phụ và cập nhật</td>
+<td>Ngắt mạng giữa chừng vẫn tiếp tục được; ảnh sai chữ ký bị từ chối</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý:</strong> làm từng tầng, không bật TLS trước khi MQTT thường đã chạy. Broker không TLS chỉ để trong mạng lab cách ly.</p>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Chạy 24 giờ với mạng bị ngắt ngẫu nhiên: không rò heap, không mất bản ghi ngoài số đã đếm.</li>
+<li>Mô phỏng 100 client kết nối lại cùng lúc (script PC) có và không có jitter, vẽ số kết nối theo thời gian.</li>
+<li>Viết threat model một trang: ai tấn công được gì qua mạng, và biện pháp.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích QoS, retain, Last Will, vì sao cần kiểm chứng chỉ</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Node gửi và nhận được qua MQTT</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Chẩn đoán lỗi kết nối, handshake, rò bộ nhớ bằng số liệu</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>TLS, store-and-forward, state machine có test và bộ đếm lỗi</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>QoS 1 có thể gửi trùng, xử lý thế nào?</em> Dùng <code>seq</code> để loại trùng hoặc thiết kế lệnh idempotent.</li>
+<li><em>Vì sao không retain lệnh?</em> Thiết bị kết nối lại sẽ nhận và thực thi lại lệnh cũ.</li>
+<li><em>Kiểm chứng chỉ cần gì ngoài CA?</em> Tên server khớp và thời gian hiện tại đúng.</li>
+<li><em>Jitter để làm gì?</em> Tránh các thiết bị kết nối lại cùng một thời điểm.</li>
+</ol>
+
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 14. Firmware Architecture</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-14-firmware-architecture">Module 14. Firmware Architecture</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~40 giờ · <strong>Tiên quyết:</strong> Module 13</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> một firmware có kiến trúc phân tầng chạy trên <strong>cả</strong> NUCLEO-F446RE và NUCLEO-H755ZI-Q; tài liệu requirement + architecture; script kiểm tra phụ thuộc giữa các tầng.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Cùng một Application (và Middleware) chạy trên hai board; chỉ BSP và Driver khác nhau.</li>
+<li>Script kiểm tra: tầng Application/Middleware <strong>không</strong> <code>#include</code> header HAL/CMSIS device/register.</li>
+<li>Tài liệu: requirement đo được, block diagram, interface của từng tầng, quyền sở hữu tài nguyên.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Chọn kiến trúc: super loop, event-driven, interrupt-driven, layered.</li>
+<li>Thiết kế tầng BSP / Driver / Middleware / Application với phụ thuộc một chiều.</li>
+<li>Áp dụng state machine, observer, command, producer-consumer, event dispatcher.</li>
+<li>Viết requirement, architecture document, ICD; dùng Doxygen và code review.</li>
+<li>Làm cho firmware test được trên host.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 02 (function pointer, module C), Module 13 (driver ngoại vi).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-các-kiểu-kiến-trúc">3.1. Các kiểu kiến trúc</h3>
+<table>
+<thead>
+<tr>
+<th>Kiểu</th>
+<th>Mô tả</th>
+<th>Ưu</th>
+<th>Nhược</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Super loop</td>
+<td><code>while(1){ a(); b(); c(); }</code></td>
+<td>Đơn giản</td>
+<td>Thời gian phản hồi = tổng thời gian vòng lặp</td>
+</tr>
+<tr>
+<td>Interrupt-driven</td>
+<td>Việc chính trong ISR</td>
+<td>Phản hồi nhanh</td>
+<td>ISR dài, khó test, race</td>
+</tr>
+<tr>
+<td>Event-driven</td>
+<td>ISR đẩy sự kiện vào hàng đợi, main xử lý</td>
+<td>Tách thời gian thực khỏi logic</td>
+<td>Cần thiết kế sự kiện/hàng đợi</td>
+</tr>
+<tr>
+<td>RTOS</td>
+<td>Nhiều task có priority</td>
+<td>Mô-đun hóa, đảm bảo deadline</td>
+<td>Tốn RAM, độ phức tạp đồng bộ (Module 17)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Phân tích độ trễ của super loop, ví dụ.</strong> Vòng lặp gồm <code>adc</code> (0.2 ms), <code>filter</code> (0.5 ms), <code>uart</code> (1.2 ms), <code>display</code> (8 ms): chu kỳ xấu nhất 9.9 ms. Nghĩa là nút bấm hay lệnh UART có thể phải chờ tới ~9.9 ms mới được xử lý, và mọi tác vụ bị trễ theo tác vụ chậm nhất; nếu <code>display</code> tăng lên 50 ms, phản hồi của <em>cả hệ thống</em> chậm theo. Cách cứu (giữ super loop): chia việc dài thành các bước nhỏ chạy từng phần (state machine), dùng ngắt/DMA để việc nặng chạy nền, hoặc chuyển sang event-driven/RTOS. Quy tắc ngón tay cái: super loop tốt cho hệ nhỏ có yêu cầu độ trễ ≥ 10× thời gian vòng lặp xấu nhất; vượt quá thì cần kiến trúc khác.</p>
+<p><strong>Chọn kiến trúc, một bảng quyết định.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>Nếu có → hướng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deadline cứng ≤ vài µs</td>
+<td>Xử lý trong ISR/phần cứng (DMA, timer), phần còn lại event-driven</td>
+</tr>
+<tr>
+<td>Nhiều hoạt động độc lập với chu kỳ khác nhau</td>
+<td>Event-driven hoặc RTOS</td>
+</tr>
+<tr>
+<td>Cần chờ (I/O) kéo dài, nhiều giao thức đồng thời</td>
+<td>RTOS (task chặn khi đợi)</td>
+</tr>
+<tr>
+<td>Hệ rất nhỏ, ít chức năng</td>
+<td>Super loop + ISR ngắn</td>
+</tr>
+</tbody>
+</table>
+<p>Không có kiến trúc &quot;tốt nhất&quot;: chọn bằng <em>yêu cầu đo được</em> (Mục 4.4) rồi ghi quyết định vào ADR.</p>
+<h3 id="32-kiến-trúc-phân-tầng">3.2. Kiến trúc phân tầng</h3>
+<pre><code>┌───────────────────────────────────────────┐
+│ Application  (state machine, control)     │  ← không biết chip
+├───────────────────────────────────────────┤
+│ Middleware (protocol, ring buffer, log)   │  ← không biết chip
+├───────────────────────────────────────────┤
+│ Driver API (uart.h, spi.h, can.h, adc.h)  │  ← interface ổn định
+├───────────────────────────────────────────┤
+│ Driver impl / HAL / LL / register         │  ← phụ thuộc chip
+├───────────────────────────────────────────┤
+│ BSP (pin map, clock, board init)          │  ← phụ thuộc board
+└───────────────────────────────────────────┘
+</code></pre>
+<p>Quy tắc: tầng trên chỉ gọi tầng dưới qua <strong>interface</strong>; không gọi ngược (dùng callback/event).</p>
+<p><strong>Ví dụ vi phạm tầng và cách sửa.</strong> Giả sử <code>Application/logger.c</code> gọi <code>HAL_UART_Transmit(&amp;huart2, ...)</code>. Vi phạm vì Application biết chip. Sửa: Application gọi <code>log_write()</code> (Middleware), Middleware gọi <code>uart_write()</code> (Driver API), Driver implementation mới gọi HAL hoặc register. Lợi ích đo được: test logger trên host chỉ cần <code>uart_mock.c</code>; port sang H755 chỉ thay <code>uart_h755.c</code>. Nếu cần ngược chiều (driver báo xong), dùng <em>callback</em> đăng ký lúc init, không <code>#include</code> ngược tầng trên.</p>
+<p><strong>Số lượng tầng không quan trọng bằng chiều phụ thuộc.</strong> Hệ nhỏ có thể gộp Middleware vào Application; điều quan trọng là mũi tên phụ thuộc đi <em>xuống</em> và tầng chạm phần cứng ở dưới cùng. Lỗi hay gặp: &quot;God header&quot; (<code>board.h</code> include mọi thứ) khiến mọi module kéo theo mọi phụ thuộc; mỗi module chỉ include những gì nó thật sự dùng.</p>
+<h3 id="33-dependency-inversion">3.3. Dependency inversion</h3>
+<p>Module cấp cao không phụ thuộc module cấp thấp; cả hai phụ thuộc vào <strong>abstraction</strong>. Trong C: interface = struct chứa function pointer (xem Module 02), hoặc header với cùng prototype và nhiều implementation chọn lúc link.</p>
+<p><strong>Hai cách cài interface trong C, so sánh.</strong> (1) <em>Chọn lúc link:</em> cùng header <code>uart.h</code>, hai file nguồn (<code>uart_f446.c</code>, <code>uart_mock.c</code>); CMake chọn file: không tốn RAM/CPU, nhưng một build chỉ có một implementation. (2) <em>Chọn lúc chạy:</em> struct con trỏ hàm <code>const uart_ops_t { int (*write)(...); ... }</code> có thể tráo (mock, UART thật, ITM); tốn 1 lần gián tiếp mỗi lời gọi (vài chu kỳ) và các bảng nằm ở flash nếu khai <code>const</code>. Dùng (1) cho driver cố định theo board, (2) cho thứ cần thay đổi khi chạy (logger).</p>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">write</span><span class="p">)(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">);</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">sink_t</span><span class="p">;</span>
+<span class="cm">/* logger.c chỉ biết sink_t; ở main: sink_t s = { uart_sink_write, &amp;uart2 }; */</span>
+</code></pre>
+<h3 id="34-state-machine">3.4. State machine</h3>
+<p>FSM gồm trạng thái, sự kiện, chuyển trạng thái, hành động vào/ra. Cài bằng bảng chuyển hoặc <code>switch</code>:</p>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ST_IDLE</span><span class="p">,</span><span class="w"> </span><span class="n">ST_RUN</span><span class="p">,</span><span class="w"> </span><span class="n">ST_FAULT</span><span class="p">,</span><span class="w"> </span><span class="n">ST_ESTOP</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">state_t</span><span class="p">;</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">EV_START</span><span class="p">,</span><span class="w"> </span><span class="n">EV_STOP</span><span class="p">,</span><span class="w"> </span><span class="n">EV_FAULT</span><span class="p">,</span><span class="w"> </span><span class="n">EV_RESET</span><span class="p">,</span><span class="w"> </span><span class="n">EV_ESTOP</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">event_t</span><span class="p">;</span>
+
+<span class="n">state_t</span><span class="w"> </span><span class="nf">fsm_step</span><span class="p">(</span><span class="n">state_t</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">event_t</span><span class="w"> </span><span class="n">e</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_ESTOP</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ST_ESTOP</span><span class="p">;</span><span class="w">                 </span><span class="c1">// ưu tiên tuyệt đối</span>
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ST_IDLE</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_START</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ST_RUN</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ST_RUN</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_STOP</span><span class="p">)</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ST_IDLE</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_FAULT</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ST_FAULT</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ST_FAULT</span><span class="p">:</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ST_ESTOP</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_RESET</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ST_IDLE</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">default</span><span class="o">:</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Test host: duyệt mọi cặp (trạng thái, sự kiện) và so với bảng kỳ vọng. HSM (hierarchical) giảm trùng lặp khi nhiều trạng thái chia sẻ xử lý.</p>
+<p><strong>Kiểm thử đầy đủ FSM (đã chạy).</strong> Với 4 trạng thái × 5 sự kiện = 20 cặp, tập chuyển trạng thái làm đổi trạng thái là 8 (IDLE→RUN, RUN→IDLE, RUN→FAULT, FAULT→IDLE, ESTOP→IDLE và ba mũi tên <code>ESTOP</code> về ESTOP từ IDLE/RUN/FAULT); 12 cặp còn lại phải <em>giữ nguyên</em> trạng thái. Test duyệt toàn bộ 20 cặp và so với bảng kỳ vọng, nên phát hiện cả sự kiện &quot;vô tình&quot; làm đổi trạng thái. Hai điều chỉnh khi cài đặt: (1) khai báo <code>default:</code> trong <code>switch</code> và thêm <code>ST_N</code> để vòng lặp test; (2) bật <code>-Wextra</code>: bản viết dồn dòng (<code>if (...) return X; break;</code> cùng dòng) bị <code>-Wmisleading-indentation</code> phản đối nên nên dùng ngoặc <code>{}</code> như bản đã sửa trong tài liệu.</p>
+<p><strong>Hành động vào/ra và nhớ trạng thái trước.</strong> FSM thực tế còn có <em>entry/exit action</em> (bật/tắt PWM khi vào/ra RUN) và dữ liệu mở rộng (cờ lỗi). Cách làm: hàm chuyển trạng thái <code>fsm_step</code> thuần (chỉ tính <code>next</code>), sau đó <code>if (next != s) { on_exit(s); on_enter(next); }</code> ở chỗ gọi: tách logic quyết định khỏi tác dụng phụ nên test được trên host.</p>
+<p><strong>Cạm bẫy:</strong> (a) sự kiện đến <em>trong lúc</em> đang xử lý chuyển trạng thái (race) → dùng hàng đợi sự kiện, không gọi <code>fsm_step</code> từ ISR; (b) <code>EV_ESTOP</code> ưu tiên tuyệt đối nhưng phải có đường thoát rõ ràng và không tự khởi động lại (tự <code>RESET</code> nguy hiểm); (c) quá nhiều <code>if</code> lồng nhau: chuyển sang bảng chuyển trạng thái (mảng 2 chiều <code>next[state][event]</code>) để dễ xem và kiểm.</p>
+<h3 id="35-pattern-thường-dùng">3.5. Pattern thường dùng</h3>
+<ul>
+<li><strong>Producer–Consumer:</strong> ISR/driver là producer, task/main là consumer, qua ring buffer hoặc queue.</li>
+<li><strong>Observer:</strong> module đăng ký callback để nhận thông báo.</li>
+<li><strong>Command:</strong> gói lệnh thành struct đưa vào hàng đợi, thực hiện sau.</li>
+<li><strong>Strategy:</strong> thay thuật toán (bộ lọc, điều khiển) bằng con trỏ hàm.</li>
+<li><strong>Event dispatcher:</strong> vòng lặp lấy sự kiện từ queue và gọi handler đã đăng ký.</li>
+</ul>
+<p><strong>Hàng đợi sự kiện tối thiểu (event-driven).</strong> ISR gọi <code>evt_post(EV_BTN)</code> (ghi vào ring buffer SPSC, không chặn), vòng chính <code>while(1){ evt_t e; while (evt_get(&amp;e)) dispatch(e); __WFI(); }</code>. Hàng đợi đầy → <em>đếm số sự kiện bị mất</em>, không âm thầm bỏ (và đừng tăng bộ đệm mà không biết nguyên nhân). Dùng <code>WFI</code> để ngủ khi hết việc (Module 05). Khi chuyển sang RTOS (Thử thách 1), <code>evt_post</code> đổi thành <code>xQueueSendFromISR</code>, Application không đổi.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-cấu-trúc-thư-mục">4.1. Cấu trúc thư mục</h3>
+<pre><code>Firmware/
+├── Core/      Startup/  System/  Interrupts/
+├── BSP/       GPIO/  Clock/  Board/
+├── Drivers/   UART/  SPI/  I2C/  CAN/  ADC/
+├── Middleware/ Protocol/  RingBuffer/  Logger/
+├── Application/ StateMachine/  Control/  Services/
+└── Tests/
+</code></pre>
+<p>Mỗi driver có <code>include/</code> (API công khai) và <code>src/&lt;chip&gt;/</code> (implementation), build chọn bằng <code>-DBOARD=f446|h755</code>.</p>
+<h3 id="42-portability-thực-tế">4.2. Portability thực tế</h3>
+<p>Driver F4 → H7: khác IP (DMA/DMAMUX, I2C, CAN→FDCAN, cache). <strong>Interface giữ nguyên, implementation viết lại.</strong> Đó là mục đích của tầng driver; BSP chỉ chứa pin map và init clock.</p>
+<h3 id="43-cấu-hình-và-build">4.3. Cấu hình và build</h3>
+<p><code>board_config.h</code> do CMake sinh theo <code>BOARD</code>; không rải <code>#ifdef BOARD_X</code> khắp nơi — mỗi <code>#ifdef</code> là một mối nợ. Dùng macro/enum trong BSP thay vì kiểm tra chip trong Application.</p>
+<h3 id="44-requirement-và-tài-liệu">4.4. Requirement và tài liệu</h3>
+<ul>
+<li>Requirement dạng đo được: &quot;Hệ thống phải gửi trạng thái qua CAN mỗi 10 ms ±1 ms.&quot;</li>
+<li><strong>ICD</strong> (Interface Control Document): bảng ID/payload của mọi message.</li>
+<li>Doxygen cho API công khai; sơ đồ kiến trúc (Mermaid/PlantUML) trong repo.</li>
+<li><strong>Code review:</strong> checklist (UB, tràn, ISR an toàn, thứ tự khóa, kích thước stack), pull request nhỏ, ít nhất một người đọc.</li>
+<li>Semantic versioning: <code>MAJOR.MINOR.PATCH</code>, tag trong Git, nhúng version vào firmware (header, Module 19).</li>
+</ul>
+<p><strong>Cách đo tốt &quot;Requirement đo được&quot;.</strong> Mỗi requirement có: ID (<code>REQ-CAN-001</code>), nội dung có số, phương pháp kiểm, và vết tới test. Ví dụ: <code>REQ-CAN-001: gửi trạng thái qua CAN ID 0x100 mỗi 10 ms ±1 ms; kiểm bằng analyzer: 1000 frame liên tiếp, 100% thỏa</code>. Sai lầm hay gặp: &quot;hệ thống phải nhanh&quot; (không đo được), hoặc trộn <em>làm gì</em> với <em>làm thế nào</em>.</p>
+<p><strong>ADR (Architecture Decision Record) mẫu, 6 dòng.</strong> <code>Tiêu đề</code>, <code>Bối cảnh</code> (vấn đề và ràng buộc), <code>Phương án</code> (≥ 2), <code>Quyết định</code>, <code>Hệ quả</code> (được/mất), <code>Trạng thái</code> (đề xuất/chấp nhận/thay thế). Ví dụ: &quot;ADR-003: dùng register cho UART, ST middleware cho USB: vì UART cần kiểm soát latency và kích thước, USB quá phức tạp để tự viết&quot;.</p>
+<h3 id="45-test-được-trên-host">4.5. Test được trên host</h3>
+<p>Thư viện thuần (parser, FSM, filter, control) build bằng GCC host với mock driver. Mục tiêu coverage logic ≥ 80% (đo bằng gcov, Module 22).</p>
+<h3 id="46-cấu-hình-phần-cứng-và-c-nhúng-awareness">4.6. Cấu hình phần cứng và C++ nhúng [Awareness]</h3>
+<p><strong>Mô tả phần cứng ở đâu?</strong> (1) Bảng <code>const</code> trong BSP: đơn giản, compiler kiểm được kiểu, dùng trong chương trình này. (2) Sinh code (CubeMX): nhanh khi dựng mới, khó review khi file sinh bị sửa tay. (3) <strong>DeviceTree + Kconfig</strong> (Zephyr, Linux): mô tả phần cứng và tùy chọn nằm ngoài code driver; mạnh khi nhiều board, đổi lại phải học thêm một hệ công cụ.</p>
+<p><strong>C++ nhúng.</strong> Chương trình dùng C để thấy rõ bộ nhớ và ABI. Dự án lớn có thể dùng C++17/20 theo tập con kỷ luật: <code>constexpr</code>, strong type, <code>std::span</code> (C++20), RAII cho khóa/tài nguyên, đa hình lúc biên dịch; thường tắt <code>-fno-exceptions -fno-rtti</code> và không cấp phát động sau khởi tạo. Thư viện container cấp phát tĩnh như ETL là một lựa chọn. Luôn đo flash/RAM thay vì giả định &quot;miễn phí&quot;.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<ul>
+<li>Board 1: NUCLEO-F446RE → <code>BSP/f446</code>, driver dùng register.</li>
+<li>Board 2: NUCLEO-H755ZI-Q (chạy core M7) → <code>BSP/h755</code>, driver viết lại phần khác biệt.</li>
+<li>Ứng dụng mẫu: bộ ghi dữ liệu: đọc ADC mỗi 10 ms, đóng gói, gửi UART/CAN, nút B1 bắt đầu/dừng, LED báo trạng thái.</li>
+</ul>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Interface UART + hai implementation:</p>
+<pre><code><span class="cm">/* drivers/uart/include/uart.h */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">uart</span><span class="w"> </span><span class="n">uart_t</span><span class="p">;</span>
+<span class="kt">int</span><span class="w">    </span><span class="nf">uart_init</span><span class="p">(</span><span class="n">uart_t</span><span class="w"> </span><span class="o">*</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">uart_cfg_t</span><span class="w"> </span><span class="o">*</span><span class="n">cfg</span><span class="p">);</span>
+<span class="kt">size_t</span><span class="w"> </span><span class="nf">uart_write</span><span class="p">(</span><span class="n">uart_t</span><span class="w"> </span><span class="o">*</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+<span class="kt">size_t</span><span class="w"> </span><span class="nf">uart_read</span><span class="p">(</span><span class="n">uart_t</span><span class="w"> </span><span class="o">*</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">max</span><span class="p">);</span>
+
+<span class="cm">/* drivers/uart/src/f446/uart_f446.c  và  src/host/uart_mock.c  cùng định nghĩa các hàm trên;</span>
+<span class="cm">   CMake chọn file theo BOARD. */</span>
+</code></pre>
+<p>Script kiểm tra phụ thuộc (Python):</p>
+<pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'#include\s+[&lt;"](stm32|core_cm|cmsis)'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Application"</span><span class="p">,</span> <span class="s2">"Middleware"</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*.[ch]"</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">bad</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">l</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">l</span><span class="si">}</span><span class="s2">"</span><span class="p">);</span> <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre>
+<p><strong>Kiểm tra phụ thuộc tầng: lưu ý khi chạy.</strong> Script trên <em>chỉ bắt chuỗi include</em>; không bắt gọi hàm chip qua extern, nhưng đủ để chặn lỗi phổ biến nhất. Đọc file bằng <code>read_text(encoding=&quot;utf-8&quot;)</code> (đã đặt trong tài liệu) vì trên Windows mặc định cp1252 sẽ lỗi <code>UnicodeDecodeError</code> với comment tiếng Việt. Mở rộng: duyệt cả thư mục <code>Drivers/include</code> để cấm include <code>stm32*</code>, và tạo đồ thị <code>#include</code> để phát hiện vòng (DFS, Thử thách 3). Chạy script trong CI với mã thoát khác 0 khi có vi phạm; đã kiểm trên cây thử: báo <code>Application/a.c:1: #include &quot;stm32f4xx.h&quot;</code> rồi thoát với mã 1.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>Đặt HAL/LL ở <strong>dưới</strong> tầng Driver như một implementation khả dĩ: <code>uart_hal.c</code> cạnh <code>uart_reg.c</code>. So sánh: kích thước, tốc độ, độ dễ port, hành vi khi lỗi. Quyết định dùng cái nào cho từng ngoại vi (ví dụ USB và Ethernet dùng middleware của ST, GPIO/UART/Timer dùng register) và ghi vào Architecture Decision Record (ADR).</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14.1</td>
+<td>Viết requirement và block diagram cho ứng dụng ghi dữ liệu</td>
+<td>Mọi requirement đo được, có ID</td>
+</tr>
+<tr>
+<td>14.2</td>
+<td>Dựng cấu trúc thư mục + CMake chọn <code>BOARD</code></td>
+<td>Build được cho cả hai board từ một lệnh</td>
+</tr>
+<tr>
+<td>14.3</td>
+<td>FSM của ứng dụng + test host mọi cặp (state, event)</td>
+<td>100% bảng chuyển được test</td>
+</tr>
+<tr>
+<td>14.4</td>
+<td>Port Driver UART/GPIO/ADC từ F446 sang H755</td>
+<td>Application không đổi dòng nào</td>
+</tr>
+<tr>
+<td>14.5</td>
+<td>Script kiểm tra phụ thuộc tầng chạy trong CI</td>
+<td>Fail khi Application include header chip</td>
+</tr>
+<tr>
+<td>14.6</td>
+<td>Doxygen + ADR + code review chéo</td>
+<td>Review ≥ 10 nhận xét có xử lý</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>14.1:</em> viết 8–12 requirement cho bộ ghi dữ liệu: chu kỳ lấy mẫu (10 ms ±0.1 ms), định dạng gói (SOF, LEN, CRC), tốc độ UART, hành vi khi mất nguồn, mức tiêu thụ... Mỗi cái có phương pháp kiểm.</li>
+<li><em>14.2:</em> CMake <code>option(BOARD &quot;f446|h755&quot;)</code> và <code>if(BOARD STREQUAL &quot;f446&quot;)</code> chọn nguồn; một lệnh <code>cmake -DBOARD=f446 &amp;&amp; cmake -DBOARD=h755</code> build hai cấu hình (nếu không có toolchain H755, chỉ build phần host + tạo cấu hình giả).</li>
+<li><em>14.3:</em> dùng bảng kỳ vọng 4×5 như trên; thêm test cho chuỗi sự kiện (<code>START, FAULT, RESET</code>) và kiểm <code>ESTOP</code> ưu tiên.</li>
+<li><em>14.4:</em> nếu chưa có H755, port sang <code>host_mock</code> rồi mô tả phần phải viết lại cho H755 (DMA→DMAMUX, I2C IP mới).</li>
+<li><em>14.5:</em> thêm vào CI/<code>tools/check_labs.py</code> như một bước; kiểm trên một vi phạm cố ý rồi xóa.</li>
+<li><em>14.6:</em> review chéo bằng checklist ở Mục 4.4; đo số nhận xét và xử lý từng cái (commit riêng).</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Thay hàng đợi sự kiện bằng RTOS queue mà không đổi Application (chuẩn bị Module 17).</li>
+<li>Thêm &quot;logger&quot; middleware ghi qua UART/ITM/RAM buffer, chọn lúc runtime.</li>
+<li>Tính biểu đồ phụ thuộc include và phát hiện vòng lặp phụ thuộc bằng script.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích các kiểu kiến trúc và dependency inversion</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự dựng firmware phân tầng chạy được</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Phát hiện vi phạm tầng, vòng phụ thuộc, race trong thiết kế</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Kiến trúc port được giữa hai dòng chip, có tài liệu và test</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L4 (module trọng tâm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Vì sao không gọi <code>fsm_step</code> trực tiếp từ ISR?</em> Race với vòng chính; dùng hàng đợi sự kiện rồi xử lý ở một ngữ cảnh.</li>
+<li><em>Application cần ghi log mà không biết UART: thiết kế thế nào?</em> Application → <code>log_write()</code> (middleware) → sink/driver API; sink tráo được.</li>
+<li><em>Hai cách chọn implementation của một interface, đánh đổi gì?</em> Lúc link: không tốn runtime nhưng một implementation mỗi build; lúc chạy (con trỏ hàm): linh hoạt, tốn gián tiếp.</li>
+<li><em>Requirement nào đo được?</em> &quot;Gửi mỗi 10 ms ±1 ms&quot; (có số, có phương pháp kiểm).</li>
+<li><em>Vì sao mỗi <code>#ifdef BOARD_X</code> là mối nợ?</em> Tăng tổ hợp cấu hình phải kiểm, khó test, rải kiến thức chip vào logic.</li>
+<li><em>Super loop với tác vụ chậm nhất 8 ms: lệnh khẩn cấp được xử lý trong bao lâu?</em> Tới ~tổng chu kỳ vòng lặp (ở ví dụ 9.9 ms): đó là lý do cần ngắt/event-driven cho tác vụ có deadline ngắn.</li>
+</ol>
+
+</body>
+</html>

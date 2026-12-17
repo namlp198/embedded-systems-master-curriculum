@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 10. Interrupt &amp; Exception Handling</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-10-interrupt--exception-handling">Module 10. Interrupt &amp; Exception Handling</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~35 giờ · <strong>Tiên quyết:</strong> Module 09</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> module event flag ISR → main có test race condition; HardFault handler lưu stacked PC/LR và các fault status register, đọc lại bằng GDB và chỉ ra đúng dòng code gây lỗi.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>Dự đoán đúng thứ tự thực thi của 3 ISR lồng nhau với priority group cho trước (bằng đo GPIO).</li>
+<li>Không mất sự kiện và không hỏng dữ liệu trong 10⁶ sự kiện ISR→main (kiểm tra bằng bộ đếm).</li>
+<li>Từ dump HardFault xác định đúng loại lỗi (UNDEFINSTR, IBUSERR, PRECISERR, DIVBYZERO...) và địa chỉ lệnh gây lỗi.</li>
+</ul>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Phân biệt interrupt, exception, polling; hiểu vòng đời của một ngắt.</li>
+<li>Cấu hình NVIC: enable, priority, grouping, pending.</li>
+<li>Viết ISR đúng: ngắn, xóa cờ ngắt, không chặn.</li>
+<li>Bảo vệ dữ liệu dùng chung giữa ISR và main (critical section, atomic, ring buffer).</li>
+<li>Giải thích tail-chaining, late arrival, nested interrupt.</li>
+<li>Chẩn đoán HardFault/MemManage/BusFault/UsageFault.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 06 (exception model, stack frame), Module 09 (GPIO/EXTI).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-vòng-đời-của-một-ngắt">3.1. Vòng đời của một ngắt</h3>
+<pre><code>Sự kiện phần cứng → cờ pending (peripheral) → NVIC pending → (đủ priority) → CPU stacking 8 từ
+→ nạp vector → ISR chạy → return (EXC_RETURN) → unstacking → tiếp tục
+</code></pre>
+<p>Latency tối thiểu Cortex-M4 ≈ 12 chu kỳ (stack + nạp vector), cộng wait state của flash/bus và thời gian chờ lệnh đang chạy (multi-cycle) hoàn tất.</p>
+<p><strong>Phân biệt ba khái niệm hay bị lẫn.</strong> <em>Exception</em> là thuật ngữ rộng của Cortex-M: mọi sự kiện làm CPU rời luồng thường (Reset, NMI, HardFault, SVC, SysTick, các IRQ ngoại vi). <em>Interrupt</em> (IRQ) là exception do ngoại vi sinh ra (số hiệu từ 16 trở lên trong vector table; trên F446 có 97 IRQ, đánh số 0–96, đã kiểm trong <code>stm32f446xx.h</code>). <em>Fault</em> là exception do chính CPU phát hiện lỗi khi thực thi lệnh (đồng bộ, gắn với một lệnh cụ thể). Polling là CPU tự hỏi; ngắt là phần cứng báo (Module 05, Mục 3.5).</p>
+<p><strong>Ba tầng cờ.</strong> Một sự kiện ngoại vi cần qua <em>ba</em> điều kiện mới vào ISR: (1) cờ trạng thái trong ngoại vi (ví dụ <code>TIMx-&gt;SR.UIF</code>); (2) bit <em>enable</em> của ngoại vi (ví dụ <code>TIMx-&gt;DIER.UIE</code>); (3) NVIC <em>enable</em> và ưu tiên đủ cao, không bị che bởi <code>PRIMASK/BASEPRI</code>. Khi ngắt &quot;không xảy ra&quot;, kiểm từng tầng theo thứ tự. Trong NVIC còn có bit <em>pending</em> (đã chờ) và <em>active</em> (đang chạy ISR); đọc được bằng <code>NVIC-&gt;ISPR[]</code>, <code>NVIC-&gt;IABR[]</code>. Lỗi kinh điển: ISR không xóa cờ ở <em>ngoại vi</em> (tầng 1) nên NVIC pending lại ngay khi thoát, ISR chạy lặp vô hạn và chương trình chính &quot;chết&quot;.</p>
+<p><strong>Số liệu độ trễ.</strong> 12 chu kỳ vào ngắt ở 180 MHz là 67 ns; tail-chaining 6 chu kỳ là 33 ns. Nhưng độ trễ <em>thực</em> gồm cả: lệnh đang chạy phải xong (một lệnh chia hoặc <code>LDM/STM</code> nhiều thanh ghi có thể mất đến 12+ chu kỳ), wait state flash, và việc <em>ngắt khác có ưu tiên bằng hoặc cao hơn</em> đang chạy hoặc bị che. Vì thế worst-case latency của ngắt ưu tiên thấp có thể lên hàng chục µs.</p>
+<h3 id="32-priority">3.2. Priority</h3>
+<ul>
+<li>STM32 dùng 4 bit ưu tiên (16 mức), số <strong>nhỏ = ưu tiên cao</strong>.</li>
+<li><code>AIRCR.PRIGROUP</code> chia 4 bit thành <strong>preemption priority</strong> (so sánh để lồng) và <strong>subpriority</strong> (chỉ phân xử khi cùng lúc pending).</li>
+<li>Chỉ preemption priority cao hơn mới ngắt được ISR đang chạy.</li>
+<li>Exception hệ thống: Reset −3, NMI −2, HardFault −1 (cố định); các exception còn lại cấu hình được.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>PRIGROUP (Cortex-M4, 4 bit)</th>
+<th>Preemption</th>
+<th>Sub</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 (NVIC_PRIORITYGROUP_4)</td>
+<td>16 mức (4 bit)</td>
+<td>0 bit</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8 mức</td>
+<td>2 mức</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4 mức</td>
+<td>4 mức</td>
+</tr>
+</tbody>
+</table>
+<p>Khuyến nghị cho RTOS: dùng group 4 (toàn bộ preemption), không dùng subpriority (Module 17).</p>
+<p><strong>Quy tắc vàng.</strong> <em>Số nhỏ = ưu tiên cao</em>, và chỉ <strong>preemption priority</strong> quyết định ngắt có lồng nhau hay không. Hai ngắt cùng preemption priority <em>không</em> ngắt nhau; nếu cùng pending, sub-priority rồi số IRQ nhỏ hơn thắng. Priority 4 bit nằm ở bit 7–4 của byte, nên <code>NVIC_SetPriority(irq, 5)</code> ghi <code>0x50</code>; nếu ghi trực tiếp <code>NVIC-&gt;IP[n] = 5</code> thành <code>0x05</code> sẽ rơi vào các bit không cài và trở thành priority 0 (cao nhất): lỗi phổ biến khi tự ghi thanh ghi.</p>
+<p><strong>Ví dụ lồng ngắt.</strong> Ba ISR: A (preemption 1), B (2), C (3). C đang chạy, B đến: B ngắt C (2 &lt; 3). A đến trong B: A ngắt B. Khi A xong → B tiếp tục → xong → C tiếp tục. Thứ tự hoàn thành: A, B, C, nghịch thứ tự đến. Nếu hai ISR cùng preemption 2 (B1, B2): B2 đến khi B1 đang chạy thì <em>phải đợi</em> B1 xong rồi mới vào (tail-chain).</p>
+<p><strong>Cách chọn ưu tiên cho hệ thống thật (Thử thách 2):</strong> theo <em>hạn chót (deadline)</em> chứ không theo &quot;tầm quan trọng&quot;. Ưu tiên cao nhất cho ngắt có deadline ngắn nhất và chạy ngắn nhất (vòng điều khiển 10 kHz: chu kỳ 100 µs, ISR vài µs; DMA hoàn tất ADC), tiếp theo là sự kiện không được mất (UART nhận với buffer nhỏ: ở 115200 baud mỗi byte 86.8 µs; nếu không có FIFO/DMA phải xử lý trong vòng một byte), rồi các sự kiện người dùng (EXTI nút), cuối cùng SysTick/PendSV (thấp nhất, nhất là khi dùng RTOS). Dùng <em>tổng thời gian ISR / chu kỳ</em> để kiểm tra tải: ISR 20 µs ở 10 kHz chiếm 20% CPU.</p>
+<p><strong>Với RTOS:</strong> các ngắt gọi API RTOS (<code>...FromISR</code>) phải có priority <em>không cao hơn</em> ngưỡng <code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code>; ngắt cao hơn ngưỡng đó không được gọi RTOS nhưng không bao giờ bị kernel che (Module 17). Dùng group 4 để không có sub-priority gây nhầm.</p>
+<h3 id="33-che-ngắt">3.3. Che ngắt</h3>
+<table>
+<thead>
+<tr>
+<th>Register</th>
+<th>Tác dụng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRIMASK</td>
+<td>Chặn mọi ngắt cấu hình được (<code>__disable_irq</code>)</td>
+</tr>
+<tr>
+<td>FAULTMASK</td>
+<td>Chặn cả HardFault (trừ NMI)</td>
+</tr>
+<tr>
+<td>BASEPRI</td>
+<td>Chặn ngắt có priority ≥ giá trị (số lớn hơn); FreeRTOS dùng</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>BASEPRI</code> ví dụ.</strong> <code>__set_BASEPRI(0x30)</code> che mọi ngắt có giá trị priority ≥ <code>0x30</code> (tức priority cấu hình ≥ 3 vì <code>3 &lt;&lt; 4 = 0x30</code>); ngắt priority 0–2 vẫn chạy được. Giá trị 0 tắt cơ chế che. RTOS dùng <code>BASEPRI</code> để bảo vệ cấu trúc kernel mà vẫn cho phép ngắt khẩn cấp (đo xung, bảo vệ quá dòng) chạy không bị trễ. <code>PRIMASK</code> che hết (trừ NMI/HardFault) nên chỉ dùng cho đoạn rất ngắn (vài chục chu kỳ). Mỗi chu kỳ ngắt bị che làm tăng <em>jitter</em> của mọi ngắt khác, vì vậy thời gian che là một thông số thiết kế cần đo.</p>
+<h3 id="34-shared-data-và-race-condition">3.4. Shared data và race condition</h3>
+<p>Race condition xảy ra khi kết quả phụ thuộc thứ tự thực thi: main đọc biến 32 bit trong khi ISR ghi dở (với biến 64 bit hoặc struct), hoặc <code>counter++</code> bị ngắt giữa đọc và ghi.</p>
+<p>Giải pháp theo mức:</p>
+<ol>
+<li>Biến 32 bit căn hàng, một bên ghi, một bên đọc: atomic (kèm <code>volatile</code>).</li>
+<li>Struct/biến 64 bit: critical section (tắt ngắt ngắn) hoặc double-buffer với cờ.</li>
+<li>Hàng đợi SPSC (ring buffer) giữa ISR và main.</li>
+<li>Lệnh exclusive <code>LDREX/STREX</code> cho read-modify-write atomic.</li>
+</ol>
+<p><strong>Vì sao <code>counter++</code> không atomic.</strong> Đã kiểm ở Module 02: nó biên dịch thành <code>ldr / adds / str</code>. Kịch bản mất đếm: main <code>ldr</code> ra 5; ngắt xảy ra, ISR đọc 5, tăng, ghi 6; về main, <code>adds</code> ra 6, <code>str</code> ghi 6 → hai lần tăng chỉ thành một. Xác suất thấp nhưng cộng dồn theo thời gian chạy: nếu <code>counter++</code> chạy 100 000 lần/s và ISR 1 kHz, vẫn mất đều đặn.</p>
+<p><strong>Chọn giải pháp theo tình huống:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Giải pháp</th>
+<th>Chú ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 ghi, 1 đọc, biến 32 bit căn hàng</td>
+<td><code>volatile</code>; không cần khóa</td>
+<td>Chỉ khi <em>một</em> bên ghi; không dùng cho struct hay đa biến liên quan nhau</td>
+</tr>
+<tr>
+<td>Nhiều biến phải nhất quán (ví dụ <code>x, y, timestamp</code>)</td>
+<td>Critical section ngắn, hoặc double-buffer + cờ sẵn sàng</td>
+<td>Giữ PRIMASK ít chu kỳ nhất</td>
+</tr>
+<tr>
+<td>Bộ đếm/cờ nhiều bên ghi</td>
+<td><code>__atomic_fetch_or/add</code> (sinh <code>LDREX/STREX</code>, đã kiểm)</td>
+<td>Không khả dụng trên M0; vòng thử lại hiếm</td>
+</tr>
+<tr>
+<td>Dòng dữ liệu ISR → main</td>
+<td>Ring buffer SPSC</td>
+<td>Chỉ một bên ghi <code>head</code>, một bên ghi <code>tail</code> (Module 14)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Biến 64 bit</strong> (<code>uint64_t</code>) và <code>float</code> trên M4: ghi hai từ 32 bit, nên đọc ở main có thể thấy nửa cũ nửa mới (&quot;tearing&quot;). Ví dụ <code>uint64_t ticks</code> do SysTick cập nhật: main đọc phải bọc trong critical section hoặc dùng kỹ thuật đọc hai lần (đọc high, low, high; nếu high đổi thì đọc lại).</p>
+<p><strong><code>volatile</code> không phải khóa.</strong> <code>volatile</code> chỉ buộc compiler không tối ưu mất truy cập; không tạo rào chắn thứ tự giữa nhiều biến, và không làm phép đọc-sửa-ghi thành nguyên tử (đã kiểm với <code>while(!flag)</code> biên dịch thành <code>b .</code> khi thiếu <code>volatile</code>).</p>
+<h3 id="35-reentrancy">3.5. Reentrancy</h3>
+<p>Hàm reentrant không giữ trạng thái toàn cục (hoặc bảo vệ nó); hàm thư viện như <code>printf</code>, <code>malloc</code> không reentrant → không gọi trong ISR.</p>
+<p><strong>Quy tắc viết ISR (và lý do).</strong> (1) <em>Ngắn:</em> làm tối thiểu (chép dữ liệu, đặt cờ), để xử lý nặng ở main/task, vì thời gian ISR cộng vào latency của mọi ngắt thấp hơn. (2) <em>Xóa cờ nguồn</em> đúng cách; sau khi xóa cờ ở ngoại vi sau cầu APB, ghi có thể đến trễ (Module 05, Mục 4.2); nếu ISR thoát ngay sau đó, đôi khi thấy chạy lặp: đọc lại thanh ghi vừa xóa hoặc <code>__DSB()</code>. (3) <em>Không chặn:</em> không <code>HAL_Delay</code>, không chờ cờ, không <code>printf</code>/<code>malloc</code>. (4) <em>Biến chia sẻ là <code>volatile</code>.</em> (5) <em>Không dùng float</em> trong ISR nếu tránh được (lazy stacking tốn chu kỳ, Module 06). (6) <em>Chọn priority hợp lý.</em> (7) Tên hàm phải <em>đúng</em> với tên trong bảng vector (<code>EXTI15_10_IRQHandler</code>), nếu sai chính tả ISR không được gọi và <code>Default_Handler</code> chạy lặp vô hạn (Module 07); trong C++ phải khai báo <code>extern &quot;C&quot;</code>.</p>
+<p><strong>Một ví dụ cụ thể của lỗi &quot;ISR chạy lặp&quot;:</strong> dùng EXTI cho PC13 nhưng quên ghi <code>EXTI-&gt;PR = EXTI_PR_PR13</code> → cờ pending EXTI còn 1 → NVIC pending lại ngay → ISR chạy lại vô hạn, CPU đứng ở ISR. Dấu hiệu: chương trình chính không chạy, debug thấy PC luôn trong ISR.</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-tail-chaining-late-arrival-nesting">4.1. Tail-chaining, late arrival, nesting</h3>
+<ul>
+<li><strong>Tail-chaining:</strong> khi ISR kết thúc mà có ngắt khác pending, bỏ qua unstack/restack, vào ISR kế sau ≈ 6 chu kỳ.</li>
+<li><strong>Late arrival:</strong> ngắt ưu tiên cao đến trong lúc đang stacking cho ngắt khác → nhận ngắt ưu tiên cao trước, không phải stack lại.</li>
+<li><strong>Nested:</strong> ngắt ưu tiên cao hơn (preemption) có thể ngắt ISR đang chạy.</li>
+</ul>
+<p><strong>Giải mã các số liệu.</strong> <em>Tail-chaining</em> 6 chu kỳ so với 12 + 12 chu kỳ (thoát + vào) nếu làm tuần tự: tiết kiệm khoảng 18 chu kỳ. <em>Late arrival:</em> ngắt A (thấp) đang stacking, ngắt B (cao hơn) đến → phần cứng nạp vector của B (không lãng phí stacking đã làm), sau B xong tail-chain vào A. Ý nghĩa với kỹ sư: <em>không cần tối ưu thủ công</em>, nhưng đo latency luôn gồm các hiệu ứng này nên kết quả thay đổi giữa các lần đo; báo cáo min/avg/max (lab 10.6).</p>
+<p><strong>Exception number và vector.</strong> <code>IPSR</code> chứa số exception: 2 NMI, 3 HardFault, 4 MemManage, 5 BusFault, 6 UsageFault, 11 SVC, 14 PendSV, 15 SysTick, 16+ IRQ ngoại vi (IRQ n có số <code>16 + n</code>). Vector table theo thứ tự đó, nên vector của IRQ n nằm ở <code>VTOR + 4·(16 + n)</code> (ví dụ <code>EXTI15_10_IRQn = 40</code> → offset <code>4·56 = 0xE0</code>).</p>
+<h3 id="42-svc-và-pendsv">4.2. SVC và PendSV</h3>
+<ul>
+<li><code>SVC</code>: system call do phần mềm gọi (<code>svc #n</code>), đồng bộ.</li>
+<li><code>PendSV</code>: ngắt ưu tiên <strong>thấp nhất</strong>, đặt pending bằng phần mềm; RTOS dùng để chuyển ngữ cảnh sau khi mọi ISR khác xong.</li>
+</ul>
+<p><strong>SVC và PendSV, ví dụ.</strong> <code>SVC</code> đồng bộ: <code>svc #0</code> ở code unprivileged sinh exception ngay, handler (privileged) đọc số <code>n</code> từ lệnh <code>SVC</code> (lấy từ <code>PC</code> đã stack: <code>*(uint8_t*)(stacked_pc − 2)</code>) và thực hiện dịch vụ; dùng để RTOS khởi động task đầu tiên hoặc cho unprivileged xin đặc quyền có kiểm soát. <code>PendSV</code> bất đồng bộ nhưng <em>được chọn lúc nào chạy</em>: đặt <code>SCB-&gt;ICSR = SCB_ICSR_PENDSVSET_Msk</code>; vì priority thấp nhất, nó chỉ chạy sau khi <em>mọi ISR khác kết thúc</em>, nên là chỗ lý tưởng để đổi ngữ cảnh mà không cắt ngang ISR (Module 17). Cũng dùng được để &quot;hoãn việc nặng khỏi ISR&quot;: ISR đặt PendSV, việc nặng chạy ở mức priority thấp nhất.</p>
+<h3 id="43-fault">4.3. Fault</h3>
+<table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Nguyên nhân thường gặp</th>
+<th>Thanh ghi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HardFault</td>
+<td>Fault không xử lý được hoặc fault bị vô hiệu</td>
+<td>HFSR (FORCED, VECTTBL)</td>
+</tr>
+<tr>
+<td>MemManage</td>
+<td>Vi phạm MPU, XN</td>
+<td>MMFSR trong CFSR, MMFAR</td>
+</tr>
+<tr>
+<td>BusFault</td>
+<td>Truy cập địa chỉ không hợp lệ</td>
+<td>BFSR trong CFSR, BFAR</td>
+</tr>
+<tr>
+<td>UsageFault</td>
+<td>Lệnh không hợp lệ, chia 0 (nếu bật), truy cập không căn (nếu bật), ARM state</td>
+<td>UFSR trong CFSR</td>
+</tr>
+</tbody>
+</table>
+<p><code>CFSR</code> tại 0xE000ED28; <code>HFSR</code> 0xE000ED2C; <code>MMFAR</code> 0xE000ED34; <code>BFAR</code> 0xE000ED38. Cho phép các fault riêng và bẫy chia 0:</p>
+<pre><code><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">SHCSR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">SCB_SHCSR_USGFAULTENA_Msk</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SCB_SHCSR_BUSFAULTENA_Msk</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SCB_SHCSR_MEMFAULTENA_Msk</span><span class="p">;</span>
+<span class="n">SCB</span><span class="o">-&gt;</span><span class="n">CCR</span><span class="w">   </span><span class="o">|=</span><span class="w"> </span><span class="n">SCB_CCR_DIV_0_TRP_Msk</span><span class="p">;</span>
+</code></pre>
+<p><strong>Giải mã <code>CFSR</code> (ba nhóm trong 32 bit).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>Tên</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>IACCVIOL</td>
+<td>MemManage: lấy lệnh vi phạm MPU/XN</td>
+</tr>
+<tr>
+<td>1</td>
+<td>DACCVIOL</td>
+<td>MemManage: truy cập dữ liệu vi phạm MPU (xem <code>MMFAR</code> nếu bit 7 <code>MMARVALID</code>)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>IBUSERR</td>
+<td>BusFault khi lấy lệnh</td>
+</tr>
+<tr>
+<td>9</td>
+<td>PRECISERR</td>
+<td>BusFault chính xác (<code>BFAR</code> hợp lệ nếu bit 15)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>IMPRECISERR</td>
+<td>BusFault không chính xác (do write buffer, PC có thể <em>sau</em> lệnh gây lỗi vài lệnh)</td>
+</tr>
+<tr>
+<td>11/12</td>
+<td>UNSTKERR/STKERR</td>
+<td>Lỗi khi unstack/stack (thường do SP hỏng/tràn stack)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>UNDEFINSTR</td>
+<td>Lệnh không hợp lệ (bao gồm lệnh FPU khi chưa bật FPU)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>INVSTATE</td>
+<td>Cố chạy ở trạng thái ARM, địa chỉ nhảy bit 0 = 0</td>
+</tr>
+<tr>
+<td>18</td>
+<td>INVPC</td>
+<td>EXC_RETURN/PC không hợp lệ khi thoát exception</td>
+</tr>
+<tr>
+<td>19</td>
+<td>NOCP</td>
+<td>Dùng coprocessor chưa bật (FPU chưa bật: ghi <code>CPACR</code>)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>UNALIGNED</td>
+<td>Truy cập không căn khi <code>UNALIGN_TRP</code> bật, hoặc <code>LDM/LDRD</code> không căn</td>
+</tr>
+<tr>
+<td>25</td>
+<td>DIVBYZERO</td>
+<td>Chia 0 khi <code>DIV_0_TRP</code> bật</td>
+</tr>
+</tbody>
+</table>
+<p><code>HFSR.FORCED</code> (bit 30) nghĩa là một fault cấu hình được đã leo thang lên HardFault vì chưa được bật hoặc xảy ra trong handler của fault; khi đó hãy xem <code>CFSR</code> để biết lý do gốc. <code>HFSR.VECTTBL</code> (bit 1): lỗi đọc bảng vector.</p>
+<p><strong>Các lỗi hay gặp và nguyên nhân thường gặp nhất (kinh nghiệm):</strong> (1) <code>NOCP</code>/<code>UNDEFINSTR</code> ngay sau reset: quên bật FPU (<code>SCB-&gt;CPACR |= 0xF &lt;&lt; 20</code>) khi biên dịch <code>-mfloat-abi=hard</code>; (2) <code>INVSTATE</code>: con trỏ hàm hoặc vector thiếu bit 0 (thường do viết asm thiếu <code>.thumb_func</code>, Module 06); (3) <code>PRECISERR</code> với <code>BFAR</code> lạ: con trỏ chưa khởi tạo hoặc truy cập ngoại vi chưa bật clock (bus lỗi, không phải đọc ra 0 trên mọi chip); (4) <code>STKERR</code>: tràn stack, SP chui xuống vùng không hợp lệ; (5) <code>DIVBYZERO</code>: chỉ xảy ra nếu bật <code>DIV_0_TRP</code>; mặc định <code>UDIV/SDIV</code> trả 0 (nên bật bẫy khi phát triển); (6) <code>IMPRECISERR</code>: tắt write buffer tạm thời (<code>ACTLR.DISDEFWBUF</code>) để biến nó thành chính xác khi cần định vị.</p>
+<p><strong>Cạm bẫy hay gặp khi xử lý fault trong <code>hardfault_c</code>.</strong> Khi fault xảy ra do tràn stack, dùng stack hiện tại để gọi hàm C có thể gây fault tiếp. Mẫu <code>naked</code> + <code>b hardfault_c</code> ở trên đã tránh thêm frame; compile đã kiểm: <code>tst.w lr,#4; ite eq; mrseq r0, MSP; mrsne r0, PSP; b.w hardfault_c</code>. Nếu MSP đã hỏng, nên chuyển SP sang vùng dự phòng trước khi gọi C. Ghi dump vào <code>.noinit</code> (Module 07) rồi reset để có thể xem sau.</p>
+<h3 id="44-đọc-stacked-frame-trong-hardfault">4.4. Đọc stacked frame trong HardFault</h3>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">r0</span><span class="p">,</span><span class="w"> </span><span class="n">r1</span><span class="p">,</span><span class="w"> </span><span class="n">r2</span><span class="p">,</span><span class="w"> </span><span class="n">r3</span><span class="p">,</span><span class="w"> </span><span class="n">r12</span><span class="p">,</span><span class="w"> </span><span class="n">lr</span><span class="p">,</span><span class="w"> </span><span class="n">pc</span><span class="p">,</span><span class="w"> </span><span class="n">xpsr</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">stack_frame_t</span><span class="p">;</span>
+
+<span class="n">__attribute__</span><span class="p">((</span><span class="kr">naked</span><span class="p">))</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">HardFault_Handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kr">__asm</span><span class="w"> </span><span class="k">volatile</span><span class="p">(</span>
+<span class="w">        </span><span class="s">"tst lr, #4      </span><span class="se">\n</span><span class="s">"</span><span class="w">      </span><span class="cm">/* bit2 của EXC_RETURN: stack nào đã dùng */</span>
+<span class="w">        </span><span class="s">"ite eq          </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"mrseq r0, msp   </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"mrsne r0, psp   </span><span class="se">\n</span><span class="s">"</span>
+<span class="w">        </span><span class="s">"b hardfault_c   </span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">g_cfsr</span><span class="p">,</span><span class="w"> </span><span class="n">g_hfsr</span><span class="p">,</span><span class="w"> </span><span class="n">g_mmfar</span><span class="p">,</span><span class="w"> </span><span class="n">g_bfar</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">hardfault_c</span><span class="p">(</span><span class="n">stack_frame_t</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">g_cfsr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">CFSR</span><span class="p">;</span><span class="w"> </span><span class="n">g_hfsr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">HFSR</span><span class="p">;</span><span class="w"> </span><span class="n">g_mmfar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">MMFAR</span><span class="p">;</span><span class="w"> </span><span class="n">g_bfar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SCB</span><span class="o">-&gt;</span><span class="n">BFAR</span><span class="p">;</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">pc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">pc</span><span class="p">,</span><span class="w"> </span><span class="n">lr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">lr</span><span class="p">;</span><span class="w">      </span><span class="cm">/* đặt breakpoint ở đây */</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">pc</span><span class="p">;</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">lr</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">__BKPT</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>Trong GDB: <code>p/x g_cfsr</code>, <code>info symbol f-&gt;pc</code> hoặc <code>addr2line -e firmware.elf &lt;pc&gt;</code> để ra dòng code.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>EXTI trên PC13 (nút B1), ngắt cạnh xuống:</p>
+<pre><code><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">APB2ENR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">RCC_APB2ENR_SYSCFGEN</span><span class="p">;</span>
+<span class="n">SYSCFG</span><span class="o">-&gt;</span><span class="n">EXTICR</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">SYSCFG</span><span class="o">-&gt;</span><span class="n">EXTICR</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">~</span><span class="n">SYSCFG_EXTICR4_EXTI13</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SYSCFG_EXTICR4_EXTI13_PC</span><span class="p">;</span>
+<span class="n">EXTI</span><span class="o">-&gt;</span><span class="n">IMR</span><span class="w">  </span><span class="o">|=</span><span class="w"> </span><span class="n">EXTI_IMR_MR13</span><span class="p">;</span>
+<span class="n">EXTI</span><span class="o">-&gt;</span><span class="n">FTSR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">EXTI_FTSR_TR13</span><span class="p">;</span>
+<span class="n">NVIC_SetPriorityGrouping</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span><span class="w">                       </span><span class="c1">// 4 bit preemption</span>
+<span class="n">NVIC_SetPriority</span><span class="p">(</span><span class="n">EXTI15_10_IRQn</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="n">NVIC_EnableIRQ</span><span class="p">(</span><span class="n">EXTI15_10_IRQn</span><span class="p">);</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">EXTI15_10_IRQHandler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">EXTI</span><span class="o">-&gt;</span><span class="n">PR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">EXTI_PR_PR13</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">EXTI</span><span class="o">-&gt;</span><span class="n">PR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EXTI_PR_PR13</span><span class="p">;</span><span class="w">                    </span><span class="c1">// xóa cờ bằng cách ghi 1</span>
+<span class="w">        </span><span class="n">event_set</span><span class="p">(</span><span class="n">EVT_BUTTON</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>Giải thích đoạn EXTI.</strong> <code>SYSCFG-&gt;EXTICR[3]</code> gồm 4 trường 4 bit cho line 12–15: line 13 là bit <code>[7:4]</code> (đã kiểm macro <code>SYSCFG_EXTICR4_EXTI13</code> có <code>Pos = 4</code>); giá trị chọn port: <code>0 = PA, 1 = PB, 2 = PC...</code>, nên <code>PC13</code> → 2. Đã có sẵn macro <code>SYSCFG_EXTICR4_EXTI13_PC</code>. <code>EXTI-&gt;IMR</code> mở mặt nạ line; <code>FTSR</code> chọn cạnh xuống (nút B1 kéo lên, nhấn = xuống). Các line 10–15 dùng chung vector <code>EXTI15_10_IRQn</code> (IRQ 40, đã kiểm), nên ISR phải kiểm từng bit <code>PR</code> để biết line nào; line 5–9 chung <code>EXTI9_5</code>; line 0–4 mỗi line một vector riêng. <code>PR</code> là thanh ghi <em>write-1-to-clear</em> (<code>rc_w1</code>): ghi <code>EXTI-&gt;PR = (1u &lt;&lt; 13)</code> xóa đúng bit 13; <strong>đừng</strong> dùng <code>PR |= ...</code> vì đọc-sửa-ghi sẽ xóa luôn các line khác đang pending.</p>
+<p><strong>Một cạm bẫy khác:</strong> thứ tự đúng là <em>cấu hình ngoại vi trước, bật NVIC sau</em>, và xóa cờ pending cũ (<code>EXTI-&gt;PR</code>, <code>NVIC_ClearPendingIRQ</code>) trước khi bật để tránh ngắt &quot;ma&quot; do sự kiện cũ.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Event flag ISR → main:</p>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">s_events</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">event_set</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">mask</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">__get_PRIMASK</span><span class="p">();</span><span class="w"> </span><span class="n">__disable_irq</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_events</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__set_PRIMASK</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">event_take</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">mask</span><span class="p">)</span><span class="w">      </span><span class="cm">/* đọc và xóa nguyên tử */</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">__get_PRIMASK</span><span class="p">();</span><span class="w"> </span><span class="n">__disable_irq</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s_events</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span><span class="w"> </span><span class="n">s_events</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="n">mask</span><span class="p">;</span>
+<span class="w">    </span><span class="n">__set_PRIMASK</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">e</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Lưu lại <code>PRIMASK</code> trước khi tắt để critical section lồng nhau không bật lại ngắt sớm. Phiên bản lock-free dùng <code>LDREX/STREX</code> hoặc <code>__atomic_fetch_or</code>.</p>
+<p>Cách đo ISR latency: ISR đặt chân GPIO lên ngay lệnh đầu; kích bằng tín hiệu ngoài/Timer; đo chênh bằng logic analyzer; hoặc ghi <code>DWT-&gt;CYCCNT</code> ở thời điểm đặt cờ pending bằng phần mềm (<code>NVIC_SetPendingIRQ</code>) và lúc vào ISR.</p>
+<p><strong>Về hai hàm critical section.</strong> <code>__disable_irq()</code> của CMSIS có <code>memory</code> clobber nên compiler không dời truy cập bộ nhớ qua nó; nếu tự viết bằng <code>asm</code> phải thêm clobber này, nếu không biến chia sẻ có thể bị tối ưu ra ngoài vùng bảo vệ. Hàm <code>event_take</code> đọc-và-xóa trong một critical section nên không mất sự kiện đến giữa hai thao tác. Phiên bản không khóa: <code>__atomic_fetch_or(&amp;s_events, mask, __ATOMIC_RELAXED)</code> (compile ở <code>-O2</code>: vòng <code>ldrex/orrs/strex/bne</code>, đã kiểm) và <code>__atomic_fetch_and</code>/<code>__atomic_exchange_n</code> cho lấy-và-xóa. Cẩn thận: <code>LDREX/STREX</code> có thể thử lại nhiều lần nếu có ngắt; đúng và nhanh với ISR ngắn.</p>
+<p><strong>Đo latency (lab 10.6) chi tiết.</strong> Cách chính xác: DWT <code>CYCCNT</code> đọc <em>ngay trước</em> khi kích sự kiện (ví dụ <code>NVIC_SetPendingIRQ</code>) và đọc <em>lệnh đầu tiên của ISR</em>; hiệu là latency thực (chưa tính lệnh đang chạy dở). Lặp ≥ 1000 lần với <em>nhiều điều kiện</em> (đang ở vòng lặp rỗng, đang chạy <code>DIV</code>, đang chạy flash vs RAM, ART bật/tắt), báo cáo min/avg/max. Giá trị min có thể gần 12 chu kỳ (+ vài để thấy vector); max thể hiện hiệu ứng wait state và lệnh dài.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p>HAL dùng <code>HAL_NVIC_SetPriority</code>, và callback <code>HAL_GPIO_EXTI_Callback</code> được gọi từ <code>HAL_GPIO_EXTI_IRQHandler</code>. Đo thêm độ trễ do lớp HAL (số chu kỳ từ cạnh tín hiệu đến callback) so với ISR tự viết.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.1</td>
+<td>External interrupt (B1) + đếm số lần nhấn</td>
+<td>Đúng 100/100 lần nhấn có chống dội</td>
+</tr>
+<tr>
+<td>10.2</td>
+<td>Timer interrupt (TIM6 1 kHz) tạo tick</td>
+<td>Đo chu kỳ 1000 ± 1 µs bằng logic analyzer</td>
+</tr>
+<tr>
+<td>10.3</td>
+<td>Nested interrupts: 3 ISR với priority khác nhau</td>
+<td>Đo bằng 3 GPIO, dự đoán và đo khớp</td>
+</tr>
+<tr>
+<td>10.4</td>
+<td>Event flag ISR → main</td>
+<td>Không mất sự kiện trong 10⁶ lần; có test race (bỏ bảo vệ để thấy lỗi)</td>
+</tr>
+<tr>
+<td>10.5</td>
+<td>Gây HardFault có chủ đích (chia 0 khi đã bật <code>DIV_0_TRP</code>, đọc địa chỉ không ánh xạ như <code>0x30000000</code>, gọi hàm qua địa chỉ <strong>chẵn</strong>)</td>
+<td>Từ dump xác định đúng dòng code, loại lỗi</td>
+</tr>
+<tr>
+<td>10.6</td>
+<td>Đo ISR latency (tối thiểu, trung bình, tối đa)</td>
+<td>Bảng số chu kỳ, giải thích chênh lệch</td>
+</tr>
+</tbody>
+</table>
+<p>Ghi chú cho lab 10.5:</p>
+<ul>
+<li>Trên Cortex-M, bit 0 của địa chỉ nhảy là bit Thumb và <strong>phải bằng 1</strong>. Địa chỉ lẻ là bình thường; nhảy tới địa chỉ chẵn mới sinh UsageFault <code>INVSTATE</code>.</li>
+<li>Đọc con trỏ NULL trên STM32 thường <strong>không</strong> gây fault, vì 0x00000000 là alias của Flash khi boot từ Flash. Muốn bẫy NULL phải dùng MPU.</li>
+</ul>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>10.1:</em> bật <code>RCC-&gt;APB2ENR.SYSCFGEN</code>, chọn port cho line 13 bằng <code>SYSCFG-&gt;EXTICR</code>, đặt cạnh xuống và xóa cờ pending trong ISR. ISR chỉ đặt cờ; main lọc dội bằng bộ lọc thời gian (Module 03) rồi đếm. Đừng đếm trong ISR nếu cạnh dội chưa được lọc, hoặc đếm cả ngắt thô và đã lọc để <em>thấy</em> tỉ lệ dội.</li>
+<li><em>10.2:</em> TIM6 nằm trên APB1, clock timer 90 MHz (Module 08). Muốn 1 kHz: <code>PSC = 8999</code> (tick 10 kHz) và <code>ARR = 9</code> (10 tick/chu kỳ) → <code>90e6 / 9000 / 10 = 1 kHz</code>. Đo bằng cách đảo một chân trong ISR: một chu kỳ sóng vuông trên chân là 2 ms.</li>
+<li><em>10.3:</em> ba ISR dùng cờ pending bằng phần mềm (<code>NVIC_SetPendingIRQ</code>) để kích đồng thời, mỗi ISR đặt/xóa một GPIO (BSRR) và busy-wait ~20 µs. Dự đoán trên giấy thứ tự lên/xuống của ba chân rồi đo bằng logic analyzer.</li>
+<li><em>10.4:</em> chạy 10⁶ sự kiện từ timer ISR, đếm cả bên gửi và nhận, so sánh; thử bản không bảo vệ (<code>s_events |= mask</code> ở main và ISR) để <em>thấy mất sự kiện</em>, đo tỉ lệ.</li>
+<li><em>10.5:</em> mỗi kịch bản một build riêng; ghi <code>CFSR/HFSR/BFAR/MMFAR</code> và <code>PC</code> rồi tra <code>addr2line -e firmware.elf 0x...</code>; điền bảng: kịch bản → bit CFSR → lý do. Nhớ rằng <code>0x30000000</code> có thể gây <code>PRECISERR</code> trên F446 (vùng không ánh xạ; kiểm tra thực tế). <strong>Cẩn thận với trình biên dịch:</strong> <code>x = 1 / z</code> thường bị GCC đổi thành phép so sánh (không có lệnh <code>sdiv</code>), nên không bao giờ fault; hãy để <em>cả hai toán hạng</em> là <code>volatile</code> và xem assembly. Các bẫy tương tự (đệ quy đuôi, buffer bị loại bỏ, truy cập không căn hàng đổi theo <code>-O0/-O2</code>) được kiểm tra ở Module 22, Mục 6.</li>
+<li><em>10.6:</em> xem mục 6; lưu CSV và vẽ histogram.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Chứng minh <code>counter++</code> trong main và ISR gây mất đếm; so sánh các cách sửa: tắt ngắt, <code>LDREX/STREX</code>, SPSC queue.</li>
+<li>Lập bảng priority cho hệ thống có UART, timer điều khiển 10 kHz, ADC DMA, EXTI; giải thích thứ tự.</li>
+<li>Viết fault logger ghi dump (PC, LR, CFSR...) vào vùng <code>.noinit</code> và in ra sau reset.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích preemption/sub priority, tail-chaining, PRIMASK/BASEPRI</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự viết ISR và cấu hình NVIC đúng</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm race condition và nguyên nhân HardFault từ dump</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Cơ chế event/fault logger tái sử dụng, có test và tài liệu</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L4 (module trọng tâm).</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em><code>NVIC_SetPriority(EXTI15_10_IRQn, 5)</code> ghi giá trị thanh ghi nào?</em> <code>NVIC-&gt;IP[40] = 0x50</code>.</li>
+<li><em>Hai ISR cùng preemption priority, B đến khi A đang chạy: chuyện gì xảy ra?</em> B chờ A xong (không lồng), rồi tail-chain.</li>
+<li><em>ISR chạy lặp vô hạn sau EXTI; nghi ngờ gì?</em> Chưa xóa <code>EXTI-&gt;PR</code> (ghi 1).</li>
+<li><em>Vì sao <code>EXTI-&gt;PR |= bit</code> sai?</em> Là thanh ghi rc_w1; đọc-sửa-ghi xóa luôn các line khác đang pending.</li>
+<li><em><code>CFSR.UNDEFINSTR</code> ngay sau khi dùng <code>float</code>. Nguyên nhân?</em> FPU chưa được bật (<code>CPACR</code>).</li>
+<li><em>Trong ISR gọi <code>printf</code> có vấn đề gì?</em> Không reentrant, có thể chặn, dùng stack lớn; thay bằng ghi vào buffer rồi in ở main.</li>
+</ol>
+
+</body>
+</html>

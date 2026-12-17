@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 01 – Bare-metal STM32 Foundation</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="project-01--bare-metal-stm32-foundation">Project 01 – Bare-metal STM32 Foundation</h1>
+<blockquote>
+<p><strong>Mức độ:</strong> Beginner · <strong>Giai đoạn:</strong> A · <strong>Track:</strong> Core
+<strong>Module tiên quyết:</strong> Module 00, 07, 09, 10, 11, 13.A</p>
+</blockquote>
+<h2 id="1-mục-tiêu">1. Mục tiêu</h2>
+<p>Hiểu MCU từ bên trong: dựng firmware từ con số 0 (startup, linker, clock, GPIO, ngắt, timer, PWM, UART) mà <strong>không dùng HAL hoặc CubeMX để cấu hình peripheral</strong>.</p>
+<h2 id="2-phần-cứng">2. Phần cứng</h2>
+<p>NUCLEO-F446RE, LED ngoài + điện trở, nút nhấn, logic analyzer.</p>
+<h2 id="3-phạm-vi">3. Phạm vi</h2>
+<ul>
+<li>Startup code + linker script tự viết</li>
+<li>Clock 180 MHz (HSE→PLL), kiểm tra bằng MCO</li>
+<li>GPIO driver (LED, nút, EXTI) có chống dội</li>
+<li>Timer tick 1 kHz (SysTick/TIM6) và PWM 20 kHz điều chỉnh duty</li>
+<li>UART polling rồi UART ngắt + ring buffer, giao diện lệnh văn bản (<code>led on</code>, <code>pwm 25</code>, <code>status</code>)</li>
+</ul>
+<h2 id="4-kiến-trúc-gợi-ý">4. Kiến trúc gợi ý</h2>
+<ul>
+<li>Core/ (startup, ngắt) → BSP/ (clock, GPIO) → Drivers/ (uart, timer) → Application/ (CLI)</li>
+<li>Giao diện driver độc lập chip, có unit test host cho ring buffer và parser lệnh</li>
+</ul>
+<h2 id="5-cột-mốc">5. Cột mốc</h2>
+<ol>
+<li>M1: LED nháy bằng startup/linker tự viết</li>
+<li>M2: clock 180 MHz đo đúng</li>
+<li>M3: nút + EXTI + chống dội</li>
+<li>M4: PWM đổi duty bằng lệnh UART</li>
+<li>M5: tài liệu + test + báo cáo</li>
+</ol>
+<h2 id="6-tiêu-chí-nghiệm-thu">6. Tiêu chí nghiệm thu</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Build bằng CMake, không dùng HAL/CubeMX cho cấu hình peripheral</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Tần số MCO sai lệch ≤ 0.5%; PWM 20 kHz sai lệch ≤ 0.1%</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> CLI nhận 10⁴ lệnh liên tục không mất ký tự ở 115200 baud</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>.data</code>/<code>.bss</code> đúng; không cảnh báo <code>-Wall -Wextra -Werror</code></li>
+</ul>
+<h2 id="7-rủi-ro-và-lỗi-thường-gặp">7. Rủi ro và lỗi thường gặp</h2>
+<ul>
+<li>Quên bật clock ngoại vi, sai AF, quên xóa cờ ngắt, đọc-sửa-ghi ODR không atomic</li>
+</ul>
+<h2 id="8-sản-phẩm-bàn-giao">8. Sản phẩm bàn giao</h2>
+<ul>
+<li>Repo + README + sơ đồ kiến trúc</li>
+<li>Báo cáo đo (ảnh logic analyzer: MCO, PWM, UART)</li>
+<li>Bảng so sánh kích thước với bản HAL</li>
+</ul>
+<h2 id="9-quy-trình-thực-hiện-áp-dụng-cho-mọi-project">9. Quy trình thực hiện (áp dụng cho mọi project)</h2>
+<ol>
+<li>Viết <strong>requirement đo được</strong> (mỗi yêu cầu có ID và cách kiểm chứng).</li>
+<li>Vẽ kiến trúc và chốt interface trước khi viết code (Module 14).</li>
+<li>Làm theo cột mốc; mỗi cột mốc kết thúc bằng một lần chạy test và một commit/tag.</li>
+<li>Đo, không đoán: ghi số liệu vào <code>results/</code> (ảnh logic analyzer, bảng, log).</li>
+<li>Viết README: cách build, nạp, chạy test, giới hạn đã biết.</li>
+<li>Tự review bằng checklist (UB, ISR, tràn, stack, timeout, lỗi phần cứng).</li>
+</ol>
+<h2 id="10-đánh-giá">10. Đánh giá</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích thiết kế và lý do chọn</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Hệ thống chạy đúng chức năng</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Có đo đạc, fault injection và phân tích nguyên nhân khi lỗi</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Người khác build, test và mở rộng được chỉ từ tài liệu</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua project: L3 (L4 cho Project 10).</p>
+
+</body>
+</html>

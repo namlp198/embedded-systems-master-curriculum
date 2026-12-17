@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 13B. High-Speed Connectivity &amp; Non-Volatile Storage</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-13b-high-speed-connectivity--non-volatile-storage">Module 13B. High-Speed Connectivity &amp; Non-Volatile Storage</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~60 giờ · <strong>Tiên quyết:</strong> Module 13, 14; học song song Module 15–16</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> USB CDC, TCP server trên LwIP và lớp lưu cấu hình chịu mất điện, mỗi phần nằm sau interface không phụ thuộc middleware.</p>
+<p><strong>Tiêu chí đạt tổng:</strong></p>
+<ul>
+<li>Vẽ được đường đi của dữ liệu từ thanh ghi/DMA qua middleware tới ứng dụng.</li>
+<li>Rút nguồn ngẫu nhiên khi đang ghi, cấu hình không bao giờ hỏng.</li>
+<li>Ứng dụng không include header của USB stack, LwIP hay file system.</li>
+</ul>
+<p>Module này học ở <strong>đầu giai đoạn B</strong>: USB, TCP/IP và file system là middleware lớn, có state machine và buffer riêng, nên tích hợp khi đã có kiến trúc phân tầng (Module 14). Không yêu cầu tự viết các stack này từ thanh ghi.</p>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Giải thích enumeration, endpoint và các class USB thường dùng.</li>
+<li>Đưa được LwIP lên board, hiểu DMA descriptor và các vùng nhớ của stack.</li>
+<li>Thiết kế lưu trữ chịu mất điện trên Flash nội và bộ nhớ ngoài.</li>
+<li>Bọc middleware sau interface để thay thế và test được.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 13 (SPI, I2C, UART), Module 11A (DMA), Module 14 (phân tầng, interface), Module 07 (linker, bố cục flash). Module 15 (CRC, ring buffer) học song song.</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="a-usb">A. USB</h3>
+<ul>
+<li>Host điều khiển; device phản hồi. <strong>Enumeration:</strong> reset → gán địa chỉ → đọc Device/Configuration/String descriptor → chọn configuration.</li>
+<li><strong>Endpoint:</strong> EP0 control (bắt buộc), EP bulk (dữ liệu lớn, không đảm bảo băng thông), interrupt (độ trễ giới hạn), isochronous.</li>
+<li><strong>Class:</strong> CDC (cổng COM ảo: 2 interface, EP notify + bulk IN/OUT), HID (chuột/bàn phím), MSC (ổ đĩa), composite.</li>
+<li>F446: USB OTG FS có PHY tích hợp; cần clock 48 MHz chính xác (PLL Q hoặc PLLSAI) và HSE (HSI không đủ chính xác), chân PA11/PA12 (AF10). Dùng USB device stack của ST (Middleware) hoặc TinyUSB; tự viết ở mức register không nằm trong phạm vi bắt buộc.</li>
+</ul>
+<h3 id="b-ethernet">B. Ethernet</h3>
+<ul>
+<li>MAC (trong MCU) + PHY (ngoài, ví dụ LAN8742) nối qua <strong>RMII</strong> (thường) hoặc MII; <strong>MDIO/MDC</strong> để cấu hình PHY.</li>
+<li>DMA descriptor (chuỗi hoặc vòng) cho TX/RX; buffer và descriptor phải ở vùng DMA truy cập được, và trên H7 cần cấu hình <strong>MPU</strong> non-cacheable cho vùng này (Module 18).</li>
+<li>Giao thức: ARP (IP → MAC), IPv4, ICMP, UDP, TCP; DHCP hoặc static IP.</li>
+<li><strong>LwIP</strong> là stack TCP/IP nhẹ; chế độ NO_SYS (callback/raw API) hoặc có RTOS (sockets/netconn). Cấu hình <code>MEM_SIZE</code>, <code>PBUF_POOL_SIZE</code>, <code>TCP_SND_BUF</code> cho đúng bộ nhớ; theo dõi heap để phát hiện rò.</li>
+<li>Board: NUCLEO-H755ZI-Q có sẵn PHY và RJ45 (F446 không có Ethernet).</li>
+</ul>
+<h3 id="c-external-memory--non-volatile-storage">C. External Memory &amp; Non-volatile Storage</h3>
+<ul>
+<li><strong>Flash nội làm storage:</strong> xóa theo sector (F446: 16K/64K/128K), ghi theo word sau mở khóa; thời gian xóa dài và <strong>CPU bị treo khi đọc flash cùng bank trong lúc xóa</strong> (trừ khi code chạy trong RAM); dùng sector riêng hoàn toàn tách khỏi code.</li>
+<li><strong>EEPROM emulation + wear leveling:</strong> ghi dạng log (append) vào hai trang xoay vòng; đọc = bản ghi hợp lệ mới nhất; xóa trang cũ khi đầy.</li>
+<li><strong>Cấu hình/calibration an toàn khi mất điện:</strong> hai bản sao (A/B) + version + CRC; ghi bản mới vào slot không dùng, kiểm tra, rồi mới đánh dấu hợp lệ; khi boot, chọn bản hợp lệ có version cao nhất.</li>
+<li><strong>SPI NOR (W25Q):</strong> lệnh 0x9F (JEDEC ID, W25Q128: EF 40 18), 0x06 (write enable), 0x02 (page program 256 B), 0x20 (sector erase 4 KB), 0x03 (read); phải đợi <code>BUSY</code> (đọc status 0x05) sau ghi/xóa.</li>
+<li><strong>I2C EEPROM (24Cxx):</strong> ghi theo page, chờ ACK polling sau ghi (write cycle ~5 ms).</li>
+<li><strong>QSPI/OCTOSPI:</strong> memory-mapped mode cho phép CPU đọc flash ngoài như bộ nhớ (xip).</li>
+<li><strong>SD card:</strong> SPI mode hoặc SDIO/SDMMC; file system FatFS (tương thích PC) hoặc LittleFS (chịu mất điện, wear leveling).</li>
+</ul>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-bọc-middleware-sau-interface">4.1. Bọc middleware sau interface</h3>
+<p>Ứng dụng chỉ thấy interface của mình (<code>link_send</code>, <code>link_recv</code>, <code>storage_load</code>, <code>storage_save</code>); adapter gọi USB stack, LwIP hay LittleFS. Lợi ích: đổi USB sang TCP không sửa ứng dụng; test trên host bằng fake (Module 02). Quy tắc: callback của stack chỉ chép dữ liệu vào buffer/queue rồi trả về; xử lý ở task hoặc main loop. Mỗi buffer phải rõ ai sở hữu tại từng thời điểm.</p>
+<h3 id="42-bản-ghi-cấu-hình-hai-slot-ab">4.2. Bản ghi cấu hình hai slot (A/B)</h3>
+<p>Ghi bản mới vào slot <strong>không</strong> chứa bản đang dùng; chỉ xóa bản cũ ở lần lưu sau. CRC đặt cuối nên ghi dở sẽ không hợp lệ. Code đã biên dịch bằng gcc host với <code>-Wall -Wextra -Wconversion -Wshadow -Wpedantic -Werror</code> và test: giá trị kiểm CRC-32 <code>0xCBF43926</code>, hai slot trống, <code>seq</code> quay vòng, ghi dở ở mọi vị trí byte.</p>
+<pre><code><span class="cp">#define CFG_MAGIC 0x31474643u            </span><span class="cm">/* "CFG1" */</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">magic</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">seq</span><span class="p">;</span><span class="w">                        </span><span class="cm">/* tăng 1 sau mỗi lần lưu */</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w">  </span><span class="n">data</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">crc</span><span class="p">;</span><span class="w">                        </span><span class="cm">/* phải là trường cuối */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">cfg_rec_t</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">crc32_ieee</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xFFFFFFFFu</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">c</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="o">++</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="p">(</span><span class="mh">0xEDB88320u</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">(</span><span class="mi">0u</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1u</span><span class="p">)));</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">~</span><span class="n">c</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">cfg_valid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">cfg_rec_t</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">magic</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">CFG_MAGIC</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">crc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">crc32_ieee</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">offsetof</span><span class="p">(</span><span class="n">cfg_rec_t</span><span class="p">,</span><span class="w"> </span><span class="n">crc</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="cm">/* Trả 0 hoặc 1: slot mới nhất còn hợp lệ; -1 nếu cả hai hỏng (dùng mặc định). */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">cfg_pick</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">cfg_rec_t</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">cfg_rec_t</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">va</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cfg_valid</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">vb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cfg_valid</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">va</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">vb</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">((</span><span class="kt">int32_t</span><span class="p">)(</span><span class="n">b</span><span class="o">-&gt;</span><span class="n">seq</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="o">-&gt;</span><span class="n">seq</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="cm">/* chịu được seq quay vòng */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">va</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">vb</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Giới hạn của test host: nó chỉ mô phỏng ghi dở theo thứ tự byte. Mất điện giữa lúc <strong>xóa</strong> hoặc lập trình một word có thể để lại bit ở trạng thái không ổn định; vì thế vẫn cần lab rút nguồn thật. CRC cũng không chống sửa cố ý (Module 23).</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<table>
+<thead>
+<tr>
+<th>Chức năng</th>
+<th>Board</th>
+<th>Chân / tài nguyên</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USB FS device</td>
+<td>NUCLEO-F446RE</td>
+<td>PA11 DM, PA12 DP (AF10)</td>
+<td>Không có cổng USB cho chip đích trên board: cần nối ngoài; xung đột với CAN PA11/PA12</td>
+</tr>
+<tr>
+<td>Ethernet</td>
+<td>NUCLEO-H755ZI-Q</td>
+<td>RMII tới PHY trên board, RJ45</td>
+<td>F446 không có Ethernet MAC</td>
+</tr>
+<tr>
+<td>SPI NOR</td>
+<td>NUCLEO-F446RE</td>
+<td>SPI2 PB13/14/15 + CS GPIO</td>
+<td>Driver từ Lab 13.4</td>
+</tr>
+<tr>
+<td>Flash nội</td>
+<td>NUCLEO-F446RE</td>
+<td>Sector 6, 7 (128 KB, từ <code>0x08040000</code> và <code>0x08060000</code>) làm hai slot</td>
+<td>Phải loại hai sector này khỏi vùng <code>FLASH</code> trong linker script</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>Chỉ Flash nội làm ở mức thanh ghi trong module này. Code sau đã <strong>biên dịch</strong> bằng <code>arm-none-eabi-gcc</code> 13.3 (<code>-O2 -Wall -Wextra -Werror</code>), <strong>chưa chạy trên board</strong>:</p>
+<pre><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"stm32f4xx.h"</span>
+
+<span class="cp">#define FLASH_ERR_MASK (FLASH_SR_WRPERR | FLASH_SR_PGAERR | FLASH_SR_PGPERR | FLASH_SR_PGSERR)</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">flash_wait</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">SR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLASH_SR_BSY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w">     </span><span class="cm">/* bản thật: thêm timeout */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">SR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLASH_ERR_MASK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">SR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FLASH_ERR_MASK</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">flash_unlock</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLASH_CR_LOCK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">KEYR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x45670123u</span><span class="p">;</span><span class="w"> </span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">KEYR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xCDEF89ABu</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="cm">/* Xóa một sector rồi ghi `words` word vào đầu sector. VDD 2.7–3.6 V (PSIZE = x32). */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">flash_store</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">sector</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">words</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">flash_unlock</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flash_wait</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FLASH_CR_PSIZE_1</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">FLASH_CR_SER</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">sector</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">FLASH_CR_SNB_Pos</span><span class="p">);</span>
+<span class="w">        </span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">FLASH_CR_STRT</span><span class="p">;</span>
+<span class="w">        </span><span class="n">__DSB</span><span class="p">();</span>
+<span class="w">        </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flash_wait</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FLASH_CR_PSIZE_1</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">FLASH_CR_PG</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">rc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="p">((</span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">addr</span><span class="p">)[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">src</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">            </span><span class="n">__DSB</span><span class="p">();</span>
+<span class="w">            </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flash_wait</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">FLASH</span><span class="o">-&gt;</span><span class="n">CR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FLASH_CR_LOCK</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">rc</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<p>Trong lúc xóa/ghi, CPU bị dừng khi đọc lệnh từ flash: ngắt cũng bị hoãn, có thể tới hàng giây với sector 128 KB (xem datasheet). Không lưu cấu hình khi vòng điều khiển đang chạy, hoặc đặt ISR và vector table quan trọng trong RAM. Sau khi ghi, đọc lại và kiểm CRC; nếu bật data cache của flash, reset cache sau khi xóa.</p>
+<p>USB OTG và Ethernet MAC: đọc các chương tương ứng trong Reference Manual để hiểu FIFO và descriptor, không yêu cầu tự viết driver.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Thư viện</th>
+<th>Việc nên đọc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USB</td>
+<td>USB Device Library (CDC)</td>
+<td>Đọc <code>usbd_cdc_if.c</code> để thấy luồng dữ liệu</td>
+</tr>
+<tr>
+<td>Ethernet</td>
+<td>HAL ETH + LwIP</td>
+<td>Luồng descriptor, MPU/cache (H7)</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td><code>HAL_FLASHEx_Erase</code>, <code>HAL_FLASH_Program</code></td>
+<td>So với code mục 6: kiểm lỗi, timeout, khóa</td>
+</tr>
+<tr>
+<td>File system</td>
+<td>FatFs, LittleFS</td>
+<td>Hàm đọc/ghi/xóa block phải tự cung cấp (<code>diskio</code>, <code>lfs_config</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13B.1</td>
+<td>USB CDC virtual COM</td>
+<td>Enumerate trên Windows và Linux; truyền liên tục không lỗi</td>
+</tr>
+<tr>
+<td>13B.2</td>
+<td>Ethernet TCP server (LwIP trên H755)</td>
+<td>Phục vụ 10 client tuần tự, heap ổn định (không rò)</td>
+</tr>
+<tr>
+<td>13B.3</td>
+<td>Lưu cấu hình power-fail safe (Flash nội hoặc LittleFS)</td>
+<td>Rút nguồn ngẫu nhiên 100 lần khi ghi, cấu hình không bao giờ hỏng</td>
+</tr>
+<tr>
+<td>13B.4</td>
+<td>Multi-protocol sensor gateway</td>
+<td>Tích hợp ≥ 3 giao thức, có log lỗi và counter</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện:</strong></p>
+<ul>
+<li><em>13B.1:</em> bắt đầu từ ví dụ CDC của USB stack; gửi khối lớn loopback và so CRC trên PC.</li>
+<li><em>13B.2:</em> kiểm link và ping trước, rồi mới TCP; theo dõi thống kê <code>memp</code>/heap sau mỗi kết nối.</li>
+<li><em>13B.3:</em> dùng khóa nguồn tự động (relay/MOSFET điều khiển bằng board thứ hai) để rút nguồn ngẫu nhiên; kiểm cấu hình hợp lệ sau mỗi lần; ≥ 100 lần.</li>
+<li><em>13B.4:</em> định nghĩa một kiểu message chung giữa các adapter, có counter drop ở mỗi hàng đợi. Đây là bước đệm cho Project 03.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Rút cáp mạng hoặc USB giữa lúc truyền: hệ thống phải phục hồi mà không cần reset.</li>
+<li>So sánh FatFs và LittleFS khi mất điện lúc đang ghi: đếm số lần hỏng.</li>
+<li>Mở rộng bridge của Module 13 thành CAN ↔ Modbus RTU ↔ TCP, đo độ trễ từng chặng.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích enumeration, RMII/MDIO, vì sao phải có hai slot cấu hình</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Đưa được USB CDC và TCP server chạy trên board</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm nguyên nhân rò buffer, mất gói hoặc hỏng cấu hình bằng số liệu đo</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Middleware nằm sau interface, có test host và đếm lỗi</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Vì sao không ghi đè trực tiếp slot đang dùng?</em> Mất điện giữa chừng sẽ mất cả bản cũ lẫn bản mới.</li>
+<li><em><code>(int32_t)(b-&gt;seq - a-&gt;seq) &gt; 0</code> giải quyết gì?</em> So đúng thứ tự khi <code>seq</code> quay vòng.</li>
+<li><em>Vì sao callback của LwIP không nên xử lý lâu?</em> Nó chạy trong ngữ cảnh của stack và chặn việc xử lý gói tiếp theo.</li>
+<li><em>EP0 dùng để làm gì?</em> Control transfer: enumeration và cấu hình.</li>
+</ol>
+
+</body>
+</html>

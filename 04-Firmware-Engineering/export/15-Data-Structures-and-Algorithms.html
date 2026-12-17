@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="curriculum-export">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data: 'self' file:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 15. Data Structures &amp; Algorithms for Embedded</title>
+<style>
+body { font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff;
+       max-width: 900px; margin: 0 auto; padding: 24px; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; }
+h1, h2 { border-bottom: 1px solid #d1d9e0; padding-bottom: .3em; }
+a { color: #0969da; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f0f1f3;
+       border-radius: 4px; padding: .1em .3em; }
+pre { background: #f6f8fa; border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #d1d9e0; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+blockquote { margin: 1em 0; padding: 0 1em; color: #59636e; border-left: 4px solid #d1d9e0; }
+img, svg { max-width: 100%; }
+ul.contains-task-list { list-style: none; padding-left: 1em; }
+@media print {
+  body { font-size: 10.5pt; max-width: none; padding: 0; }
+  pre { white-space: pre-wrap; }
+  table { font-size: 9.5pt; }
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+pre .hll { background-color: #ffffcc }
+pre { background: #f8f8f8; }
+pre .c { color: #3D7B7B; font-style: italic } /* Comment */
+pre .err { border: 1px solid #F00 } /* Error */
+pre .k { color: #008000; font-weight: bold } /* Keyword */
+pre .o { color: #666 } /* Operator */
+pre .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre .cp { color: #9C6500 } /* Comment.Preproc */
+pre .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre .gd { color: #A00000 } /* Generic.Deleted */
+pre .ge { font-style: italic } /* Generic.Emph */
+pre .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre .gr { color: #E40000 } /* Generic.Error */
+pre .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre .gi { color: #008400 } /* Generic.Inserted */
+pre .go { color: #717171 } /* Generic.Output */
+pre .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre .gs { font-weight: bold } /* Generic.Strong */
+pre .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre .gt { color: #04D } /* Generic.Traceback */
+pre .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre .kp { color: #008000 } /* Keyword.Pseudo */
+pre .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre .kt { color: #B00040 } /* Keyword.Type */
+pre .m { color: #666 } /* Literal.Number */
+pre .s { color: #BA2121 } /* Literal.String */
+pre .na { color: #687822 } /* Name.Attribute */
+pre .nb { color: #008000 } /* Name.Builtin */
+pre .nc { color: #00F; font-weight: bold } /* Name.Class */
+pre .no { color: #800 } /* Name.Constant */
+pre .nd { color: #A2F } /* Name.Decorator */
+pre .ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre .nf { color: #00F } /* Name.Function */
+pre .nl { color: #767600 } /* Name.Label */
+pre .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+pre .nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre .nv { color: #19177C } /* Name.Variable */
+pre .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+pre .w { color: #BBB } /* Text.Whitespace */
+pre .mb { color: #666 } /* Literal.Number.Bin */
+pre .mf { color: #666 } /* Literal.Number.Float */
+pre .mh { color: #666 } /* Literal.Number.Hex */
+pre .mi { color: #666 } /* Literal.Number.Integer */
+pre .mo { color: #666 } /* Literal.Number.Oct */
+pre .sa { color: #BA2121 } /* Literal.String.Affix */
+pre .sb { color: #BA2121 } /* Literal.String.Backtick */
+pre .sc { color: #BA2121 } /* Literal.String.Char */
+pre .dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre .s2 { color: #BA2121 } /* Literal.String.Double */
+pre .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre .sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre .sx { color: #008000 } /* Literal.String.Other */
+pre .sr { color: #A45A77 } /* Literal.String.Regex */
+pre .s1 { color: #BA2121 } /* Literal.String.Single */
+pre .ss { color: #19177C } /* Literal.String.Symbol */
+pre .bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre .fm { color: #00F } /* Name.Function.Magic */
+pre .vc { color: #19177C } /* Name.Variable.Class */
+pre .vg { color: #19177C } /* Name.Variable.Global */
+pre .vi { color: #19177C } /* Name.Variable.Instance */
+pre .vm { color: #19177C } /* Name.Variable.Magic */
+pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+</head>
+<body>
+<h1 id="module-15-data-structures--algorithms-for-embedded">Module 15. Data Structures &amp; Algorithms for Embedded</h1>
+<blockquote>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~30 giờ · <strong>Tiên quyết:</strong> Module 02; học song song Module 13–14</p>
+</blockquote>
+<h2 id="0-module-info">0. Module Info</h2>
+<p><strong>Deliverable:</strong> thư viện CRC-16/CRC-32 khớp test vector chuẩn; event queue zero-copy; bảng WCET đo được cho parser và dispatcher.</p>
+<p><strong>Tiêu chí đạt:</strong></p>
+<ul>
+<li>CRC-16/MODBUS(&quot;123456789&quot;) = 0x4B37, CRC-32 = 0xCBF43926 (test vector chuẩn).</li>
+<li>Parser UART xử lý 10⁶ byte ngẫu nhiên + 1000 gói hợp lệ chèn vào: nhận đủ 1000 gói, không treo.</li>
+<li>Mỗi cấu trúc dữ liệu có WCET và mức RAM tĩnh ghi trong README.</li>
+</ul>
+<blockquote>
+<p>Các lab trùng tên với Module 02 (packet parser, memory pool) là <strong>Iteration 2</strong>: chuyển từ bản host sang tích hợp với ISR/DMA trên MCU, đo WCET và RAM.</p>
+</blockquote>
+<h2 id="1-learning-objectives">1. Learning Objectives</h2>
+<ol>
+<li>Chọn cấu trúc dữ liệu theo worst-case time và bộ nhớ, không theo trung bình.</li>
+<li>Triển khai queue, ring buffer, pool, bảng băm tĩnh, priority queue.</li>
+<li>Triển khai CRC (bit, bảng), checksum; chọn loại phù hợp.</li>
+<li>Thiết kế parser/serializer an toàn với dữ liệu không tin cậy.</li>
+<li>Đo WCET bằng DWT.</li>
+</ol>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<p>Module 02 (C, memory, ring buffer), Module 01 (bit, CRC cơ bản).</p>
+<h2 id="3-core-theory">3. Core Theory</h2>
+<h3 id="31-nguyên-tắc-thiết-kế-trong-embedded">3.1. Nguyên tắc thiết kế trong embedded</h3>
+<ul>
+<li><strong>Cấp phát tĩnh:</strong> kích thước biết lúc compile; không <code>malloc</code> sau khởi động (phân mảnh, thời gian không xác định, thất bại không dự đoán).</li>
+<li><strong>Giới hạn mọi thứ:</strong> số phần tử, độ dài chuỗi, độ sâu đệ quy (tránh đệ quy).</li>
+<li><strong>WCET:</strong> <code>O(1)</code>/<code>O(log n)</code> có biên rõ ràng hơn trung bình.</li>
+<li><strong>Zero-copy:</strong> truyền con trỏ/chỉ số thay vì sao chép khi có thể; sở hữu buffer phải rõ ràng.</li>
+</ul>
+<p><strong>Vì sao &quot;worst-case&quot; chứ không &quot;trung bình&quot;.</strong> Hệ thời gian thực bị đánh giá bởi trường hợp <em>xấu nhất</em>: một lần chạy chậm làm lỡ deadline. Ví dụ bảng băm trung bình 1–2 lần dò nhưng xấu nhất có thể dò hết bảng; hàm <code>qsort</code> nhanh trung bình nhưng xấu nhất <code>O(n²)</code>. Hai kỹ thuật chính: chọn cấu trúc có cận rõ (mảng chỉ số, ring buffer, heap), và <em>giới hạn</em> mọi vòng lặp (số phần tử tối đa, độ dài chuỗi tối đa). Cấp phát động là vấn đề vì thời gian <code>malloc</code> không có cận, phân mảnh khiến thất bại <em>sau nhiều giờ chạy</em>, và thất bại khó xử lý ở nơi gọi.</p>
+<p><strong>Zero-copy, ví dụ.</strong> UART DMA nhận vào ring; thay vì chép gói vào buffer khác rồi parse, parser đọc trực tiếp từ ring qua chỉ số <code>read_idx</code> (xử lý wrap bằng mask). Sở hữu buffer rõ ràng: &quot;ring thuộc DMA đến khi parser tiêu thụ xong, rồi giải phóng bằng cách tiến <code>read_idx</code>&quot;. Chỉ sao chép khi dữ liệu phải sống lâu hơn buffer (ví dụ đưa vào hàng đợi sự kiện).</p>
+<h3 id="32-cấu-trúc-dữ-liệu">3.2. Cấu trúc dữ liệu</h3>
+<table>
+<thead>
+<tr>
+<th>Cấu trúc</th>
+<th>Dùng cho</th>
+<th>Lưu ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mảng, ring buffer</td>
+<td>Luồng byte, mẫu cảm biến</td>
+<td>Độ dài lũy thừa 2, SPSC lock-free</td>
+</tr>
+<tr>
+<td>Queue/FIFO phần tử struct</td>
+<td>Sự kiện, lệnh</td>
+<td>Kích thước phần tử cố định; copy hoặc con trỏ vào pool</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Quay lui, parse lồng</td>
+<td>Có giới hạn độ sâu</td>
+</tr>
+<tr>
+<td>Linked list tĩnh (mảng chỉ số)</td>
+<td>Danh sách động không malloc</td>
+<td>Dùng chỉ số thay con trỏ</td>
+</tr>
+<tr>
+<td>Memory/Object pool</td>
+<td>Cấp phát khối cố định O(1)</td>
+<td>Free-list; kiểm tra double-free</td>
+</tr>
+<tr>
+<td>Hash table tĩnh</td>
+<td>Tra ID → handler</td>
+<td>Open addressing, kích thước cố định</td>
+</tr>
+<tr>
+<td>Binary heap</td>
+<td>Priority queue, timer wheel đơn giản</td>
+<td>O(log n), mảng tĩnh</td>
+</tr>
+<tr>
+<td>Bitmap</td>
+<td>Cờ trạng thái, cấp phát</td>
+<td><code>__builtin_ctz</code>/<code>CLZ</code> tìm bit nhanh</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ring buffer SPSC: lý do lũy thừa 2 và chỉ số tự do.</strong> Kích thước <code>N = 2^k</code> cho phép <code>idx &amp; (N−1)</code> thay phép chia. Giữ <code>head</code>, <code>tail</code> là bộ đếm <em>không bị cắt</em> (tăng mãi, kiểu <code>uint32_t</code>), <code>count = head − tail</code> đúng nhờ số học modulo 2³², và đầy khi <code>count == N</code>. Cách này phân biệt đầy/rỗng mà không cần &quot;một ô trống&quot; hay cờ phụ. Mỗi bên chỉ ghi biến của mình (producer ghi <code>head</code>, consumer ghi <code>tail</code>) nên không cần khóa; thứ tự: ghi dữ liệu <em>trước</em>, rồi mới tăng <code>head</code> (với M4 một core, <code>volatile</code> + một thứ tự là đủ; nhiều lõi/M7 cần barrier, Module 18). Ví dụ <code>N = 1024</code>, <code>head = 1030</code>, <code>tail = 6</code> → <code>count = 1024</code> (đầy), vị trí ghi tiếp theo <code>1030 &amp; 1023 = 6</code>.</p>
+<p><strong>Hash table tĩnh, ví dụ cho dispatcher CAN.</strong> ID 11 bit (0–2047) → bảng 16 slot, <code>slot = id &amp; 15</code>, open addressing tuyến tính. Với 12 mục (tải 75%) số lần dò trung bình lý thuyết ~2.5 (tìm thấy), ~8.5 (không có). Nghĩa là <em>tìm không thấy</em> (ID lạ) tốn gấp ba: dùng bảng thưa hơn (tải ≤ 50%) cho đường nóng, hoặc với ID dày đặc thì dùng <em>mảng tra trực tiếp</em> <code>handler[2048]</code> (2048 con trỏ = 8 KiB: đơn giản và O(1) tuyệt đối). Cho ID chuẩn 11 bit trên chip RAM đủ, mảng trực tiếp thường thắng.</p>
+<p><strong>Bitmap tìm bit trống.</strong> Cấp phát slot từ bitmap 32 bit: <code>idx = __builtin_ctz(~bitmap)</code>; M4 sinh <code>RBIT + CLZ</code> (2 lệnh); cẩn thận khi bitmap đầy (<code>~bitmap == 0</code> → hành vi <code>ctz(0)</code> không xác định: kiểm tra trước).</p>
+<h3 id="33-crc-và-checksum">3.3. CRC và checksum</h3>
+<ul>
+<li><strong>Checksum cộng</strong> (đơn giản): phát hiện kém (không phát hiện hoán vị).</li>
+<li><strong>CRC-n:</strong> chia đa thức trong GF(2); phát hiện mọi lỗi burst ≤ n bit.</li>
+<li>Tham số: đa thức, giá trị khởi tạo, phản chiếu vào/ra, XOR cuối. <strong>Hai bên phải dùng cùng một biến thể.</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Biến thể</th>
+<th>Đa thức</th>
+<th>Init</th>
+<th>Refin/out</th>
+<th>XorOut</th>
+<th>Check(&quot;123456789&quot;)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CRC-16/MODBUS</td>
+<td>0x8005</td>
+<td>0xFFFF</td>
+<td>có</td>
+<td>0x0000</td>
+<td>0x4B37</td>
+</tr>
+<tr>
+<td>CRC-16/CCITT-FALSE</td>
+<td>0x1021</td>
+<td>0xFFFF</td>
+<td>không</td>
+<td>0x0000</td>
+<td>0x29B1</td>
+</tr>
+<tr>
+<td>CRC-32 (Ethernet/zlib)</td>
+<td>0x04C11DB7</td>
+<td>0xFFFFFFFF</td>
+<td>có</td>
+<td>0xFFFFFFFF</td>
+<td>0xCBF43926</td>
+</tr>
+</tbody>
+</table>
+<p>STM32 có CRC unit phần cứng (CRC-32 đa thức 0x04C11DB7, không phản chiếu theo mặc định ở F4) — <strong>khác</strong> CRC-32 zlib nếu không cấu hình phản chiếu/XOR (G4/H7 có thể cấu hình).</p>
+<p><strong>Kiểm chứng bảng tham số CRC (đã tính bằng Python).</strong> Với chuỗi ASCII <code>&quot;123456789&quot;</code>: CRC-16/MODBUS = <code>0x4B37</code>, CRC-16/CCITT-FALSE = <code>0x29B1</code>, CRC-32 (zlib) = <code>0xCBF43926</code> — khớp bảng ở trên; luôn dùng chuỗi này làm <em>test vector</em> trước khi tin một triển khai. Ba thứ hay sai: (1) thứ tự byte khi gửi (Modbus gửi byte thấp trước, Module 13); (2) phản chiếu bit (nhiều CRC dùng đa thức &quot;phản chiếu&quot; <code>0xA001</code> thay vì <code>0x8005</code> để tính ngay với LSB-first); (3) giá trị khởi tạo/XOR cuối.</p>
+<p><strong>CRC unit phần cứng của F4 và vì sao không khớp zlib.</strong> Đơn vị CRC chạy <em>CRC-32/MPEG-2</em>: đa thức <code>0x04C11DB7</code>, init <code>0xFFFFFFFF</code>, không phản chiếu, không XOR cuối, xử lý <strong>từng từ 32 bit</strong> (nạp qua <code>CRC-&gt;DR</code>). Với <code>&quot;123456789&quot;</code> xử lý từng byte theo MPEG-2 cho <code>0x0376E6E7</code> (đã tính), <em>khác</em> CRC-32 zlib <code>0xCBF43926</code>; và vì phần cứng nhận từ 32 bit nên thứ tự byte trong từ (little-endian của M4) làm kết quả khác nữa. Muốn khớp zlib trên F4 phải phản chiếu bit trong phần mềm; trên G4/H7 cấu hình <code>REFLECT_IN/OUT</code>, <code>INIT</code>, <code>POLY</code>, <code>XOR</code> được. Không giả định: tính tay một vector từ 32 bit (ví dụ từ <code>0x12345678</code> cho <code>0xDF8A8A2B</code> theo mô phỏng của tôi) rồi so với phần cứng thật.</p>
+<p><strong>Chọn CRC theo độ dài và mức bảo vệ.</strong> CRC-16 phát hiện mọi lỗi burst ≤ 16 bit và mọi lỗi 1 bit; mức phát hiện lỗi nhiều bit rải rác phụ thuộc đa thức và độ dài gói (tra tài liệu về Hamming distance của từng đa thức trước khi cam kết); gói dài hoặc cần xác suất bỏ sót rất thấp dùng CRC-32. CRC <em>không</em> bảo vệ trước kẻ tấn công cố ý (dùng HMAC/chữ ký, Module 23; Module 19 chỉ chừa chỗ cho chữ ký trong header).</p>
+<h3 id="34-parser-và-serialization">3.4. Parser và serialization</h3>
+<ul>
+<li>Máy trạng thái byte-by-byte: <code>WAIT_SOF → LEN → PAYLOAD → CRC → DISPATCH</code>; sai CRC/LEN → quay về <code>WAIT_SOF</code> và <strong>quét lại</strong> từ byte sau SOF cũ (không bỏ qua cả gói).</li>
+<li>Giới hạn <code>LEN ≤ MAX</code>; timeout giữa byte để thoát khi gói bị cắt.</li>
+<li>Serialization: ghi từng trường bằng dịch bit (độc lập endianness và padding); không ép struct lên buffer.</li>
+</ul>
+<p><strong>Đóng khung nhị phân an toàn: COBS.</strong> Dữ liệu nhị phân có thể chứa mọi byte nên khó dùng một byte làm dấu kết thúc. COBS (Consistent Overhead Byte Stuffing) biến mọi <code>0x00</code> thành byte đếm khoảng cách, nên frame không chứa <code>0x00</code> và có thể dùng <code>0x00</code> làm dấu phân cách. Ví dụ (đã tính): <code>11 00 22</code> → <code>02 11 02 22</code> + <code>00</code>; <code>00</code> → <code>01 01</code>; <code>11 22 33</code> → <code>04 11 22 33</code>. Chi phí cố định: tối đa 1 byte thêm mỗi 254 byte. Ưu điểm: parser tự đồng bộ lại sau lỗi chỉ cần đợi <code>00</code> kế tiếp (không phải đoán <code>LEN</code>). Cấu trúc gói đầy đủ: <code>COBS( LEN | TYPE | payload | CRC16 ) 00</code>.</p>
+<p><strong>Parser nhiều lớp chống đầu vào xấu.</strong> Kiểm theo thứ tự: (1) <code>LEN ≤ MAX</code> <em>trước khi</em> cấp phát/ghi; (2) CRC; (3) <code>TYPE</code> có hợp lệ; (4) từng trường nằm trong miền hợp lệ (ví dụ góc ∈ [0, 360]); không bao giờ tin <code>LEN</code> để lấy bộ nhớ hoặc lặp. Cẩn thận hơn: <em>mọi</em> phép cộng chỉ số/độ dài đều kiểm tràn (<code>idx + len &gt; size</code>) theo dạng <code>len &gt; size − idx</code> để tránh tràn số khi <code>len</code> lớn.</p>
+<p><strong>Serializer độc lập endianness.</strong> <code>put_u16_le(buf, v)</code> viết <code>buf[0] = v &amp; 0xFF; buf[1] = v &gt;&gt; 8;</code> và <code>get_u16_le</code> đọc ngược; không <code>memcpy</code> struct vì padding và endianness khác nhau theo compiler/chip (Module 02). Test &quot;round-trip&quot; cho mọi kiểu, cả giá trị biên (<code>0</code>, <code>0xFFFF</code>, âm cho số có dấu).</p>
+<h2 id="4-deep-dive">4. Deep Dive</h2>
+<h3 id="41-memory-pool">4.1. Memory pool</h3>
+<pre><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">mem</span><span class="p">;</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">blk_size</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">free_head</span><span class="p">;</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">used</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">pool_t</span><span class="p">;</span>
+<span class="c1">// free-list lưu chỉ số khối kế ngay trong khối rảnh → O(1) alloc/free, không phân mảnh</span>
+</code></pre>
+<p>Kiểm tra: con trỏ <code>free</code> thuộc pool, căn khối, không double-free (đánh dấu hoặc quét free-list ở build debug).</p>
+<p><strong>Cấp phát pool bằng free-list, chi tiết.</strong> Khối rảnh lưu <em>chỉ số khối kế</em> ngay trong chính nó (nên không tốn bộ nhớ phụ), <code>free_head</code> là chỉ số đầu danh sách. <code>alloc</code>: lấy <code>free_head</code>, đặt <code>free_head = *(uint16_t*)block</code>, tăng <code>used</code>; <code>free</code>: ghi <code>free_head</code> vào khối, đặt <code>free_head = idx</code>, giảm <code>used</code>. Cả hai O(1) và không phân mảnh vì mọi khối cùng kích thước. Ví dụ <code>blk_size = 32</code>, <code>n = 64</code> → 2048 byte. Trong môi trường ISR + main cần critical section ngắn quanh alloc/free (Module 10). Kiểm <em>double-free</em> ở build debug: điền mẫu <code>0xDD</code> vào khối khi free và kiểm khi alloc/free; hoặc giữ bitmap trạng thái.</p>
+<h3 id="42-timersự-kiện-theo-thời-gian">4.2. Timer/sự kiện theo thời gian</h3>
+<p>Danh sách timer sắp xếp theo thời điểm hết hạn (heap/mảng có thứ tự); so sánh thời gian bằng <code>(int32_t)(a - b) &lt; 0</code> để chịu quay vòng bộ đếm.</p>
+<p><strong>Vì sao <code>(int32_t)(a − b) &lt; 0</code>.</strong> Bộ đếm 32 bit tràn sau ~49.7 ngày ở 1 kHz; nếu so sánh trực tiếp <code>a &lt; b</code>, ngay sau khi tràn mọi deadline &quot;trong tương lai&quot; bỗng trông như đã qua. Số học modulo: <code>d = a − b</code> (không dấu), <code>(int32_t)d &lt; 0</code> nghĩa là <code>a</code> đứng <em>trước</em> <code>b</code> trong vòng 2³¹ tick. Ví dụ <code>a = 0x10</code> (sau tràn), <code>b = 0xFFFFFFF0</code> (trước tràn): <code>a − b = 0x20 = 32 &gt; 0</code> nên <code>a</code> <em>sau</em> <code>b</code> đúng 32 tick, dù <code>a &lt; b</code> về số học thường. Giới hạn: khoảng cách giữa hai mốc phải &lt; 2³¹ tick; nếu cần dài hơn, dùng bộ đếm 64 bit.</p>
+<p><strong>Timer wheel hay heap.</strong> Với số timer nhỏ (≤ 16) danh sách thứ tự hoặc mảng quét đơn giản đủ và dễ chứng minh đúng. Heap nhị phân O(log n) cho thêm/xóa, lấy mốc sớm nhất O(1). Timer wheel (vòng các &quot;ngăn&quot;) cho thêm/hủy O(1) khi nhiều timer cùng độ phân giải: chọn theo số timer và yêu cầu hủy.</p>
+<h3 id="43-lock-free-và-đa-lõi-nâng-cao">4.3. Lock-free và đa lõi (nâng cao)</h3>
+<p>SPSC ring an toàn với 1 ISR + 1 main. MPSC/MPMC hoặc đa lõi cần <code>LDREX/STREX</code> hoặc mutex; trên M7/đa lõi phải xét cache và barrier (Module 18, 21).</p>
+<h3 id="44-đo-wcet">4.4. Đo WCET</h3>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">cyc</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CYCCNT</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">t0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cyc</span><span class="p">();</span><span class="w"> </span><span class="n">parser_feed</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">byte</span><span class="p">);</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cyc</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="p">;</span>
+<span class="c1">// lặp với dữ liệu xấu nhất (gói dài nhất, CRC cuối cùng); lấy max qua nhiều lần chạy, vô hiệu ngắt khi đo</span>
+</code></pre>
+<p>WCET đo được chỉ là cận dưới của WCET thật; cộng biên an toàn (ví dụ 20–50%) và xét ảnh hưởng của cache/wait state.</p>
+<p><strong>Cách đọc kết quả đo WCET.</strong> Ví dụ ghi bảng: <code>parser_feed</code> byte thường ≈ x chu kỳ; byte cuối (tính CRC + dispatch) ≈ y chu kỳ; kết quả <em>y</em> là WCET. Với 100 000 lần chạy lấy max; nhân thêm 30% biên. Tải của ISR: <code>WCET/chu kỳ</code> (ví dụ ISR 2 µs ở 10 kHz = 2%). Lưu ý flash wait state và ART: lần chạy đầu (cache lạnh) thường chậm hơn, nên đo cả lần đầu và lần lặp; tắt ngắt trong lúc đo, vì ngắt xen vào làm sai lệch.</p>
+<h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
+<p>Chạy parser/queue/pool trong firmware thật: UART DMA → ring → parser → event queue → dispatcher. Đo WCET từng khâu bằng DWT; xuất báo cáo qua UART.</p>
+<h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
+<p>CRC-16/MODBUS theo bảng (nhanh hơn bit-by-bit):</p>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">tbl</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">crc16_init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">256</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)</span><span class="n">i</span><span class="p">;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1u</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)((</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="mh">0xA001u</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="n">tbl</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="kt">uint16_t</span><span class="w"> </span><span class="nf">crc16_update</span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)((</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">tbl</span><span class="p">[(</span><span class="n">c</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFFu</span><span class="p">]);</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre>
+<p>Bảng 512 byte RAM/Flash đổi lấy tốc độ ~8×; trên MCU nhỏ cân nhắc bảng 16 phần tử (nibble) hoặc CRC phần cứng.</p>
+<h2 id="7-halll-comparison">7. HAL/LL Comparison</h2>
+<p><code>HAL_CRC_Calculate</code> dùng CRC unit phần cứng: so sánh kết quả với CRC-32 phần mềm (khác phản chiếu/XOR) và thời gian trên khối 1 KB.</p>
+<h2 id="8-laboratory-exercises">8. Laboratory Exercises</h2>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Nội dung</th>
+<th>Tiêu chí đạt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15.1</td>
+<td>UART packet parser trên MCU (DMA + IDLE)</td>
+<td>Test host + test target; fuzz 10⁶ byte</td>
+</tr>
+<tr>
+<td>15.2</td>
+<td>CAN message dispatcher (ID → handler, hash tĩnh)</td>
+<td>O(1) tra cứu; WCET ghi nhận</td>
+</tr>
+<tr>
+<td>15.3</td>
+<td>Memory/object pool</td>
+<td>Không rò sau 10⁷ chu kỳ alloc/free</td>
+</tr>
+<tr>
+<td>15.4</td>
+<td>Event queue (SPSC, zero-copy qua pool)</td>
+<td>Không mất sự kiện, đo độ trễ ISR→handler</td>
+</tr>
+<tr>
+<td>15.5</td>
+<td>Command parser (chuỗi lệnh dạng văn bản)</td>
+<td>Giới hạn độ dài, không tràn buffer</td>
+</tr>
+<tr>
+<td>15.6</td>
+<td>Binary protocol serializer/deserializer</td>
+<td>Round-trip test mọi kiểu dữ liệu, độc lập endianness</td>
+</tr>
+<tr>
+<td>15.7</td>
+<td>CRC-16/32 phần mềm và phần cứng</td>
+<td>Khớp test vector; bảng so sánh tốc độ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gợi ý thực hiện từng lab:</strong></p>
+<ul>
+<li><em>15.1:</em> tái dùng parser của <code>labs/module-02</code> (nếu có) trên host, sau đó chạy cùng test trên MCU; fuzz host bằng 10⁶ byte ngẫu nhiên và chuỗi có cấu trúc sai (LEN lớn, CRC sai, SOF giữa gói). Trên target ghi WCET từng giai đoạn.</li>
+<li><em>15.2:</em> thử hai cách: bảng băm và mảng trực tiếp <code>handler[2048]</code>; so sánh WCET (bằng DWT) và RAM; chọn bằng số liệu.</li>
+<li><em>15.3:</em> thử cố ý double-free và free con trỏ ngoài pool; kiểm cơ chế phát hiện; lặp 10⁷ chu kỳ alloc/free và kiểm <code>used == 0</code> cuối cùng.</li>
+<li><em>15.4:</em> đo độ trễ ISR → handler bằng GPIO/DWT (ghi dấu thời gian trong sự kiện).</li>
+<li><em>15.5:</em> chuỗi lệnh dạng <code>&quot;set kp 1.5\n&quot;</code>: tách token có giới hạn, không <code>strtok</code> (dùng trạng thái toàn cục, không reentrant), không <code>sscanf</code> với <code>%s</code> không giới hạn.</li>
+<li><em>15.6:</em> round-trip cho <code>u8/u16/u32/i16/float</code>; thêm test &quot;sai đầu vào&quot; (thiếu byte, LEN sai).</li>
+<li><em>15.7:</em> đối chiếu với <code>&quot;123456789&quot;</code> (bảng ở Mục 3.3); đo cả CRC bit-by-bit, bảng 256 (512 byte), bảng nibble (32 byte với 16 phần tử <code>uint16_t</code>), phần cứng; ghi tốc độ (chu kỳ/byte) và RAM.</li>
+</ul>
+<h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
+<ol>
+<li>Fuzz parser bằng <code>libFuzzer</code>/AFL trên host; sửa mọi crash.</li>
+<li>Thiết kế timer wheel hoặc heap timer chịu quay vòng 32 bit, chứng minh bằng test biên.</li>
+<li>So sánh CRC bit-by-bit, bảng 256, bảng nibble, phần cứng về RAM/Flash/chu kỳ và chọn cho ngân sách cho trước.</li>
+</ol>
+<h2 id="10-assessment">10. Assessment</h2>
+<table>
+<thead>
+<tr>
+<th>Mức</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Giải thích WCET, zero-copy, CRC, vì sao tránh malloc</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Tự viết các cấu trúc và CRC đúng test vector</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Tìm lỗi tràn/đồng bộ trong parser bằng fuzz và đo</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Thư viện có API, test, bảng WCET/RAM, tài liệu</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu qua module: L3.</p>
+<h3 id="câu-hỏi-tự-kiểm-tra">Câu hỏi tự kiểm tra</h3>
+<ol>
+<li><em>Ring buffer 256, <code>head = 300</code>, <code>tail = 100</code>: <code>count</code>, vị trí ghi tiếp theo?</em> <code>200</code>; <code>300 &amp; 255 = 44</code>.</li>
+<li><em>CRC-16/MODBUS của <code>&quot;123456789&quot;</code>?</em> <code>0x4B37</code>.</li>
+<li><em>Vì sao CRC unit của F4 không cho kết quả giống zlib?</em> Khác phản chiếu/XOR cuối và xử lý theo từ 32 bit.</li>
+<li><em>Mã hóa COBS của <code>11 00 22</code>?</em> <code>02 11 02 22</code>.</li>
+<li><em>Deadline <code>a = 5</code> (đã qua điểm tràn), <code>now = 0xFFFFFFFE</code>: tính <code>(int32_t)(now − a)</code> và kết luận?</em> <code>0xFFFFFFFE − 5 = 0xFFFFFFF9 = −7</code> &lt; 0 → <code>now</code> đứng trước deadline 7 tick, chưa tới hạn.</li>
+<li><em>Vì sao không dùng <code>strtok</code> trong firmware?</em> Có trạng thái tĩnh nên không reentrant; dùng parser tự viết có giới hạn.</li>
+</ol>
+
+</body>
+</html>
