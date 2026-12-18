@@ -18,7 +18,7 @@ NUCLEO-H755ZI-Q hoặc G474 (FDCAN); giả lập 16 joint bằng 1–2 board ch�
 - GPIO/relay/đèn qua service layer an toàn
 - Sensor acquisition và tổng hợp trạng thái
 - Watchdog supervisor, safe state, E-stop độc lập firmware
-- Firmware update qua CAN (Module 19)
+- Firmware update qua CAN (Module 19: CANopen SDO block, hoặc giao thức riêng của Module 20). Nếu chọn CANopen cho DCU ↔ joint (CiA 402), đọc Module 18A: ví dụ 8 trục ở 1 kHz với PDO 8 byte không vừa 1 Mbit/s (tải 182%), phải tính bus load trước
 
 ## 4. Kiến trúc gợi ý
 

@@ -1,15 +1,15 @@
 # Project 06 – Custom Bootloader
 
 > **Mức độ:** Advanced · **Giai đoạn:** B · **Track:** Core
-> **Module tiên quyết:** Module 19
+> **Module tiên quyết:** Module 19 (nhánh CANopen: thêm Module 18A)
 
 ## 1. Mục tiêu
 
-Tự phát triển hệ thống nạp firmware: bootloader, phân vùng, metadata, truyền UART/CAN, CRC, version, rollback, recovery.
+Tự phát triển hệ thống nạp firmware: bootloader, phân vùng, metadata, truyền UART và CANopen, CRC, version, rollback, recovery.
 
 ## 2. Phần cứng
 
-NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự động (power-fail test); CAN tùy chọn.
+NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự động (power-fail test); nhánh CANopen: transceiver CAN (SN65HVD230 hoặc TJA1051T/3) và USB–CAN hoặc board thứ hai.
 
 ## 3. Phạm vi
 
@@ -18,7 +18,8 @@ NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự 
 - Giao thức update UART (START/DATA/END, ACK/NAK, retry)
 - A/B + cờ NEW/TESTING/CONFIRMED + rollback
 - Recovery mode khi không có image hợp lệ
-- (Tùy chọn) CAN update, chữ ký ECDSA (Module 23)
+- Update qua CANopen: SDO server + block download, `0x1F50`/`0x1F51`, vào bootloader từ app (Module 19, Mục 3.7)
+- (Tùy chọn) chữ ký ECDSA (Module 23), update nhiều node
 
 ## 4. Kiến trúc gợi ý
 
@@ -32,6 +33,7 @@ NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự 
 3. M3: xác thực + từ chối ảnh xấu
 4. M4: A/B + rollback
 5. M5: power-fail test tự động
+6. M6: update qua CANopen (host sim trước, rồi phần cứng) và power-fail test lại trên kênh này
 
 ## 6. Tiêu chí nghiệm thu
 
@@ -39,6 +41,7 @@ NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự 
 - [ ] Image sai CRC/version thấp bị từ chối
 - [ ] App lỗi khởi động → quay về bản cũ
 - [ ] Chèn lỗi bit khi truyền vẫn update thành công nhờ retry
+- [ ] Qua CANopen: 64 KiB đúng CRC32 khi mất 5% đoạn; ảnh sai CRC-16/CRC32/product code bị từ chối bằng mã abort đúng; 50/50 power-fail
 
 ## 7. Rủi ro và lỗi thường gặp
 
@@ -48,7 +51,7 @@ NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự 
 
 ## 8. Sản phẩm bàn giao
 
-- Bootloader + app mẫu + `fwtool.py`
+- Bootloader + app mẫu + `fwtool.py` (lệnh UART và CANopen)
 - Tài liệu flash layout và giao thức
 - Báo cáo power-fail test
 

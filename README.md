@@ -2,7 +2,7 @@
 
 Chương trình đào tạo Embedded Systems chuyên sâu theo hướng **Understand the Fundamentals → Build from Scratch → Understand the Hardware → Engineer Real Systems**, dùng STM32 (NUCLEO-F446RE, NUCLEO-H755ZI-Q, tùy chọn NUCLEO-G474RE) làm phương tiện. Trọng tâm: điều khiển công nghiệp, truyền động/robotics và hệ thống nhúng cần độ tin cậy cao.
 
-Phiên bản **1.8** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
+Phiên bản **1.9** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
 
 ## Cách dùng repo
 
@@ -63,7 +63,8 @@ Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời
 | Module | Track | Thời lượng | Tiên quyết |
 |---|---|---|---|
 | [Module 18. High-Performance & Low-Power Embedded Systems](05-Advanced-Embedded/18-High-Performance-and-Low-Power.md) | Advanced | ~40 giờ | Module 07, 11A, 17 |
-| [Module 19. Bootloader & Firmware Update](05-Advanced-Embedded/19-Bootloader-and-Firmware-Update.md) | Core | ~45 giờ | Module 07, 13, 15 |
+| [Module 18A. CANopen cho hệ thống nhúng](05-Advanced-Embedded/18A-CANopen-for-Embedded.md) | Advanced | ~40 giờ | Module 13, 14, 15; học trước nhánh CANopen của Module 19 |
+| [Module 19. Bootloader & Firmware Update](05-Advanced-Embedded/19-Bootloader-and-Firmware-Update.md) (UART và CANopen) | Core | ~55 giờ | Module 07, 13, 15; nhánh CANopen cần Module 18A |
 | [Module 20. Embedded Communication Protocol Design](05-Advanced-Embedded/20-Communication-Protocol-Design.md) | Advanced | ~30 giờ | Module 13, 15 |
 | [Module 20A. Connected Embedded & IIoT](05-Advanced-Embedded/20A-Connected-Embedded-and-IIoT.md) | Elective | ~35 giờ | Module 13B, 17, 20 |
 | [Module 21. Multi-core & Advanced MCU Architecture](05-Advanced-Embedded/21-Multi-Core-STM32.md) | Elective | ~40 giờ | Module 17, 18 |
@@ -100,7 +101,7 @@ Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời
 | Giai đoạn | Module | Project | Khối lượng |
 |---|---|---|---|
 | A – Foundation & Peripheral | 00–13 (gồm 11A, 12A) | P01, P02 | ~640 giờ |
-| B – Firmware Engineering | 13B, 14, 15, 16, 17, 19, 22 | P03–P06 | ~530 giờ |
+| B – Firmware Engineering | 13B, 14, 15, 16, 17, 18A, 19, 22 | P03–P06 | ~580 giờ |
 | C – Advanced & Product | 18, 20, 23, 24; Elective: 20A, 21 | P09, P10; Elective: P07, P08 | ~560 giờ |
 
 Khoảng 28 tháng ở 15 giờ/tuần. Số giờ là ước tính; tiến độ do tiêu chí đạt quyết định.

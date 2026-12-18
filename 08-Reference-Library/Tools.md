@@ -20,5 +20,6 @@
 | KiCad, LTspice | Schematic/PCB, mô phỏng | 24, 04 |
 | Renode, QEMU | Mô phỏng (SIL) | 22 |
 | SEGGER SystemView, Tracealyzer | Trace RTOS | 17, 22 |
+| CANopenNode, CANopenEditor, `python-canopen`, `python-can` (bus `virtual`), SocketCAN `candump`/`cansend`, USB–CAN (PCAN, CANable) | Stack, OD/EDS, master PC, bắt khung | 18A, 19 |
 | Logic analyzer (Saleae/clone ≥ 24 MHz), oscilloscope ≥ 50–100 MHz | Đo | 03 trở đi |
 | Bench power supply có giới hạn dòng, vạn năng | Đo/ cấp nguồn | 03, 04, 24 |

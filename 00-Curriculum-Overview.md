@@ -49,7 +49,7 @@ Sau chương trình, người học có thể:
 | Level 2 – Computer & MCU Architecture | CPU, Memory, Bus, ARM Cortex-M, Registers, Linker, Startup | 05–08 |
 | Level 3 – MCU & Peripheral Engineering | GPIO, Clock, Interrupt, DMA cơ bản, Timer, ADC, DSP & Control, UART, RS-485, SPI, I2C, CAN, USB, Ethernet, Storage | 09–13B (gồm 11A, 12A) |
 | Level 4 – Firmware Architecture | Drivers, Middleware, State Machine, Software Architecture, Real-time Systems, FreeRTOS | 14–17 |
-| Level 5 – Advanced Embedded Systems | DMA hiệu năng cao & cache, Low-power, Bootloader, Protocol Design, Connected/IIoT, Multi-core | 18–21 (gồm 20A) |
+| Level 5 – Advanced Embedded Systems | DMA hiệu năng cao & cache, Low-power, CANopen, Bootloader (UART, CANopen), Protocol Design, Connected/IIoT, Multi-core | 18–21 (gồm 18A, 20A) |
 | Level 6 – Embedded Product Engineering | Debugging & Testing nâng cao, CI/CD, Reliability, Safety, Security, PCB, Production | 22–24 |
 
 Đây là thứ tự phụ thuộc kiến thức, không phải sáu khóa học tách biệt.
@@ -134,6 +134,7 @@ flowchart TD
     end
     subgraph P5["Phần V – Advanced"]
         M18["18 High-Performance và Low-Power"]
+        M18A["18A CANopen"]
         M19["19 Bootloader và Update"]
         M20["20 Protocol Design"]
         M20A["20A Connected và IIoT (Elective)"]
@@ -171,7 +172,11 @@ flowchart TD
     M16 --> M17
     M11A --> M18
     M17 --> M18
+    M13 --> M18A
+    M14 --> M18A
+    M15 --> M18A
     M07 --> M19
+    M18A -.->|nhánh CANopen| M19
     M13B --> M19
     M15 --> M19
     M13 --> M20
@@ -1411,7 +1416,7 @@ Phải hiểu Real-Time Systems trước khi học FreeRTOS.
 
 # PHẦN V – ADVANCED EMBEDDED SYSTEMS
 
-**Module 18–21, gồm 20A | Kỹ thuật nâng cao**
+**Module 18–21, gồm 18A và 20A | Kỹ thuật nâng cao**
 
 ## Module 18. High-Performance & Low-Power Embedded Systems
 
@@ -1477,16 +1482,44 @@ Phải hiểu Real-Time Systems trước khi học FreeRTOS.
 - Thiết bị đọc cảm biến mỗi 10 giây, ngủ ở Stop mode giữa hai lần đọc; tính tuổi thọ pin.
 - FreeRTOS tickless idle, so sánh dòng trung bình trước và sau.
 
+## Module 18A. CANopen cho hệ thống nhúng
+
+> **Track:** Advanced · **Thời lượng:** ~40 giờ · **Tiên quyết:** Module 13 (mục E), 14, 15
+>
+> **Mục tiêu:**
+> - Hiểu CANopen (CiA 301) so với CAN thô, J1939, ISO-TP; biết khi nào nên dùng.
+> - Đọc/viết object dictionary và EDS; mã hóa tay NMT, heartbeat, SDO, PDO, SYNC, EMCY.
+> - Thiết kế PDO, tính tải bus, tích hợp stack vào firmware STM32, xử lý lỗi mạng.
+>
+> **Deliverable & tiêu chí đạt:** một node CANopen (OD + EDS khớp nhau, heartbeat, SDO, PDO, EMCY) điều khiển được từ master Python; tải bus tính và đo khớp ±10%; mất master đưa đầu ra về trạng thái an toàn.
+
+Học ở giai đoạn B, **trước** nhánh CANopen của Module 19 (đặt cạnh Module 18 chỉ vì cùng thư mục Advanced).
+
+- CANopen so với CAN thô, J1939, ISO-TP.
+- Object dictionary, EDS/DCF, dải index.
+- COB-ID định sẵn, NMT, heartbeat, boot-up.
+- SDO: expedited, segmented, block; mã abort.
+- PDO: mapping, transmission type, inhibit time, event timer; SYNC.
+- EMCY, error register, bus-off.
+- LSS (nhận biết), device profile CiA 401/402, CANopen FD [Awareness].
+- Tích hợp stack (CANopenNode), tick, khóa OD, RTOS.
+
+### Lab
+
+- Giải mã tay log `candump`; OD + EDS; node có heartbeat và SDO.
+- 2 TPDO + 2 RPDO, tính và đo tải bus.
+- Heartbeat consumer + trạng thái an toàn; EMCY và phục hồi bus-off; lưu tham số chịu mất nguồn.
+
 ## Module 19. Bootloader & Firmware Update
 
-> **Track:** Core · **Thời lượng:** ~45 giờ · **Tiên quyết:** Module 07, 13, 15
+> **Track:** Core · **Thời lượng:** ~55 giờ (UART ~45 + nhánh CANopen ~10) · **Tiên quyết:** Module 07, 13, 15; nhánh CANopen cần Module 18A
 >
 > **Mục tiêu:**
 > - Thiết kế flash layout và firmware header.
 > - Nhảy từ bootloader sang application đúng cách: VTOR, MSP, tắt ngắt và peripheral.
 > - Thiết kế quy trình update fail-safe có rollback.
 >
-> **Deliverable & tiêu chí đạt:** bootloader update qua UART; rút nguồn ngẫu nhiên 50 lần trong lúc update, thiết bị luôn boot được vào một image hợp lệ.
+> **Deliverable & tiêu chí đạt:** bootloader update qua UART và qua CANopen (SDO block, `0x1F50`/`0x1F51`); rút nguồn ngẫu nhiên 50 lần trong lúc update, thiết bị luôn boot được vào một image hợp lệ; tải 64 KiB qua SDO block vẫn đúng khi mất 5% đoạn.
 
 - MCU Boot Process.
 - Boot ROM và ST system bootloader (AN2606).
@@ -1510,7 +1543,7 @@ Phải hiểu Real-Time Systems trước khi học FreeRTOS.
 ### Communication Bootloader
 
 - UART Bootloader.
-- CAN Bootloader.
+- CANopen Bootloader: SDO block download, đối tượng chương trình CiA 302-3 (`0x1F50`–`0x1F57`), vào bootloader từ app.
 - USB Bootloader.
 - Ethernet Bootloader.
 
@@ -1538,7 +1571,7 @@ STM32 Flash
 └── Configuration / Calibration
 ```
 
-Có thể update firmware qua UART hoặc CAN, xác thực image, kiểm tra CRC và phục hồi khi update thất bại.
+Có thể update firmware qua UART và CANopen, xác thực image, kiểm tra CRC và phục hồi khi update thất bại.
 
 ## Module 20. Embedded Communication Protocol Design
 
@@ -2012,17 +2045,17 @@ Phải có phân tích task priority, stack, deadline và khả năng phục h�
 - Bootloader.
 - Application partition.
 - Firmware metadata.
-- UART/CAN firmware transfer.
+- UART/CANopen firmware transfer.
 - CRC verification.
 - Version management.
 - Rollback.
 - Recovery mode.
 
-**Tiên quyết:** Module 19 · **Giai đoạn:** B · **Track:** Core
+**Tiên quyết:** Module 19 (nhánh CANopen cần thêm Module 18A) · **Giai đoạn:** B · **Track:** Core
 
 **Tiêu chí nghiệm thu:**
 
-- Update firmware qua UART hoặc CAN.
+- Update firmware qua UART và qua CANopen (SDO block).
 - Rút nguồn ngẫu nhiên 50 lần trong lúc update, thiết bị luôn boot được vào một image hợp lệ.
 - Image sai CRC hoặc có version cũ hơn bị từ chối.
 
@@ -2090,7 +2123,7 @@ Phải có phân tích task priority, stack, deadline và khả năng phục h�
 - Có tính toán bus load CAN-FD và số đo thực tế, còn dư tối thiểu 30%.
 - Mất kết nối với một joint được phát hiện trong thời gian xác định.
 - Emergency stop cắt năng lượng ngay cả khi MCU bị treo.
-- Firmware update qua CAN cho DCU.
+- Firmware update qua CAN cho DCU (CANopen SDO block như Module 19, hoặc giao thức riêng của Module 20).
 
 ## Project 10 – Complete Embedded Product
 
@@ -2347,7 +2380,7 @@ Tên tài liệu có thể thay đổi giữa các phiên bản; tra theo mã AN
 
 ## 1. Khối lượng
 
-Tổng khối lượng ước tính: khoảng **1.150 giờ cho module và 600 giờ cho project, tổng cộng khoảng 1.750 giờ**. Ước tính dành cho người đã biết lập trình cơ bản; người chưa có nền điện tử nên cộng thêm 20–30% cho Phần I.
+Tổng khối lượng ước tính: khoảng **1.200 giờ cho module và 600 giờ cho project, tổng cộng khoảng 1.800 giờ**. Ước tính dành cho người đã biết lập trình cơ bản; người chưa có nền điện tử nên cộng thêm 20–30% cho Phần I.
 
 | Nhịp học | Thời gian ước tính |
 |---|---|
@@ -2362,7 +2395,7 @@ Bỏ phần Elective (Module 20A, 21, Project 07, 08) giúp rút ngắn khoảng
 | Giai đoạn | Module | Project | Khối lượng |
 |---|---|---|---|
 | A – Foundation & Peripheral | 00–13 (gồm 11A, 12A) | P01, P02 | ~640 giờ |
-| B – Firmware Engineering | 13B, 14, 15, 16, 17, 19, 22 | P03, P04, P05, P06 | ~530 giờ |
+| B – Firmware Engineering | 13B, 14, 15, 16, 17, 18A, 19, 22 | P03, P04, P05, P06 | ~580 giờ |
 | C – Advanced & Product | 18, 20, 23, 24; Elective: 20A, 21 | P09, P10; Elective: P07, P08 | ~560 giờ |
 
 ## 3. Lịch tham khảo (15 giờ/tuần)
@@ -2376,7 +2409,7 @@ Bỏ phần Elective (Module 20A, 21, Project 07, 08) giúp rút ngắn khoảng
 | 9–11 | 12, 12A, 13 (15 song song) | P01, P02 | ADC, DSP & control, giao tiếp |
 | 12–14 | 14, 13B, 15, 16 | P03 | Kiến trúc firmware, real-time |
 | 15–17 | 17, 22 | P04, P05 | FreeRTOS, debug/test nâng cao, CI |
-| 18–19 | 19 | P06; bắt đầu schematic Module 24 | Bootloader |
+| 18–19 | 18A, 19 | P06; bắt đầu schematic Module 24 | CANopen, bootloader (UART và CANopen) |
 | 20–22 | 18, 20, 23 (Elective: 20A, 21) | Elective: P07, P08 | Hiệu năng, low-power, protocol, safety, security |
 | 23–28 | 24 | P09, P10 | Board, sản xuất, graduation |
 
@@ -2506,6 +2539,7 @@ Embedded-Systems-Master-Curriculum/
 │
 ├── 05-Advanced-Embedded/
 │   ├── 18-High-Performance-and-Low-Power.md
+│   ├── 18A-CANopen-for-Embedded.md
 │   ├── 19-Bootloader-and-Firmware-Update.md
 │   ├── 20-Communication-Protocol-Design.md
 │   ├── 20A-Connected-Embedded-and-IIoT.md
@@ -2539,7 +2573,7 @@ Embedded-Systems-Master-Curriculum/
 ├── labs/          # hướng dẫn lab, mã nền, lời giải (module-XX/)
 ├── starter/       # toolchain file, project unit test mẫu
 ├── templates/     # mẫu module và báo cáo lab
-└── tools/         # env.ps1, check_labs.py, size_check.py (CI), ab_update_sim.py (Module 19)
+└── tools/         # env.ps1, check_labs.py, size_check.py (CI), ab_update_sim.py, canopen_sdo_sim.py (Module 19)
 ```
 
 ## 3. Template chuẩn cho mỗi module

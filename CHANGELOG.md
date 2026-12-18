@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 1.9 — 2026-12-18
+- Thêm Module 18A *CANopen cho hệ thống nhúng* (Advanced, ~40 giờ): OD/EDS, NMT, heartbeat, SDO (expedited/segmented/block), PDO và tải bus, SYNC/EMCY, LSS, tích hợp stack (CANopenNode), xử lý lỗi mạng; 8 lab. Đoạn SDO server C đã biên dịch `-Werror` và chạy `assert` trên PC; chưa chạy trên board.
+- Module 19 (~45 → ~55 giờ): thêm nhánh bootloader qua CANopen (Mục 3.7: CiA 302-3 `0x1F50`–`0x1F57`, trình tự update, khung thực tế, thời gian, RAM, `blksize` so với mất đoạn, update nhiều node, bảo mật); lab 19.8 đổi thành SDO server host, thêm 19.9 và 19.10; tiêu chí đạt cho nhánh CANopen. Phần UART giữ nguyên.
+- Thêm `tools/canopen_sdo_sim.py` (SDO expedited/segmented/block, CRC-16, mất đoạn; test và bảng thời gian): 64 KiB ở 500 kbit/s mất 4.16 s (segmented) và 2.10 s (block); block 127 đoạn mất 14.0 s ở 5% rơi đoạn, còn 3.3 s với `blksize` 16. Thêm vào `check_labs.py`.
+- Project 06 và 09, Overview, Dependency Map, README, Standards, Tools: cập nhật theo.
+- Lưu ý: các đối tượng `0x1F50`–`0x1F57` kiểm theo cài đặt tham khảo (Zephyr) và tài liệu hãng, chưa đối chiếu với văn bản CiA 302-3; cần kiểm lại giá trị bit của `0x1F57` khi có tài liệu.
+
 ## 1.8 — 2026-12-16
 - Tách Module 13 (~140 giờ) thành Module 13 *Serial & Industrial Fieldbus* (~80 giờ, giai đoạn A) và Module 13B *Connectivity & Storage* (~60 giờ, đầu giai đoạn B). Lab 13.8–13.11 đổi thành 13B.1–13B.4; file Module 13 đổi tên.
 - Thêm Module 20A *Connected Embedded & IIoT* (Elective, ~35 giờ): MQTT, TLS, BLE, store-and-forward; code ví dụ test trên PC, phần mạng chưa chạy trên board.

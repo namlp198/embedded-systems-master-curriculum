@@ -15,5 +15,7 @@ Không cần học thuộc. Mục tiêu: hiểu chúng giải quyết vấn đ�
 | MISRA C:2012/2023 | Quy tắc C an toàn | Module 02 |
 | SEI CERT C | Quy tắc lập trình C an toàn | Module 02 |
 | ISO 15765-2 (ISO-TP) | Vận chuyển trên CAN | Module 20 |
+| CiA 301 (CANopen application layer), CiA 302-3 (thiết bị lập trình được), CiA 305 (LSS), CiA 401/402 (profile I/O, driver) | Lớp ứng dụng CANopen và update firmware qua OD | Module 18A, 19, Project 09 |
+| CiA 1301 (CANopen FD), CiA 304 / EN 50325-5 (CANopen Safety) | CANopen trên CAN FD; chức năng an toàn | Module 18A [Awareness] |
 
 Lưu ý: tiêu chuẩn là tài liệu có bản quyền; đọc bản chính thức (hoặc tài liệu hướng dẫn của tổ chức chứng nhận) khi làm sản phẩm cần chứng nhận.

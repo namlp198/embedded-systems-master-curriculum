@@ -35,6 +35,7 @@ flowchart TD
     end
     subgraph P5["Phần V – Advanced"]
         M18["18 High-Performance và Low-Power"]
+        M18A["18A CANopen"]
         M19["19 Bootloader và Update"]
         M20["20 Protocol Design"]
         M20A["20A Connected và IIoT (Elective)"]
@@ -72,7 +73,11 @@ flowchart TD
     M16 --> M17
     M11A --> M18
     M17 --> M18
+    M13 --> M18A
+    M14 --> M18A
+    M15 --> M18A
     M07 --> M19
+    M18A -.->|nhánh CANopen| M19
     M13B --> M19
     M15 --> M19
     M13 --> M20
@@ -89,7 +94,7 @@ flowchart TD
     M23 --> M24
 ```
 
-**Đường găng (critical path):** 00 → 02 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 11A → 13 → 14 → 16 → 17 → 22 → 23 → 24. Chậm ở bất kỳ module nào trên đường này sẽ làm chậm toàn bộ chương trình. Module 15 nên học song song với Module 13–14.
+**Đường găng (critical path):** 00 → 02 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 11A → 13 → 14 → 16 → 17 → 22 → 23 → 24. Chậm ở bất kỳ module nào trên đường này sẽ làm chậm toàn bộ chương trình. Module 15 nên học song song với Module 13–14. Module 18A (CANopen) nằm ở thư mục Advanced nhưng học ở giai đoạn B, sau 14 và trước nhánh CANopen của Module 19; mũi tên nét đứt 18A → 19 nghĩa là phần UART của 19 học được không cần 18A.
 
 **Ánh xạ project – module tiên quyết:**
 
@@ -100,7 +105,7 @@ flowchart TD
 | P03 – Communication Gateway | 13 (A, B, E), 13B.B, 14, 15 | B | Core |
 | P04 – BLDC Motor Control Interface | 11, 12A, 13.E, 14 | B | Core |
 | P05 – FreeRTOS Industrial Controller | 17 | B | Core |
-| P06 – Custom Bootloader | 19 | B | Core |
+| P06 – Custom Bootloader | 19 (nhánh CANopen: thêm 18A) | B | Core |
 | P07 – STM32H7 Data Acquisition | 18 | C | Elective |
 | P08 – Dual-core STM32H755 | 21 | C | Elective |
 | P09 – Industrial Robot DCU | 17, 20, 23 | C | Advanced |

@@ -71,6 +71,9 @@ step("m04-python-specs", [],
      *[[sys.executable, M04 / "spec" / "python" / f"test_{n}.py"] for n in ("sensors", "adc_analysis")],
      env={"M04_TOOLS_DIR": str(M04 / "reference" / "tools")})
 
+step("canopen-sdo-sim", [],
+     [sys.executable, ROOT / "tools" / "canopen_sdo_sim.py"])
+
 print("\nKet qua:")
 for status, name in results:
     print(f"  {status}  {name}")
