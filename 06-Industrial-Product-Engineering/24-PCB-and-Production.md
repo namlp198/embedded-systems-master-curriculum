@@ -137,7 +137,7 @@ Dùng bản ổn định hiện hành của công cụ EDA và ghi phiên bản 
 
 Cấu hình board mục tiêu: **STM32G474** (FDCAN, ADC mạnh, giá tốt) hoặc **STM32F446** nếu muốn tái dùng firmware; ghi quyết định vào ADR. Ethernet chỉ khi chọn MCU hỗ trợ (H7/F4x7).
 
-BSP cho board mới: pin map, clock (HSE theo thạch anh trên board), khởi tạo safe state sớm (GPIO ngõ ra về mặc định **trước** mọi thứ khác), cờ lỗi phần cứng.
+BSP cho board mới (danh sách việc đầy đủ ở Module 14, Mục 3.6): pin map, clock (HSE theo thạch anh trên board), khởi tạo safe state sớm (GPIO ngõ ra về mặc định **trước** mọi thứ khác), cờ lỗi phần cứng.
 
 ## 6. Register-level Implementation
 

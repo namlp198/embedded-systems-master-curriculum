@@ -2,7 +2,7 @@
 
 Chương trình đào tạo Embedded Systems chuyên sâu theo hướng **Understand the Fundamentals → Build from Scratch → Understand the Hardware → Engineer Real Systems**, dùng STM32 (NUCLEO-F446RE, NUCLEO-H755ZI-Q, tùy chọn NUCLEO-G474RE) làm phương tiện. Trọng tâm: điều khiển công nghiệp, truyền động/robotics và hệ thống nhúng cần độ tin cậy cao.
 
-Phiên bản **1.9** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
+Phiên bản **1.10** ([nhật ký thay đổi](CHANGELOG.md)). Tổng quan và triết lý: [00-Curriculum-Overview.md](00-Curriculum-Overview.md). Thứ tự học: [00-Dependency-Map.md](00-Dependency-Map.md).
 
 ## Cách dùng repo
 
@@ -53,7 +53,7 @@ Thư mục [`labs/`](labs/README.md) có hướng dẫn lab, mã nền và lời
 
 | Module | Track | Thời lượng | Tiên quyết |
 |---|---|---|---|
-| [Module 14. Firmware Architecture](04-Firmware-Engineering/14-Firmware-Architecture.md) | Core | ~40 giờ | Module 13 |
+| [Module 14. Firmware Architecture](04-Firmware-Engineering/14-Firmware-Architecture.md) | Core | ~43 giờ | Module 13 |
 | [Module 15. Data Structures & Algorithms for Embedded](04-Firmware-Engineering/15-Data-Structures-and-Algorithms.md) | Core | ~30 giờ | Module 02; học song song Module 13–14 |
 | [Module 16. Real-Time Systems Fundamentals](04-Firmware-Engineering/16-Real-Time-Systems.md) | Core | ~35 giờ | Module 10, 14 |
 | [Module 17. FreeRTOS & RTOS Engineering](04-Firmware-Engineering/17-FreeRTOS.md) | Core | ~60 giờ | Module 16 |

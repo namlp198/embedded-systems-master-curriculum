@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 1.10 — 2026-12-18
+- Module 14 (~40 → ~43 giờ): thêm Mục 3.6 *Board Support Package*: BSP gồm gì và không gồm gì, giao diện `board.h`, bảng chân `const`, thứ tự `board_init()` và trạng thái an toàn, test host cho bảng chân (đã biên dịch và chạy), danh sách việc đưa board mới lên, so sánh BSP của STM32Cube, Zephyr và Linux nhúng. Lab 14.7, thử thách 4, câu hỏi tự kiểm 7–9.
+- Module 09 và 24, Overview, README: liên kết và cập nhật theo.
+- Lưu ý: chưa chạy `board_init()` thật trên board; ví dụ chỉ kiểm trên host.
+
 ## 1.9 — 2026-12-18
 - Thêm Module 18A *CANopen cho hệ thống nhúng* (Advanced, ~40 giờ): OD/EDS, NMT, heartbeat, SDO (expedited/segmented/block), PDO và tải bus, SYNC/EMCY, LSS, tích hợp stack (CANopenNode), xử lý lỗi mạng; 8 lab. Đoạn SDO server C đã biên dịch `-Werror` và chạy `assert` trên PC; chưa chạy trên board.
 - Module 19 (~45 → ~55 giờ): thêm nhánh bootloader qua CANopen (Mục 3.7: CiA 302-3 `0x1F50`–`0x1F57`, trình tự update, khung thực tế, thời gian, RAM, `blksize` so với mất đoạn, update nhiều node, bảo mật); lab 19.8 đổi thành SDO server host, thêm 19.9 và 19.10; tiêu chí đạt cho nhánh CANopen. Phần UART giữ nguyên.

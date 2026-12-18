@@ -130,7 +130,7 @@ bool gpio_read(gpio_pin_t p);
 void gpio_toggle(gpio_pin_t p);
 ```
 
-BSP map (`board_f446.h`): `#define LED_LD2 ((gpio_pin_t){GPIOA, 5})`, `#define BTN_B1 ((gpio_pin_t){GPIOC, 13})`. Application chỉ biết `LED_LD2`.
+BSP map (`board_f446.h`): `#define LED_LD2 ((gpio_pin_t){GPIOA, 5})`, `#define BTN_B1 ((gpio_pin_t){GPIOC, 13})`. Application chỉ biết `LED_LD2`. BSP là gì, gồm gì và test thế nào: Module 14, Mục 3.6.
 
 ## 6. Register-level Implementation
 

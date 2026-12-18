@@ -284,7 +284,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <p>Dùng bản ổn định hiện hành của công cụ EDA và ghi phiên bản đã dùng vào hồ sơ.</p>
 <h2 id="5-stm32-implementation">5. STM32 Implementation</h2>
 <p>Cấu hình board mục tiêu: <strong>STM32G474</strong> (FDCAN, ADC mạnh, giá tốt) hoặc <strong>STM32F446</strong> nếu muốn tái dùng firmware; ghi quyết định vào ADR. Ethernet chỉ khi chọn MCU hỗ trợ (H7/F4x7).</p>
-<p>BSP cho board mới: pin map, clock (HSE theo thạch anh trên board), khởi tạo safe state sớm (GPIO ngõ ra về mặc định <strong>trước</strong> mọi thứ khác), cờ lỗi phần cứng.</p>
+<p>BSP cho board mới (danh sách việc đầy đủ ở Module 14, Mục 3.6): pin map, clock (HSE theo thạch anh trên board), khởi tạo safe state sớm (GPIO ngõ ra về mặc định <strong>trước</strong> mọi thứ khác), cờ lỗi phần cứng.</p>
 <h2 id="6-register-level-implementation">6. Register-level Implementation</h2>
 <p>Khởi tạo safe state sớm trong <code>Reset_Handler</code>/đầu <code>main</code>:</p>
 <pre><code><span class="kt">void</span><span class="w"> </span><span class="nf">board_safe_init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>

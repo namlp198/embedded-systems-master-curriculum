@@ -1,6 +1,6 @@
 # Module 14. Firmware Architecture
 
-> **Track:** Core · **Thời lượng:** ~40 giờ · **Tiên quyết:** Module 13
+> **Track:** Core · **Thời lượng:** ~43 giờ · **Tiên quyết:** Module 13
 
 ## 0. Module Info
 
@@ -8,6 +8,7 @@
 
 **Tiêu chí đạt:**
 - Cùng một Application (và Middleware) chạy trên hai board; chỉ BSP và Driver khác nhau.
+- BSP có giao diện `board.h` riêng, mọi chân/clock/thiết bị trên board đi qua đó, và có test host kiểm bảng chân (Mục 3.6, Lab 14.7).
 - Script kiểm tra: tầng Application/Middleware **không** `#include` header HAL/CMSIS device/register.
 - Tài liệu: requirement đo được, block diagram, interface của từng tầng, quyền sở hữu tài nguyên.
 
@@ -15,9 +16,10 @@
 
 1. Chọn kiến trúc: super loop, event-driven, interrupt-driven, layered.
 2. Thiết kế tầng BSP / Driver / Middleware / Application với phụ thuộc một chiều.
-3. Áp dụng state machine, observer, command, producer-consumer, event dispatcher.
-4. Viết requirement, architecture document, ICD; dùng Doxygen và code review.
-5. Làm cho firmware test được trên host.
+3. Định nghĩa BSP (Board Support Package): gồm gì, không gồm gì, và đưa một board mới lên theo quy trình có kiểm tra.
+4. Áp dụng state machine, observer, command, producer-consumer, event dispatcher.
+5. Viết requirement, architecture document, ICD; dùng Doxygen và code review.
+6. Làm cho firmware test được trên host.
 
 ## 2. Prerequisites
 
@@ -128,6 +130,85 @@ Test host: duyệt mọi cặp (trạng thái, sự kiện) và so với bảng 
 
 **Hàng đợi sự kiện tối thiểu (event-driven).** ISR gọi `evt_post(EV_BTN)` (ghi vào ring buffer SPSC, không chặn), vòng chính `while(1){ evt_t e; while (evt_get(&e)) dispatch(e); __WFI(); }`. Hàng đợi đầy → *đếm số sự kiện bị mất*, không âm thầm bỏ (và đừng tăng bộ đệm mà không biết nguyên nhân). Dùng `WFI` để ngủ khi hết việc (Module 05). Khi chuyển sang RTOS (Thử thách 1), `evt_post` đổi thành `xQueueSendFromISR`, Application không đổi.
 
+### 3.6. Board Support Package (BSP)
+
+**BSP là gì.** BSP (Board Support Package) là phần firmware *chỉ phụ thuộc vào bảng mạch*: những gì thay đổi khi bạn đổi board mà vẫn dùng cùng một chip, hoặc cùng ứng dụng trên chip khác. Nó trả lời câu hỏi "board này nối gì vào đâu và phải đưa nó về trạng thái an toàn thế nào lúc khởi động", còn *cách điều khiển ngoại vi* thì thuộc về driver.
+
+| Thuộc BSP | Không thuộc BSP |
+|---|---|
+| Bảng ánh xạ chân: `LED_LD2` là PA5, `BTN_B1` là PC13, UART2 TX/RX ở PA2/PA3 | Cấu hình thanh ghi UART, tính baud (driver) |
+| Nguồn xung nhịp theo phần cứng: thạch anh/ngoại bộ bao nhiêu MHz, có HSE hay không, mục tiêu SYSCLK | Thuật toán lọc, giao thức, state machine (Middleware/Application) |
+| Thiết bị gắn trên board: cảm biến ở bus nào, địa chỉ I²C, chân chọn chip, chân enable nguồn | Logic đọc cảm biến và đổi đơn vị (driver thiết bị hoặc Middleware) |
+| Mức logic và trạng thái an toàn của chân ngõ ra lúc reset (cầu H tắt, DE của RS-485 không phát) | Quyết định khi nào bật/tắt tải trong lúc chạy (Application) |
+| Thứ tự khởi tạo cấp board: clock → chân → ngoại vi cần sớm | Khởi tạo từng ngoại vi theo yêu cầu ứng dụng |
+| Đặc tính phần cứng dạng hằng: dải ADC, hệ số chia điện áp, điện trở shunt | Hiệu chuẩn lúc chạy (lưu trong flash) |
+
+Ranh giới dễ nhầm: **HAL/LL** là thư viện điều khiển *chip* (cùng chip dùng cho mọi board), còn **BSP** biết *board*. Một board tùy biến dùng STM32F446 và một NUCLEO-F446RE dùng chung driver F446 nhưng khác BSP. Ngược lại hai board dùng chip khác dòng có thể giữ nguyên Application nếu BSP và driver cùng thỏa giao diện.
+
+**Giao diện BSP.** Application và Driver chỉ `#include "board.h"`; không bao giờ viết `GPIOA` hay `5` cho một chân có tên chức năng.
+
+```c
+/* bsp/include/board.h */
+typedef struct { uint8_t port; uint8_t pin; } pin_t;           /* port: 0 = A, 1 = B, ... */
+typedef struct { const char *name; pin_t pin; uint8_t safe_level; } board_out_t;
+
+extern const board_out_t BOARD_OUTPUTS[];                      /* mọi ngõ ra có trạng thái an toàn */
+extern const size_t      BOARD_OUTPUTS_N;
+
+void     board_init(void);            /* clock, chân, trạng thái an toàn; gọi đầu main() */
+uint32_t board_sysclk_hz(void);       /* để driver tính baud/timer, không hard-code */
+pin_t    board_pin_led(void);         /* hoặc macro LED_LD2 trong board_<tên>.h */
+```
+
+```c
+/* bsp/f446/board_f446.c: mỗi board một file; CMake chọn theo BOARD */
+const board_out_t BOARD_OUTPUTS[] = {
+    { "LED_LD2",  {0, 5}, 0 },   /* PA5, tắt LED */
+    { "RS485_DE", {1, 1}, 0 },   /* PB1, không phát */
+    { "PWM_EN",   {2, 8}, 0 },   /* PC8, tắt cầu H */
+};
+const size_t BOARD_OUTPUTS_N = sizeof BOARD_OUTPUTS / sizeof BOARD_OUTPUTS[0];
+```
+
+Hai điều làm BSP hữu ích hơn một đống `#define`: (1) mọi thứ nằm trong **bảng `const`** nên compiler kiểm được kiểu và test host đọc được; (2) giao diện nhỏ, nên thêm board mới là thêm *một thư mục*, không sửa tầng trên.
+
+**Thứ tự `board_init()`.** (1) Đưa các ngõ ra nguy hiểm về trạng thái an toàn *trước hết* (bật clock GPIO, ghi mức an toàn rồi mới đặt chế độ output, để chân không giật trong lúc khởi tạo). (2) Cấu hình clock (HSE/PLL, wait state của flash, kiểm tra clock đã ổn định, có đường lùi về HSI nếu HSE hỏng). (3) Cấu hình chân còn lại (AF, pull). (4) Bật các ngoại vi cấp board cần sớm (nguồn cảm biến, watchdog nếu chính sách yêu cầu). Ngoại vi theo ứng dụng do ứng dụng gọi `uart_init()`, `adc_init()`... sau đó. Lỗi hay gặp: đặt chân PWM là output rồi mới ghi mức an toàn, tạo xung ngắn trên cầu H lúc reset.
+
+**Test BSP trên host.** Bảng chân là dữ liệu nên test được mà không cần board: không có hai ngõ ra trùng chân; mọi ngõ ra có mức an toàn; không có chân trùng với thiết bị debug (SWDIO/SWCLK). Ví dụ (đã biên dịch và chạy với `gcc -std=c11 -Wall -Wextra -Werror`):
+
+```c
+static int board_pins_unique(void)
+{
+    for (size_t i = 0; i < BOARD_OUTPUTS_N; i++)
+        for (size_t j = i + 1; j < BOARD_OUTPUTS_N; j++)
+            if (BOARD_OUTPUTS[i].pin.port == BOARD_OUTPUTS[j].pin.port &&
+                BOARD_OUTPUTS[i].pin.pin  == BOARD_OUTPUTS[j].pin.pin) return 0;
+    return 1;
+}
+/* test: assert(board_pins_unique()); chạy trong CI cho mọi BOARD */
+```
+
+**Đưa một board mới lên, danh sách việc.**
+
+1. Sơ đồ nguyên lý → bảng chân (tên chức năng, chân, AF, mức active, mức an toàn). Đây là *tài liệu nguồn*; bảng trong code phải khớp.
+2. Clock: loại và tần số thạch anh (hoặc xung từ ST-LINK trên NUCLEO), điện áp cấp quyết định wait state flash và tần số tối đa.
+3. Linker script nếu bộ nhớ khác (kích thước flash/RAM, vùng bootloader, Module 07 và 19).
+4. `board_init()` theo thứ tự trên, kiểm bằng oscilloscope/analyzer rằng ngõ ra không giật lúc reset.
+5. Chạy *blinky* và một ngoại vi mỗi loại (UART echo, ADC đọc điện áp biết trước, CAN loopback) trước khi chạy Application.
+6. Test host cho bảng chân; thêm board vào CI với `-DBOARD=<tên>`.
+7. Ghi quyết định khác biệt (ví dụ HSE bypass thay vì thạch anh) vào ADR.
+
+**BSP của hãng, của RTOS và của Linux là gì.** Cùng một chữ nhưng không cùng một thứ, nên đọc tài liệu cần biết đang nói về cái nào.
+
+| Ngữ cảnh | "BSP" là | Ghi chú |
+|---|---|---|
+| Chương trình này (bare-metal/FreeRTOS) | Thư mục `BSP/<board>` tự viết: bảng chân, clock, `board_init()` | Nhỏ, đọc hết được |
+| STM32Cube | `Drivers/BSP/STM32F4xx_Nucleo/stm32f4xx_nucleo.c` và các BSP linh kiện (LED, nút, LCD...) của ST | Tiện để chạy nhanh; kiểm tra phiên bản và giấy phép trước khi đưa vào sản phẩm |
+| Zephyr | Thư mục `boards/` với mô tả phần cứng (devicetree `.dts`) và cấu hình mặc định (Kconfig) | Phần cứng nằm ngoài code driver (Mục 4.6) |
+| Linux nhúng (Yocto, Buildroot) | Tập hợp bootloader, kernel, device tree, driver cho một board | Lớn hơn nhiều; nằm ngoài chương trình này |
+
+**Cạm bẫy.** (a) *BSP phình thành "board.c thần thánh"* chứa cả logic điều khiển: BSP chỉ có dữ liệu và khởi tạo; logic đi lên Application. (b) *`#ifdef BOARD_X` trong Driver* thay vì khai báo khác biệt trong BSP. (c) *Tên chân không nhất quán* giữa hai board (`LED_LD2` ở một board, `LED_STATUS` ở board kia): đặt tên theo **chức năng**, không theo nhãn trên PCB. (d) *Quên đưa chân về an toàn* vì giả định "reset đã làm", trong khi chân thả nổi có thể bật tải. (e) *Sửa file CubeMX sinh ra rồi sinh lại*, mất thay đổi: giữ phần tự viết ngoài các vùng `USER CODE`.
+
 ## 4. Deep Dive
 
 ### 4.1. Cấu trúc thư mục
@@ -146,7 +227,7 @@ Mỗi driver có `include/` (API công khai) và `src/<chip>/` (implementation),
 
 ### 4.2. Portability thực tế
 
-Driver F4 → H7: khác IP (DMA/DMAMUX, I2C, CAN→FDCAN, cache). **Interface giữ nguyên, implementation viết lại.** Đó là mục đích của tầng driver; BSP chỉ chứa pin map và init clock.
+Driver F4 → H7: khác IP (DMA/DMAMUX, I2C, CAN→FDCAN, cache). **Interface giữ nguyên, implementation viết lại.** Đó là mục đích của tầng driver; BSP chỉ chứa pin map, clock và khởi tạo cấp board (Mục 3.6).
 
 ### 4.3. Cấu hình và build
 
@@ -222,6 +303,7 @@ for d in ("Application", "Middleware"):
 | 14.4 | Port Driver UART/GPIO/ADC từ F446 sang H755 | Application không đổi dòng nào |
 | 14.5 | Script kiểm tra phụ thuộc tầng chạy trong CI | Fail khi Application include header chip |
 | 14.6 | Doxygen + ADR + code review chéo | Review ≥ 10 nhận xét có xử lý |
+| 14.7 | Viết BSP cho một board thứ ba (board tùy biến hoặc `host_mock`): `board.h`, bảng chân, `board_init()`, test host | Application không đổi; test bảng chân chạy trong CI; có đo/giả lập chứng minh ngõ ra không giật lúc reset |
 
 **Gợi ý thực hiện từng lab:**
 
@@ -231,12 +313,14 @@ for d in ("Application", "Middleware"):
 - *14.4:* nếu chưa có H755, port sang `host_mock` rồi mô tả phần phải viết lại cho H755 (DMA→DMAMUX, I2C IP mới).
 - *14.5:* thêm vào CI/`tools/check_labs.py` như một bước; kiểm trên một vi phạm cố ý rồi xóa.
 - *14.6:* review chéo bằng checklist ở Mục 4.4; đo số nhận xét và xử lý từng cái (commit riêng).
+- *14.7:* bắt đầu bằng bảng chân từ sơ đồ nguyên lý (hoặc từ tài liệu NUCLEO), viết `board_<tên>.c` và test `board_pins_unique`. Nếu không có phần cứng: dùng `host_mock` với `board_init()` ghi log thứ tự thao tác, rồi kiểm *các ngõ ra an toàn xuất hiện trước mọi lệnh đặt chế độ*. Nếu có logic analyzer: bắt chân ngõ ra trong lúc reset.
 
 ## 9. Engineering Challenges
 
 1. Thay hàng đợi sự kiện bằng RTOS queue mà không đổi Application (chuẩn bị Module 17).
 2. Thêm "logger" middleware ghi qua UART/ITM/RAM buffer, chọn lúc runtime.
 3. Tính biểu đồ phụ thuộc include và phát hiện vòng lặp phụ thuộc bằng script.
+4. Sinh `board_<tên>.c` và tài liệu bảng chân từ **một** tệp mô tả (YAML/CSV), có kiểm tra khớp với sơ đồ nguyên lý.
 
 ## 10. Assessment
 
@@ -257,4 +341,6 @@ Yêu cầu qua module: L4 (module trọng tâm).
 4. *Requirement nào đo được?* "Gửi mỗi 10 ms ±1 ms" (có số, có phương pháp kiểm).
 5. *Vì sao mỗi `#ifdef BOARD_X` là mối nợ?* Tăng tổ hợp cấu hình phải kiểm, khó test, rải kiến thức chip vào logic.
 6. *Super loop với tác vụ chậm nhất 8 ms: lệnh khẩn cấp được xử lý trong bao lâu?* Tới ~tổng chu kỳ vòng lặp (ở ví dụ 9.9 ms): đó là lý do cần ngắt/event-driven cho tác vụ có deadline ngắn.
-
+7. *HAL và BSP khác nhau thế nào?* HAL/LL điều khiển chip, dùng chung cho mọi board dùng chip đó; BSP chứa những gì phụ thuộc board: bảng chân, clock theo thạch anh, thiết bị gắn trên board, trạng thái an toàn.
+8. *Vì sao `board_init()` ghi mức an toàn trước khi đặt chân là output?* Để chân không phát xung ngắn (ví dụ bật cầu H) trong khoảng giữa lúc chuyển chế độ và lúc ghi mức.
+9. *Nên đặt tên chân theo nhãn PCB hay theo chức năng?* Theo chức năng (`LED_STATUS`), để Application không đổi khi đổi board.

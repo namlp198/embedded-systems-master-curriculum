@@ -107,13 +107,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <body>
 <h1 id="module-14-firmware-architecture">Module 14. Firmware Architecture</h1>
 <blockquote>
-<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~40 giờ · <strong>Tiên quyết:</strong> Module 13</p>
+<p><strong>Track:</strong> Core · <strong>Thời lượng:</strong> ~43 giờ · <strong>Tiên quyết:</strong> Module 13</p>
 </blockquote>
 <h2 id="0-module-info">0. Module Info</h2>
 <p><strong>Deliverable:</strong> một firmware có kiến trúc phân tầng chạy trên <strong>cả</strong> NUCLEO-F446RE và NUCLEO-H755ZI-Q; tài liệu requirement + architecture; script kiểm tra phụ thuộc giữa các tầng.</p>
 <p><strong>Tiêu chí đạt:</strong></p>
 <ul>
 <li>Cùng một Application (và Middleware) chạy trên hai board; chỉ BSP và Driver khác nhau.</li>
+<li>BSP có giao diện <code>board.h</code> riêng, mọi chân/clock/thiết bị trên board đi qua đó, và có test host kiểm bảng chân (Mục 3.6, Lab 14.7).</li>
 <li>Script kiểm tra: tầng Application/Middleware <strong>không</strong> <code>#include</code> header HAL/CMSIS device/register.</li>
 <li>Tài liệu: requirement đo được, block diagram, interface của từng tầng, quyền sở hữu tài nguyên.</li>
 </ul>
@@ -121,6 +122,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <ol>
 <li>Chọn kiến trúc: super loop, event-driven, interrupt-driven, layered.</li>
 <li>Thiết kế tầng BSP / Driver / Middleware / Application với phụ thuộc một chiều.</li>
+<li>Định nghĩa BSP (Board Support Package): gồm gì, không gồm gì, và đưa một board mới lên theo quy trình có kiểm tra.</li>
 <li>Áp dụng state machine, observer, command, producer-consumer, event dispatcher.</li>
 <li>Viết requirement, architecture document, ICD; dùng Doxygen và code review.</li>
 <li>Làm cho firmware test được trên host.</li>
@@ -255,6 +257,119 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><strong>Event dispatcher:</strong> vòng lặp lấy sự kiện từ queue và gọi handler đã đăng ký.</li>
 </ul>
 <p><strong>Hàng đợi sự kiện tối thiểu (event-driven).</strong> ISR gọi <code>evt_post(EV_BTN)</code> (ghi vào ring buffer SPSC, không chặn), vòng chính <code>while(1){ evt_t e; while (evt_get(&amp;e)) dispatch(e); __WFI(); }</code>. Hàng đợi đầy → <em>đếm số sự kiện bị mất</em>, không âm thầm bỏ (và đừng tăng bộ đệm mà không biết nguyên nhân). Dùng <code>WFI</code> để ngủ khi hết việc (Module 05). Khi chuyển sang RTOS (Thử thách 1), <code>evt_post</code> đổi thành <code>xQueueSendFromISR</code>, Application không đổi.</p>
+<h3 id="36-board-support-package-bsp">3.6. Board Support Package (BSP)</h3>
+<p><strong>BSP là gì.</strong> BSP (Board Support Package) là phần firmware <em>chỉ phụ thuộc vào bảng mạch</em>: những gì thay đổi khi bạn đổi board mà vẫn dùng cùng một chip, hoặc cùng ứng dụng trên chip khác. Nó trả lời câu hỏi &quot;board này nối gì vào đâu và phải đưa nó về trạng thái an toàn thế nào lúc khởi động&quot;, còn <em>cách điều khiển ngoại vi</em> thì thuộc về driver.</p>
+<table>
+<thead>
+<tr>
+<th>Thuộc BSP</th>
+<th>Không thuộc BSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bảng ánh xạ chân: <code>LED_LD2</code> là PA5, <code>BTN_B1</code> là PC13, UART2 TX/RX ở PA2/PA3</td>
+<td>Cấu hình thanh ghi UART, tính baud (driver)</td>
+</tr>
+<tr>
+<td>Nguồn xung nhịp theo phần cứng: thạch anh/ngoại bộ bao nhiêu MHz, có HSE hay không, mục tiêu SYSCLK</td>
+<td>Thuật toán lọc, giao thức, state machine (Middleware/Application)</td>
+</tr>
+<tr>
+<td>Thiết bị gắn trên board: cảm biến ở bus nào, địa chỉ I²C, chân chọn chip, chân enable nguồn</td>
+<td>Logic đọc cảm biến và đổi đơn vị (driver thiết bị hoặc Middleware)</td>
+</tr>
+<tr>
+<td>Mức logic và trạng thái an toàn của chân ngõ ra lúc reset (cầu H tắt, DE của RS-485 không phát)</td>
+<td>Quyết định khi nào bật/tắt tải trong lúc chạy (Application)</td>
+</tr>
+<tr>
+<td>Thứ tự khởi tạo cấp board: clock → chân → ngoại vi cần sớm</td>
+<td>Khởi tạo từng ngoại vi theo yêu cầu ứng dụng</td>
+</tr>
+<tr>
+<td>Đặc tính phần cứng dạng hằng: dải ADC, hệ số chia điện áp, điện trở shunt</td>
+<td>Hiệu chuẩn lúc chạy (lưu trong flash)</td>
+</tr>
+</tbody>
+</table>
+<p>Ranh giới dễ nhầm: <strong>HAL/LL</strong> là thư viện điều khiển <em>chip</em> (cùng chip dùng cho mọi board), còn <strong>BSP</strong> biết <em>board</em>. Một board tùy biến dùng STM32F446 và một NUCLEO-F446RE dùng chung driver F446 nhưng khác BSP. Ngược lại hai board dùng chip khác dòng có thể giữ nguyên Application nếu BSP và driver cùng thỏa giao diện.</p>
+<p><strong>Giao diện BSP.</strong> Application và Driver chỉ <code>#include &quot;board.h&quot;</code>; không bao giờ viết <code>GPIOA</code> hay <code>5</code> cho một chân có tên chức năng.</p>
+<pre><code><span class="cm">/* bsp/include/board.h */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">port</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">pin</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">pin_t</span><span class="p">;</span><span class="w">           </span><span class="cm">/* port: 0 = A, 1 = B, ... */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">;</span><span class="w"> </span><span class="n">pin_t</span><span class="w"> </span><span class="n">pin</span><span class="p">;</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">safe_level</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">board_out_t</span><span class="p">;</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">board_out_t</span><span class="w"> </span><span class="n">BOARD_OUTPUTS</span><span class="p">[];</span><span class="w">                      </span><span class="cm">/* mọi ngõ ra có trạng thái an toàn */</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w">      </span><span class="n">BOARD_OUTPUTS_N</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w">     </span><span class="nf">board_init</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span><span class="w">            </span><span class="cm">/* clock, chân, trạng thái an toàn; gọi đầu main() */</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="nf">board_sysclk_hz</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span><span class="w">       </span><span class="cm">/* để driver tính baud/timer, không hard-code */</span>
+<span class="n">pin_t</span><span class="w">    </span><span class="nf">board_pin_led</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span><span class="w">         </span><span class="cm">/* hoặc macro LED_LD2 trong board_&lt;tên&gt;.h */</span>
+</code></pre>
+<pre><code><span class="cm">/* bsp/f446/board_f446.c: mỗi board một file; CMake chọn theo BOARD */</span>
+<span class="k">const</span><span class="w"> </span><span class="n">board_out_t</span><span class="w"> </span><span class="n">BOARD_OUTPUTS</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="s">"LED_LD2"</span><span class="p">,</span><span class="w">  </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">},</span><span class="w">   </span><span class="cm">/* PA5, tắt LED */</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="s">"RS485_DE"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">},</span><span class="w">   </span><span class="cm">/* PB1, không phát */</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="s">"PWM_EN"</span><span class="p">,</span><span class="w">   </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">},</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">},</span><span class="w">   </span><span class="cm">/* PC8, tắt cầu H */</span>
+<span class="p">};</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">BOARD_OUTPUTS_N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">BOARD_OUTPUTS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">BOARD_OUTPUTS</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+</code></pre>
+<p>Hai điều làm BSP hữu ích hơn một đống <code>#define</code>: (1) mọi thứ nằm trong <strong>bảng <code>const</code></strong> nên compiler kiểm được kiểu và test host đọc được; (2) giao diện nhỏ, nên thêm board mới là thêm <em>một thư mục</em>, không sửa tầng trên.</p>
+<p><strong>Thứ tự <code>board_init()</code>.</strong> (1) Đưa các ngõ ra nguy hiểm về trạng thái an toàn <em>trước hết</em> (bật clock GPIO, ghi mức an toàn rồi mới đặt chế độ output, để chân không giật trong lúc khởi tạo). (2) Cấu hình clock (HSE/PLL, wait state của flash, kiểm tra clock đã ổn định, có đường lùi về HSI nếu HSE hỏng). (3) Cấu hình chân còn lại (AF, pull). (4) Bật các ngoại vi cấp board cần sớm (nguồn cảm biến, watchdog nếu chính sách yêu cầu). Ngoại vi theo ứng dụng do ứng dụng gọi <code>uart_init()</code>, <code>adc_init()</code>... sau đó. Lỗi hay gặp: đặt chân PWM là output rồi mới ghi mức an toàn, tạo xung ngắn trên cầu H lúc reset.</p>
+<p><strong>Test BSP trên host.</strong> Bảng chân là dữ liệu nên test được mà không cần board: không có hai ngõ ra trùng chân; mọi ngõ ra có mức an toàn; không có chân trùng với thiết bị debug (SWDIO/SWCLK). Ví dụ (đã biên dịch và chạy với <code>gcc -std=c11 -Wall -Wextra -Werror</code>):</p>
+<pre><code><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">board_pins_unique</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">BOARD_OUTPUTS_N</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">BOARD_OUTPUTS_N</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">BOARD_OUTPUTS</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">pin</span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">BOARD_OUTPUTS</span><span class="p">[</span><span class="n">j</span><span class="p">].</span><span class="n">pin</span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">                </span><span class="n">BOARD_OUTPUTS</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">pin</span><span class="p">.</span><span class="n">pin</span><span class="w">  </span><span class="o">==</span><span class="w"> </span><span class="n">BOARD_OUTPUTS</span><span class="p">[</span><span class="n">j</span><span class="p">].</span><span class="n">pin</span><span class="p">.</span><span class="n">pin</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="cm">/* test: assert(board_pins_unique()); chạy trong CI cho mọi BOARD */</span>
+</code></pre>
+<p><strong>Đưa một board mới lên, danh sách việc.</strong></p>
+<ol>
+<li>Sơ đồ nguyên lý → bảng chân (tên chức năng, chân, AF, mức active, mức an toàn). Đây là <em>tài liệu nguồn</em>; bảng trong code phải khớp.</li>
+<li>Clock: loại và tần số thạch anh (hoặc xung từ ST-LINK trên NUCLEO), điện áp cấp quyết định wait state flash và tần số tối đa.</li>
+<li>Linker script nếu bộ nhớ khác (kích thước flash/RAM, vùng bootloader, Module 07 và 19).</li>
+<li><code>board_init()</code> theo thứ tự trên, kiểm bằng oscilloscope/analyzer rằng ngõ ra không giật lúc reset.</li>
+<li>Chạy <em>blinky</em> và một ngoại vi mỗi loại (UART echo, ADC đọc điện áp biết trước, CAN loopback) trước khi chạy Application.</li>
+<li>Test host cho bảng chân; thêm board vào CI với <code>-DBOARD=&lt;tên&gt;</code>.</li>
+<li>Ghi quyết định khác biệt (ví dụ HSE bypass thay vì thạch anh) vào ADR.</li>
+</ol>
+<p><strong>BSP của hãng, của RTOS và của Linux là gì.</strong> Cùng một chữ nhưng không cùng một thứ, nên đọc tài liệu cần biết đang nói về cái nào.</p>
+<table>
+<thead>
+<tr>
+<th>Ngữ cảnh</th>
+<th>&quot;BSP&quot; là</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chương trình này (bare-metal/FreeRTOS)</td>
+<td>Thư mục <code>BSP/&lt;board&gt;</code> tự viết: bảng chân, clock, <code>board_init()</code></td>
+<td>Nhỏ, đọc hết được</td>
+</tr>
+<tr>
+<td>STM32Cube</td>
+<td><code>Drivers/BSP/STM32F4xx_Nucleo/stm32f4xx_nucleo.c</code> và các BSP linh kiện (LED, nút, LCD...) của ST</td>
+<td>Tiện để chạy nhanh; kiểm tra phiên bản và giấy phép trước khi đưa vào sản phẩm</td>
+</tr>
+<tr>
+<td>Zephyr</td>
+<td>Thư mục <code>boards/</code> với mô tả phần cứng (devicetree <code>.dts</code>) và cấu hình mặc định (Kconfig)</td>
+<td>Phần cứng nằm ngoài code driver (Mục 4.6)</td>
+</tr>
+<tr>
+<td>Linux nhúng (Yocto, Buildroot)</td>
+<td>Tập hợp bootloader, kernel, device tree, driver cho một board</td>
+<td>Lớn hơn nhiều; nằm ngoài chương trình này</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cạm bẫy.</strong> (a) <em>BSP phình thành &quot;board.c thần thánh&quot;</em> chứa cả logic điều khiển: BSP chỉ có dữ liệu và khởi tạo; logic đi lên Application. (b) <em><code>#ifdef BOARD_X</code> trong Driver</em> thay vì khai báo khác biệt trong BSP. (c) <em>Tên chân không nhất quán</em> giữa hai board (<code>LED_LD2</code> ở một board, <code>LED_STATUS</code> ở board kia): đặt tên theo <strong>chức năng</strong>, không theo nhãn trên PCB. (d) <em>Quên đưa chân về an toàn</em> vì giả định &quot;reset đã làm&quot;, trong khi chân thả nổi có thể bật tải. (e) <em>Sửa file CubeMX sinh ra rồi sinh lại</em>, mất thay đổi: giữ phần tự viết ngoài các vùng <code>USER CODE</code>.</p>
 <h2 id="4-deep-dive">4. Deep Dive</h2>
 <h3 id="41-cấu-trúc-thư-mục">4.1. Cấu trúc thư mục</h3>
 <pre><code>Firmware/
@@ -267,7 +382,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </code></pre>
 <p>Mỗi driver có <code>include/</code> (API công khai) và <code>src/&lt;chip&gt;/</code> (implementation), build chọn bằng <code>-DBOARD=f446|h755</code>.</p>
 <h3 id="42-portability-thực-tế">4.2. Portability thực tế</h3>
-<p>Driver F4 → H7: khác IP (DMA/DMAMUX, I2C, CAN→FDCAN, cache). <strong>Interface giữ nguyên, implementation viết lại.</strong> Đó là mục đích của tầng driver; BSP chỉ chứa pin map và init clock.</p>
+<p>Driver F4 → H7: khác IP (DMA/DMAMUX, I2C, CAN→FDCAN, cache). <strong>Interface giữ nguyên, implementation viết lại.</strong> Đó là mục đích của tầng driver; BSP chỉ chứa pin map, clock và khởi tạo cấp board (Mục 3.6).</p>
 <h3 id="43-cấu-hình-và-build">4.3. Cấu hình và build</h3>
 <p><code>board_config.h</code> do CMake sinh theo <code>BOARD</code>; không rải <code>#ifdef BOARD_X</code> khắp nơi — mỗi <code>#ifdef</code> là một mối nợ. Dùng macro/enum trong BSP thay vì kiểm tra chip trong Application.</p>
 <h3 id="44-requirement-và-tài-liệu">4.4. Requirement và tài liệu</h3>
@@ -353,6 +468,11 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <td>Doxygen + ADR + code review chéo</td>
 <td>Review ≥ 10 nhận xét có xử lý</td>
 </tr>
+<tr>
+<td>14.7</td>
+<td>Viết BSP cho một board thứ ba (board tùy biến hoặc <code>host_mock</code>): <code>board.h</code>, bảng chân, <code>board_init()</code>, test host</td>
+<td>Application không đổi; test bảng chân chạy trong CI; có đo/giả lập chứng minh ngõ ra không giật lúc reset</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Gợi ý thực hiện từng lab:</strong></p>
@@ -363,12 +483,14 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><em>14.4:</em> nếu chưa có H755, port sang <code>host_mock</code> rồi mô tả phần phải viết lại cho H755 (DMA→DMAMUX, I2C IP mới).</li>
 <li><em>14.5:</em> thêm vào CI/<code>tools/check_labs.py</code> như một bước; kiểm trên một vi phạm cố ý rồi xóa.</li>
 <li><em>14.6:</em> review chéo bằng checklist ở Mục 4.4; đo số nhận xét và xử lý từng cái (commit riêng).</li>
+<li><em>14.7:</em> bắt đầu bằng bảng chân từ sơ đồ nguyên lý (hoặc từ tài liệu NUCLEO), viết <code>board_&lt;tên&gt;.c</code> và test <code>board_pins_unique</code>. Nếu không có phần cứng: dùng <code>host_mock</code> với <code>board_init()</code> ghi log thứ tự thao tác, rồi kiểm <em>các ngõ ra an toàn xuất hiện trước mọi lệnh đặt chế độ</em>. Nếu có logic analyzer: bắt chân ngõ ra trong lúc reset.</li>
 </ul>
 <h2 id="9-engineering-challenges">9. Engineering Challenges</h2>
 <ol>
 <li>Thay hàng đợi sự kiện bằng RTOS queue mà không đổi Application (chuẩn bị Module 17).</li>
 <li>Thêm &quot;logger&quot; middleware ghi qua UART/ITM/RAM buffer, chọn lúc runtime.</li>
 <li>Tính biểu đồ phụ thuộc include và phát hiện vòng lặp phụ thuộc bằng script.</li>
+<li>Sinh <code>board_&lt;tên&gt;.c</code> và tài liệu bảng chân từ <strong>một</strong> tệp mô tả (YAML/CSV), có kiểm tra khớp với sơ đồ nguyên lý.</li>
 </ol>
 <h2 id="10-assessment">10. Assessment</h2>
 <table>
@@ -406,6 +528,9 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li><em>Requirement nào đo được?</em> &quot;Gửi mỗi 10 ms ±1 ms&quot; (có số, có phương pháp kiểm).</li>
 <li><em>Vì sao mỗi <code>#ifdef BOARD_X</code> là mối nợ?</em> Tăng tổ hợp cấu hình phải kiểm, khó test, rải kiến thức chip vào logic.</li>
 <li><em>Super loop với tác vụ chậm nhất 8 ms: lệnh khẩn cấp được xử lý trong bao lâu?</em> Tới ~tổng chu kỳ vòng lặp (ở ví dụ 9.9 ms): đó là lý do cần ngắt/event-driven cho tác vụ có deadline ngắn.</li>
+<li><em>HAL và BSP khác nhau thế nào?</em> HAL/LL điều khiển chip, dùng chung cho mọi board dùng chip đó; BSP chứa những gì phụ thuộc board: bảng chân, clock theo thạch anh, thiết bị gắn trên board, trạng thái an toàn.</li>
+<li><em>Vì sao <code>board_init()</code> ghi mức an toàn trước khi đặt chân là output?</em> Để chân không phát xung ngắn (ví dụ bật cầu H) trong khoảng giữa lúc chuyển chế độ và lúc ghi mức.</li>
+<li><em>Nên đặt tên chân theo nhãn PCB hay theo chức năng?</em> Theo chức năng (<code>LED_STATUS</code>), để Application không đổi khi đổi board.</li>
 </ol>
 
 </body>

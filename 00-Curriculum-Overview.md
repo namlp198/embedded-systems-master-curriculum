@@ -1158,11 +1158,12 @@ Học theo thứ tự A → E. USB, Ethernet và lưu trữ nằm ở Module 13B
 
 ## Module 14. Firmware Architecture
 
-> **Track:** Core · **Thời lượng:** ~40 giờ · **Tiên quyết:** Module 13
+> **Track:** Core · **Thời lượng:** ~43 giờ · **Tiên quyết:** Module 13
 >
 > **Mục tiêu:**
 > - Thiết kế layered architecture có dependency một chiều: Application không phụ thuộc trực tiếp vào HAL hay register.
 > - Port cùng một ứng dụng giữa hai dòng MCU khác nhau.
+> - Viết BSP (Board Support Package) cho một board mới: bảng chân, clock, trạng thái an toàn lúc reset, test host.
 > - Viết requirement và architecture document đủ để người khác hiểu hệ thống.
 >
 > **Deliverable & tiêu chí đạt:** cùng một application chạy trên NUCLEO-F446RE và NUCLEO-H755ZI-Q, chỉ khác BSP và driver; script kiểm tra tầng Application không include header HAL/CMSIS; architecture document.
