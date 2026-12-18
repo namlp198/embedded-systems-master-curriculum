@@ -108,12 +108,12 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <h1 id="project-06--custom-bootloader">Project 06 – Custom Bootloader</h1>
 <blockquote>
 <p><strong>Mức độ:</strong> Advanced · <strong>Giai đoạn:</strong> B · <strong>Track:</strong> Core
-<strong>Module tiên quyết:</strong> Module 19</p>
+<strong>Module tiên quyết:</strong> Module 19 (nhánh CANopen: thêm Module 18A)</p>
 </blockquote>
 <h2 id="1-mục-tiêu">1. Mục tiêu</h2>
-<p>Tự phát triển hệ thống nạp firmware: bootloader, phân vùng, metadata, truyền UART/CAN, CRC, version, rollback, recovery.</p>
+<p>Tự phát triển hệ thống nạp firmware: bootloader, phân vùng, metadata, truyền UART và CANopen, CRC, version, rollback, recovery.</p>
 <h2 id="2-phần-cứng">2. Phần cứng</h2>
-<p>NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự động (power-fail test); CAN tùy chọn.</p>
+<p>NUCLEO-F446RE, USB-UART; relay/công tắc hẹn giờ để cắt nguồn tự động (power-fail test); nhánh CANopen: transceiver CAN (SN65HVD230 hoặc TJA1051T/3) và USB–CAN hoặc board thứ hai.</p>
 <h2 id="3-phạm-vi">3. Phạm vi</h2>
 <ul>
 <li>Flash layout + linker cho bootloader và app</li>
@@ -121,7 +121,8 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>Giao thức update UART (START/DATA/END, ACK/NAK, retry)</li>
 <li>A/B + cờ NEW/TESTING/CONFIRMED + rollback</li>
 <li>Recovery mode khi không có image hợp lệ</li>
-<li>(Tùy chọn) CAN update, chữ ký ECDSA (Module 23)</li>
+<li>Update qua CANopen: SDO server + block download, <code>0x1F50</code>/<code>0x1F51</code>, vào bootloader từ app (Module 19, Mục 3.7)</li>
+<li>(Tùy chọn) chữ ký ECDSA (Module 23), update nhiều node</li>
 </ul>
 <h2 id="4-kiến-trúc-gợi-ý">4. Kiến trúc gợi ý</h2>
 <ul>
@@ -135,6 +136,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>M3: xác thực + từ chối ảnh xấu</li>
 <li>M4: A/B + rollback</li>
 <li>M5: power-fail test tự động</li>
+<li>M6: update qua CANopen (host sim trước, rồi phần cứng) và power-fail test lại trên kênh này</li>
 </ol>
 <h2 id="6-tiêu-chí-nghiệm-thu">6. Tiêu chí nghiệm thu</h2>
 <ul class="contains-task-list">
@@ -142,6 +144,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Image sai CRC/version thấp bị từ chối</li>
 <li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> App lỗi khởi động → quay về bản cũ</li>
 <li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Chèn lỗi bit khi truyền vẫn update thành công nhờ retry</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Qua CANopen: 64 KiB đúng CRC32 khi mất 5% đoạn; ảnh sai CRC-16/CRC32/product code bị từ chối bằng mã abort đúng; 50/50 power-fail</li>
 </ul>
 <h2 id="7-rủi-ro-và-lỗi-thường-gặp">7. Rủi ro và lỗi thường gặp</h2>
 <ul>
@@ -151,7 +154,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 </ul>
 <h2 id="8-sản-phẩm-bàn-giao">8. Sản phẩm bàn giao</h2>
 <ul>
-<li>Bootloader + app mẫu + <code>fwtool.py</code></li>
+<li>Bootloader + app mẫu + <code>fwtool.py</code> (lệnh UART và CANopen)</li>
 <li>Tài liệu flash layout và giao thức</li>
 <li>Báo cáo power-fail test</li>
 </ul>

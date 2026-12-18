@@ -121,7 +121,7 @@ pre .il { color: #666 } /* Literal.Number.Integer.Long */</style>
 <li>GPIO/relay/đèn qua service layer an toàn</li>
 <li>Sensor acquisition và tổng hợp trạng thái</li>
 <li>Watchdog supervisor, safe state, E-stop độc lập firmware</li>
-<li>Firmware update qua CAN (Module 19)</li>
+<li>Firmware update qua CAN (Module 19: CANopen SDO block, hoặc giao thức riêng của Module 20). Nếu chọn CANopen cho DCU ↔ joint (CiA 402), đọc Module 18A: ví dụ 8 trục ở 1 kHz với PDO 8 byte không vừa 1 Mbit/s (tải 182%), phải tính bus load trước</li>
 </ul>
 <h2 id="4-kiến-trúc-gợi-ý">4. Kiến trúc gợi ý</h2>
 <ul>
